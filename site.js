@@ -7,7 +7,15 @@ let language = /^ja(?:-|$)/i.test(navigator.language) ? 'ja' : 'en';
 const t = (ja, en) => language === 'ja' ? ja : en;
 const escapeHTML = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
-const copy = value => escapeHTML(typeof value === 'string' ? value : value[language] || value.en || value.ja);
+const localized = value => typeof value === 'object' ? value[language] || value.en || value.ja : value;
+const copy = value => escapeHTML(localized(value));
+
+function profileLink(documentPath) {
+  if (!documentPath) return '';
+  const path = localized(documentPath);
+  if (!/^(https:\/\/|[\w.-]+\/)/i.test(path)) return '';
+  return `<a href="${escapeHTML(path)}">${t('アピール文書', 'Engine profile')} ${icon('external')}</a>`;
+}
 
 const paths = {
   globe: '<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/>',
@@ -79,11 +87,20 @@ function dateTime(iso) {
   return `<time datetime="${escapeHTML(iso)}">${display} ${t('JST','UTC')}</time>`;
 }
 
+function phase(event) {
+  if (event.results?.length) return 'finished';
+  if (Date.parse(event.start) <= Date.now()) return 'pending';
+  if (Date.parse(event.deadline) <= Date.now()) return 'closed';
+  return event.form ? 'open' : 'planned';
+}
 function status(event) {
-  if (event.results) return t('開催終了', 'Finished');
-  if (event.start && Date.parse(event.start) <= Date.now()) return t('結果待ち', 'Results pending');
-  if (event.deadline && Date.parse(event.deadline) <= Date.now()) return t('受付終了', 'Entries closed');
-  return event.form ? t('参加受付中', 'Entries open') : t('受付前', 'Registration pending');
+  return {
+    finished: t('開催終了', 'Finished'),
+    pending: t('結果待ち', 'Results pending'),
+    closed: t('受付終了', 'Entries closed'),
+    open: t('参加受付中', 'Entries open'),
+    planned: t('受付前', 'Registration not yet open'),
+  }[phase(event)];
 }
 function timeControl(event) {
   return t(`持ち時間 各${event.minutes}分`, `${event.minutes} min per player`);
@@ -106,7 +123,8 @@ function upcoming(events) {
 
 function archive(events) {
   const rows = events.map(event => `<li><a href="#event/${event.id}">${eventName(event)}</a>
-    <span>${t('優勝', 'Winner')}　${copy(event.results[0].name)}</span></li>`).join('');
+    <span>${phase(event) === 'pending' ? status(event) :
+      t('優勝', 'Winner') + '　' + event.results.filter(r => r.rank === 1).map(r => copy(r.name)).join(' / ')}</span></li>`).join('');
   return `<ul class="archive">${rows}
     <li><a href="https://hcyrano.github.io/GGS-Tournaments/#/archive/2026">
       ${t('2026年の大会結果', '2026 tournament results')} ${icon('external')}</a>
@@ -172,22 +190,26 @@ function participants(event) {
     <h3>${copy(p.name)}</h3>
     ${p.author ? `<span>${copy(p.author)}</span>` : ''}
     ${p.profile ? `<p>${copy(p.profile)}</p>` : ''}
-    ${p.document ? `<a href="${copy(p.document)}">${t('アピール文書', 'Engine profile')} ${icon('external')}</a>` : ''}
+    ${profileLink(p.document)}
   </article>`).join('');
 }
 
 function registration(event) {
-  const open = event.form && !event.results && [event.start, event.deadline].every(x => !x || Date.parse(x) > Date.now());
-  return `${event.deadline ? `<p>${t('申込締切　', 'Entry deadline　')}${dateTime(event.deadline)}</p>` : ''}
-    ${open ? `<a class="button" href="${copy(event.form)}">${t('Googleフォームで申し込む', 'Enter via Google Forms')}${icon('external')}</a>`
-      : `<p>${status(event)}${!event.form && (!event.start || Date.parse(event.start) > Date.now()) && !event.deadline
-        ? t('です。募集が始まると、ここに申込フォームが表示されます。', '. The form will appear here when registration opens.') : ''}</p>`}`;
+  const deadline = event.deadline ? `<p>${t('申込締切　', 'Entry deadline　')}${dateTime(event.deadline)}</p>` : '';
+  if (phase(event) === 'open') {
+    return deadline + `<a class="button" href="${copy(event.form)}">${t('Googleフォームで申し込む', 'Enter via Google Forms')}${icon('external')}</a>`;
+  }
+  if (phase(event) === 'planned') {
+    return deadline + `<p>${t('参加受付はまだ始まっていません。受付開始後、ここに申込フォームを掲載します。',
+      'Registration has not opened yet. The entry form will appear here when it opens.')}</p>`;
+  }
+  return deadline + `<p>${status(event)}</p>`;
 }
 
 function eventPage(event) {
-  return (event.results ? standings(event) : '') + overview(event)
+  return (phase(event) === 'finished' ? standings(event) : '') + overview(event)
     + heading('people', t('参加者・アピール文書','Participants and profiles')) + participants(event)
-    + (event.results ? '' : heading('entry', t('参加申し込み', 'Registration')) + registration(event)
+    + (['finished','pending'].includes(phase(event)) ? '' : heading('entry', t('参加申し込み', 'Registration')) + registration(event)
       + `<p><a href="#entry">${t('参加方法を確認する','How to enter')}</a></p>`);
 }
 
@@ -210,8 +232,8 @@ function rulesPage() {
 function entryPage(next) {
   return `<ol class="steps">
     <li>${t('参加したい大会の開催日時とルールを確認します。', 'Check the date and rules of the tournament you want to enter.')}</li>
-    <li>${t('受付期間中に、下のGoogleフォームから主催者の山名琢翔に参加を申し込んでください。',
-      'When entries open, use the Google Form below to send your entry to the organizer, Takuto Yamana.')}</li>
+    <li>${t('受付が始まったら、このページに掲載するGoogleフォームから主催者の山名琢翔にお申し込みください。',
+      'When entries open, use the Google Form on this page to send your entry to the organizer, Takuto Yamana.')}</li>
     <li>${t('大会当日までに、オセロAIをGGSに接続して対局できることを確認してください。',
       'Before the event, test that your engine can connect to GGS and play a game.')}</li>
     </ol>
@@ -219,14 +241,14 @@ function entryPage(next) {
     ${next.map(e => heading('entry', `<a href="#event/${e.id}">${eventName(e)}</a>`) + registration(e)).join('') || upcoming([])}`;
 }
 
-function render(switching = false) {
+function render(keepPosition = false) {
   const route = location.hash.slice(1) || 'home';
   const ordered = [...tournaments].sort((a,b) => (a.start || a.month).localeCompare(b.start || b.month));
-  const next = ordered.filter(e => !e.results);
-  const past = ordered.filter(e => e.results).reverse();
+  const past = ordered.filter(e => ['finished','pending'].includes(phase(e))).reverse();
+  const next = ordered.filter(e => !past.includes(e));
   const event = ordered.find(e => route === 'event/' + e.id);
   const isHome = ['home','schedule','results'].includes(route);
-  const active = event ? (event.results ? 'results' : 'schedule') : route;
+  const active = event ? (past.includes(event) ? 'results' : 'schedule') : route;
   const title = event ? eventName(event) : labels()[route] || t('ページが見つかりません','Page not found');
   document.documentElement.lang = language;
   document.title = isHome ? siteName() : title + ' | ' + siteName();
@@ -243,7 +265,7 @@ function render(switching = false) {
     main.innerHTML = `<div class="wrap page"><a href="#home">${labels().home}</a>
       <h1>${title}</h1>${body}</div>`;
   }
-  if (!switching) {
+  if (!keepPosition) {
     main.focus({preventScroll:true});
     if (isHome && route !== 'home') document.getElementById(route).scrollIntoView();
     else window.scrollTo(0,0);
@@ -260,4 +282,15 @@ header.addEventListener('click', e => {
   if (e.target.closest('a') && header.classList.contains('open')) header.querySelector('#menu').click();
 });
 window.addEventListener('hashchange', () => render());
+
+// Recheck registration when an open tab crosses a deadline or start time.
+let phases = tournaments.map(phase);
+function refreshPhases() {
+  const current = tournaments.map(phase);
+  if (current.some((value, i) => value !== phases[i])) render(true);
+  phases = current;
+}
+window.addEventListener('pageshow', refreshPhases);
+document.addEventListener('visibilitychange', refreshPhases);
+setInterval(refreshPhases, 15000);
 render();
