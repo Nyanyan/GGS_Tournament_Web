@@ -122,7 +122,7 @@ function upcoming(events) {
 
 function archive(events) {
   const previous = `<p><a href="https://hcyrano.github.io/GGS-Tournaments/#/archive/2026">${t(
-    '2026年の大会結果', '2026 results')}</a>${t('（HCyranoさんの大会サイト）',' on HCyrano’s GGS Tournaments site')}</p>`;
+    '2026年の大会結果', '2026 results')}</a>${t('（HCyranoさんのサイト）',' on HCyrano’s GGS Tournaments site')}</p>`;
   if (!events.length) return previous;
   const headings = t(['大会名','開催日時','参加数','優勝'], ['Tournament','Date and time','Engines','Winner']);
   return listing(headings, events.map(event => [
@@ -192,14 +192,14 @@ function schedule(next) {
 
 function resultsPage(next, past) {
   const notice = !past.length && next.length
-    ? `<p>${t(`${eventLink(next[0])}の結果は大会終了後に掲載します。`,
+    ? `<p>${t(`${eventLink(next[0])}の結果は終了後に掲載します。`,
       `Results for the ${eventLink(next[0])} will be posted after the event.`)}</p>` : '';
   return notice + archive(past);
 }
 
 function home(next, past) {
   const ggs = '<a href="https://skatgame.net/mburo/ggs/">GGS (Generic Game Server)</a>';
-  return `<h1>${siteName()}</h1>
+  return `<h1 class="site-title">${siteName()}</h1>
     <p class="about">${t(`${ggs} で開催するオセロAIのオンライン大会です。`,
       `An online tournament for Othello engines on ${ggs}.`)}</p>
     <h2>${t('今後の大会', 'Upcoming tournaments')}</h2>
