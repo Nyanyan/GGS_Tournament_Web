@@ -1,172 +1,116 @@
 * { box-sizing: border-box }
-:root {
-  --green: #236d4e;
-  --bar: #2a7253;
-  --ink: #14241d;
-  --sub: #47554e;
-  --line: #d4ded8;
-  font-family: Arial, "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif;
-  color: var(--ink);
-  line-height: 1.7;
-  overflow-wrap: anywhere;
-}
-body { margin: 0; min-height: 100vh; display: flex; flex-direction: column }
-main { flex: 1; outline: 0 }
-.wrap { width: min(1100px, 88%); margin-inline: auto }
-h1, h2, h3, p { margin: 0 }
-h1, h2, h3 { line-height: 1.35 }
-a { color: var(--green); text-underline-offset: .25em }
-a:hover { text-decoration-thickness: 2px }
-button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0 }
-.icon { display: inline-block; width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -.24em }
-:focus-visible { outline: 3px solid #d28824; outline-offset: 4px }
 
-header, footer { background: var(--bar); color: white }
-header { position: relative; z-index: 1 }
-.bar, .brand, nav, nav a, #language { display: flex; align-items: center }
-.bar { min-height: 68px; gap: 3.5% }
-.bar a, footer a { color: white; text-decoration: none }
-.brand { font-size: 1.375rem; font-weight: 700; gap: 12px; letter-spacing: -.03em; margin-right: auto }
-nav { gap: clamp(18px, 2.4vw, 38px); align-self: stretch }
-nav a { height: 100%; font-weight: 600; position: relative }
-nav a::after { content: ""; position: absolute; inset: auto 0 0; height: 4px }
-nav a:hover::after, nav a[aria-current]::after { background: #d8f7e8 }
-#language { gap: 8px; padding-left: 2.4%; border-left: 1px solid #ffffff70; line-height: 1.4 }
-#language:hover, .foot a:hover { text-decoration: underline }
+body {
+  margin: 8px;
+  font: 1rem/1.7 Arial, Meiryo, "Hiragino Kaku Gothic ProN", sans-serif;
+  color: #111;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 16px);
+}
+a { color: #0645ad; text-underline-offset: .16em }
+a:hover { color: #a12208 }
+a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px }
+
+/* The full-width navigation and credits follow Egaroucid's Japanese site. */
+header, footer { color: white; background: #2a7253 }
+header, nav { display: flex; align-items: center }
+header a, header button {
+  display: grid;
+  place-items: center;
+  font: inherit;
+  text-decoration: none;
+  color: white;
+  min-height: 60px;
+  width: 130px;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+header a:hover, header button:hover, header :focus-visible { color: white; background: #20583f }
+header :focus-visible { outline-offset: -4px }
+#language { margin-left: auto; text-decoration: underline; text-underline-offset: .2em }
 #menu { display: none }
-.foot { display: flex; justify-content: space-between; text-align: right; gap: 20px; padding-block: 32px; font-size: .875rem; line-height: 1.85 }
-.foot div:first-child { text-align: left }
-.organizer { display: block }
+footer { text-align: right; padding: 14px 20px; font-size: .9375rem; line-height: 1.9 }
+footer a, footer a:hover { color: white }
 
-.hero { background: linear-gradient(108deg, #f8faf6 16%, #edf5ed 64%, #d4e8da); overflow: hidden }
-.hero .wrap { position: relative; min-height: 380px; display: flex; align-items: center }
-.art { position: absolute; width: 82%; top: 50%; left: 46%; transform: translateY(-51%); pointer-events: none }
-.intro { position: relative; padding-block: 58px; width: 49% }
-.eyebrow { color: var(--green); font: bold .875rem Arial,sans-serif; letter-spacing: .15em; display: flex; align-items: center; gap: 13px }
-.eyebrow::before { content: ""; width: 36px; height: 2px; background: currentColor }
-h1 { font-size: clamp(2rem,4vw,3.25rem); letter-spacing: -.025em }
-.intro h1 { margin: 15px 0 16px; font-weight: 750; color: #10281d; line-height: 1.23 }
-:lang(en) .intro h1 { line-height: 1.08; max-width: 14ch }
-.intro p { font-size: 1.125rem; color: #30453b; line-height: 1.85; max-width: 42ch }
-:lang(ja) .intro p { max-width: none }
-.actions { display: flex; gap: 16px; margin-top: 29px }
-.button {
-  display: inline-flex; justify-content: center; align-items: center; gap: 10px;
-  min-height: 48px; padding: 10px 28px; background: var(--green); color: white;
-  text-decoration: none; font-weight: bold; border: 1.5px solid var(--green); border-radius: 5px;
+main {
+  width: min(1000px, 95%);
+  margin: 0 auto;
+  padding: 0 0 2em;
+  flex: 1;
+  overflow-wrap: anywhere;
+  outline: none;
 }
-.button:hover { background: #155238 }
-.outline { background: transparent; color: var(--green) }
-.outline:hover { background: #e2f2e9 }
-.actions .button { min-width: 166px }
-
-.listings { padding-block: 44px 78px }
-.listings section + section { margin-top: 44px }
-section { scroll-margin-top: 20px }
-h2 { display: flex; align-items: center; gap: 12px; font-size: 1.625rem; padding-bottom: 15px; border-bottom: 2px solid var(--bar) }
-h2 .icon { width: 1.1em; height: 1.1em; color: var(--green) }
-.next, .archive li { display: flex; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--line) }
-.next { padding: 26px 8px 28px }
-.next h3 { font-size: 1.5rem }
-.next h3 a { text-decoration: none; color: inherit }
-.next a:hover, h2 a:hover { text-decoration: underline }
-.next .button { min-width: 142px; min-height: 44px; padding: 6px 22px; white-space: nowrap }
-.title-line, .facts, .facts span, .date { display: flex; align-items: center; flex-wrap: wrap }
-.title-line, .date { gap: 16px }
-.status { display: inline-block; font-size: .875rem; font-weight: 600; padding: 2px 11px; background: #edf0ee; color: #48574f; border-radius: 3px }
-.facts { margin-top: 14px; gap: 10px 30px; color: var(--sub) }
-.facts span { gap: 8px }
-.facts .icon { width: 1.125rem; height: 1.125rem; color: #557066 }
-.archive { list-style: none; padding: 0; margin: 0 }
-.archive li { padding: 22px 8px }
-.archive span { color: var(--sub); font-size: .9375rem }
-.archive a { text-decoration: none; font-weight: bold; font-size: 1.125rem }
-.archive a:hover { text-decoration: underline }
-.archive .icon, .page a .icon, footer .icon { width: 1em; height: 1em; vertical-align: -.1em; margin-left: 4px }
-
-.page { max-width: 880px; padding: 40px 0 88px }
-.page h1 { font-size: clamp(1.8rem,3vw,2.5rem); margin: 20px 0 24px }
-.page h2 { margin-block: 40px 22px; font-size: 1.375rem; padding-bottom: 12px }
-.page p, .steps li, .listings section > p { margin-block: 18px; line-height: 1.95; font-size: 1.0625rem }
-.page h2 a { color: inherit }
-.date .icon { color: var(--green) }
-.steps { padding-left: 1.6em }
-.steps li { padding-left: .45em }
-.steps li::marker { font-weight: bold; color: var(--green) }
-dl { margin: 20px 0 }
-dl div { display: grid; grid-template-columns: 32% 1fr; border-bottom: 1px solid var(--line) }
-dl div:first-child { border-top: 1px solid var(--line) }
-dt, dd { margin: 0; padding: 12px 16px }
-dt, thead { background-color: #eff5f0; font-weight: 600 }
-.player { padding: 20px 0; border-bottom: 1px solid var(--line) }
-.player h3 { display: inline; margin-right: 18px }
-.player span { color: var(--sub) }
+h1, h2, h3 { text-align: center; line-height: 1.35 }
+h1 { font-size: 2rem; margin: .8em 0 .4em }
+h2 { font-size: 1.375rem; margin: 1.25em 0 .75em; background: #8dc5ac; padding: .19em .45em }
+h2 a { color: inherit }
+h3 { font-size: 1.125rem; background: #cbc5de; padding: .2em }
+p { margin: .7em 0 }
+.about, .more { text-align: center; text-wrap: balance }
+li { margin: .5em 0 }
+ol { padding-left: 1.65em }
+section { scroll-margin-top: 12px }
 .player p { white-space: pre-line }
-.table-wrap { overflow-x: auto }
-table { width: 100%; border-collapse: collapse; text-align: center; font-variant-numeric: tabular-nums }
-th, td { padding: 10px; border-bottom: 1px solid var(--line); white-space: nowrap }
-th:nth-child(2) { text-align: left }
 
-@media (max-width: 1100px) {
-  .wrap { width: 91% }
-  .bar { gap: 2% }
-  nav { gap: 18px }
-  .intro p { font-size: 1rem }
-  .intro { width: 52% }
-  .art { left: 49% }
+table {
+  border-collapse: collapse;
+  margin: 1em auto;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
 }
-@media (max-width: 980px) {
-  .bar { min-height: 60px; gap: 20px }
-  .brand { font-size: 1.25rem; gap: 9px }
-  #language { padding-left: 0; border: none }
-  #menu { display: grid; place-items: center; width: 40px; height: 44px; margin-right: -8px; font-size: 1.35rem }
-  nav { display: none; position: absolute; top: 100%; left: 0; right: 0; background: var(--bar) }
+td, th { padding: .32em .85em; border: 1px solid #c9c9c9 }
+thead, .details th { background: #e4e4e4 }
+tbody tr:nth-child(even) { background: #f4f4f4 }
+.listing { width: 100% }
+.listing td > span { display: none }
+.details { width: min(100%, 660px) }
+.details th { width: 32% }
+.table-wrap { overflow-x: auto }
+.score { text-align: center; min-width: 65% }
+.score td, .score th { white-space: nowrap; padding-block: .15em }
+.score td:last-child { font-weight: bold }
+.example {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 2rem;
+  align-items: center;
+  margin: 1.2em 1em;
+}
+.example p:first-child { margin-top: 0 }
+.example p:last-child { margin-bottom: 0 }
+figure { margin: 0 auto; width: 100%; max-width: 230px; text-align: center }
+figure svg { display: block; width: 100%; height: auto }
+figcaption { font-size: .9375rem; margin-top: .25em }
+
+@media (max-width: 940px) {
+  header { flex-wrap: wrap }
+  #menu { display: block }
+  #menu, #language { min-height: 46px; width: auto; padding: 0 1.1em }
+  nav { display: none; order: 1; width: 100% }
   .open nav { display: block }
-  nav a { padding: 10px 4.5%; border-top: 1px solid #ffffff38; height: auto }
-  nav a[aria-current], nav a:hover { background: #174f39 }
-  nav a::after { display: none }
-  .actions { gap: 12px }
-  .actions .button { min-width: 0; padding-inline: 19px }
-  .art { width: 94% }
-  .intro p br { display: none }
-  .hero .wrap { min-height: 330px }
-  .intro { padding-block: 40px; width: 49% }
+  nav a { min-height: 44px; width: 100%; border-top: 1px solid #ffffff45 }
+  .example { margin-inline: 0; gap: 1.35rem; grid-template-columns: 200px 1fr }
+  td, th { padding-inline: .55em }
 }
+
 @media (max-width: 760px) {
-  .hero .wrap { display: block }
-  .intro { width: 100%; padding: 35px 0 0 }
-  .art { width: 115%; max-width: 640px; top: auto; left: 50%; transform: translateX(-50%); bottom: auto; position: relative; display: block; margin: -5% 0 -30% }
-  .hero .wrap { display: flex; flex-direction: column-reverse; align-items: stretch }
-  .eyebrow { font-size: .75rem }
-  .intro h1 { font-size: clamp(1.85rem,8vw,2.5rem); margin: 12px 0 }
-  .intro p { max-width: 100% }
-  .actions { margin-top: 20px }
-  .button { min-height: 44px; padding: 8px 16px; gap: 8px }
-  .listings { padding-block: 32px 44px }
-  h2 { font-size: 1.375rem; gap: 9px; padding-bottom: 12px }
-  .next, .archive li { align-items: flex-start; flex-direction: column; padding: 21px 0 }
-  .next h3 { font-size: 1.25rem }
-  .next .button { min-height: 40px; min-width: 0; padding-inline: 22px }
-  .facts { gap: 6px 18px }
-  .title-line { gap: 8px }
-  .listings section + section { margin-top: 32px }
-  .archive li { gap: 4px }
-  .page { padding: 24px 0 52px }
-  .foot { display: block }
-  .foot div:first-child { text-align: right; margin-bottom: 14px }
-}
-@media (max-width: 540px) {
-  .bar { gap: 13px }
-  .brand { font-size: 1.05rem }
-  .brand img { width: 30px; height: 30px }
-  #language { gap: 5px; font-size: .875rem }
-  .actions .button { flex: 1; padding-inline: 4px }
-  .art { margin-top: 0 }
-  .facts span:first-child { width: 100% }
-}
-@media (max-width: 370px) {
-  #language .icon { display: none }
-  .brand { font-size: .95rem }
-  .bar { gap: 8px }
-  .eyebrow { letter-spacing: .08em }
+  main { width: 96% }
+  h1 { font-size: 1.55rem; text-wrap: balance }
+  h2 { font-size: 1.2rem }
+  footer { padding: 12px; font-size: .875rem; text-wrap: balance }
+  .listing, .listing tbody, .listing tr, .listing th { display: block }
+  .listing thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .listing tr { margin: 1em 0; background: white; border: 1px solid #ccc }
+  .listing th { background: #e4e4e4; border: 0 }
+  .listing td { display: grid; grid-template-columns: 36% 1fr; gap: .5em; border: 0; border-top: 1px solid #ddd }
+  .listing td > span { display: block; font-weight: bold }
+  .example { display: flex; flex-direction: column; gap: .85em }
+  .example figure { max-width: 200px }
+  .score { width: 100% }
+  .score th, .score td { padding-inline: .35em }
+  .details th { width: 37% }
 }

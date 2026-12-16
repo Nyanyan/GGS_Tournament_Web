@@ -14,25 +14,7 @@ function profileLink(documentPath) {
   if (!documentPath) return '';
   const path = localized(documentPath);
   if (!/^(https:\/\/|[\w.-]+\/)/i.test(path)) return '';
-  return `<a href="${escapeHTML(path)}">${t('アピール文書', 'Engine profile')} ${icon('external')}</a>`;
-}
-
-const paths = {
-  globe: '<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/>',
-  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1"/>',
-  trophy: '<path d="M6.5 3h11v6a5.5 5.5 0 0 1-11 0zM6 5H2v1q0 5 5 5m11-6h4v1q0 5-5 5m-5 4v4m-4 2h8m-6-2h4"/>',
-  clock: '<circle cx="12" cy="12" r="9.5"/><path d="M12 6.5v6l4 2"/>',
-  board: '<rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M3 9h18M3 15h18M9 3v18m6-18v18"/>',
-  book: '<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>',
-  entry: '<rect x="5" y="4.5" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1" fill="currentColor" stroke="none"/><path d="m8.5 13 2.5 2.5 4.5-5"/>',
-  people: '<circle cx="9" cy="8" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-5h2a6 6 0 0 1 6 5v2M16 4q6 3 0 8m2 3q4 1 4 6"/>',
-  external: '<path d="M10 5H4v15h15v-6M14 3h7v7m0-7L10 14"/>',
-  menu: '<path d="M2 5h20M2 12h20M2 19h20"/>',
-  close: '<path d="M4 4l16 16M4 20 20 4"/>',
-};
-function icon(name) {
-  return `<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[name]}</svg>`;
+  return `<a href="${escapeHTML(path)}">${t('アピール文書', 'Engine profile')}</a>`;
 }
 
 const siteName = () => t('GGS オセロAI大会', 'GGS Othello AI Tournament');
@@ -42,32 +24,29 @@ const labels = () => ({
 });
 
 function renderFrame(active) {
-  const nav = Object.entries(labels()).map(([key, label]) =>
+  const links = Object.entries(labels()).map(([key, label]) =>
     `<a href="#${key}" ${key === active ? 'aria-current="page"' : ''}>${label}</a>`).join('');
-  header.innerHTML = `<div class="wrap bar">
-    <a class="brand" href="#home"><img src="assets/mark.svg" alt="" width="36" height="36">GGS Tournament</a>
-    <nav id="nav" aria-label="${t('メインメニュー', 'Main menu')}">${nav}</nav>
-    <button id="language" lang="${t('en','ja')}">${icon('globe')}${t('English', '日本語')}</button>
-    <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="${t('メニュー', 'Menu')}">${icon('menu')}</button>
-  </div>`;
-  footer.innerHTML = `<div class="wrap foot">
-    <div><a href="https://skatgame.net/mburo/ggs/">Generic Game Server ${icon('external')}</a>
-    <a href="https://nyanyan.dev/${language}/" class="organizer">${t('主催　山名琢翔', 'Organizer　Takuto Yamana')}</a></div>
-    <div>${t('オセロ・Othelloは株式会社メガハウスの登録商標です。<br>', '')}
-    TM &amp; © Othello,Co. and MegaHouse<br>© Takuto Yamana</div>
-  </div>`;
+  header.innerHTML = `
+    <button id="menu" aria-controls="nav" aria-expanded="false">${t('メニュー', 'Menu')}</button>
+    <nav id="nav" aria-label="${t('メインメニュー', 'Main menu')}">${links}</nav>
+    <button id="language" lang="${t('en','ja')}">${t('English', '日本語')}</button>`;
+  footer.innerHTML = `
+    ${t('オセロ・Othelloは株式会社メガハウスの登録商標です。<br>', '')}
+    TM &amp; © Othello,Co. and MegaHouse<br>
+    © <a href="https://nyanyan.dev/${language}/">Takuto Yamana</a>`;
+
   header.querySelector('#language').onclick = () => {
     language = t('en', 'ja');
     render(true);
     header.querySelector('#language').focus({preventScroll: true});
   };
   const menu = header.querySelector('#menu');
+  header.classList.remove('open');
   menu.onclick = () => {
     const expanded = header.classList.toggle('open');
     menu.setAttribute('aria-expanded', expanded);
-    menu.innerHTML = icon(expanded ? 'close' : 'menu');
+    menu.textContent = expanded ? t('閉じる', 'Close') : t('メニュー', 'Menu');
   };
-  header.classList.remove('open');
 }
 
 function eventName(event) {
@@ -78,7 +57,7 @@ function eventName(event) {
 }
 
 function dateTime(iso) {
-  if (!iso) return t('日時未定', 'Date and time TBD');
+  if (!iso) return t('未定', 'TBA');
   const date = new Date(iso);
   const display = date.toLocaleString(t('ja-JP','en-GB'), {
     timeZone: t('Asia/Tokyo', 'UTC'), month: 'short', day: 'numeric', year: 'numeric',
@@ -99,83 +78,147 @@ function status(event) {
     pending: t('結果待ち', 'Results pending'),
     closed: t('受付終了', 'Entries closed'),
     open: t('参加受付中', 'Entries open'),
-    planned: t('受付前', 'Registration not yet open'),
+    planned: t('受付前', 'Not yet open'),
   }[phase(event)];
 }
-function timeControl(event) {
-  return t(`持ち時間 各${event.minutes}分`, `${event.minutes} min per player`);
+function eventLink(event) {
+  return `<a href="#event/${event.id}">${eventName(event)}</a>`;
 }
+
+function timeControl(event) {
+  return t(`各${event.minutes}分`, `${event.minutes} min per player`);
+}
+
+function registration(event) {
+  if (phase(event) !== 'open') return status(event);
+  return `<a href="${copy(event.form)}">${t('Googleフォームで申し込む', 'Enter via Google Forms')}</a>`;
+}
+
+// On narrow screens each record gets its own visible column labels.
+function listing(headings, rows) {
+  return `<table class="listing">
+    <thead><tr>${headings.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(row => `<tr>${row.map((cell, i) =>
+      i === 0 ? `<th scope="row">${cell}</th>`
+        : `<td><span aria-hidden="true">${headings[i]}</span><div>${cell}</div></td>`
+    ).join('')}</tr>`).join('')}</tbody>
+  </table>`;
+}
+
 function upcoming(events) {
-  return events.length ? events.map(event => `
-    <article class="next">
-      <div>
-        <div class="title-line"><h3><a href="#event/${event.id}">${eventName(event)}</a></h3>
-          <span class="status">${status(event)}</span></div>
-        <div class="facts">
-          <span>${icon('calendar')}${dateTime(event.start)}</span>
-          <span>${icon('clock')}${timeControl(event)}</span>
-          <span>${icon('board')}${copy(event.format)}</span>
-        </div>
-      </div>
-      <a class="button outline" href="#event/${event.id}">${t('大会詳細', 'Event details')}</a>
-    </article>`).join('') : `<p>${t('次回大会の日程は決まり次第お知らせします。','The next tournament date will be announced here.')}</p>`;
+  if (!events.length) return `<p>${t('次回の開催日は未定です。','The next date has yet to be announced.')}</p>`;
+  const headings = t(['大会名', '開催日時', '対戦方式', '持ち時間', '参加者', '参加申込'],
+    ['Tournament', 'Date and time', 'Format', 'Time control', 'Entries', 'Registration']);
+  return listing(headings, events.map(event => [
+    eventLink(event),
+    dateTime(event.start),
+    copy(event.format) + (event.tentative ? t('（予定）', ' (provisional)') : ''),
+    timeControl(event),
+    event.participants.length ? `<a href="#event/${event.id}/players">${event.participants.length}</a>`
+      : t('未発表', 'TBA'),
+    registration(event),
+  ]));
 }
 
 function archive(events) {
-  const rows = events.map(event => `<li><a href="#event/${event.id}">${eventName(event)}</a>
-    <span>${phase(event) === 'pending' ? status(event) :
-      t('優勝', 'Winner') + '　' + event.results.filter(r => r.rank === 1).map(r => copy(r.name)).join(' / ')}</span></li>`).join('');
-  return `<ul class="archive">${rows}
-    <li><a href="https://hcyrano.github.io/GGS-Tournaments/#/archive/2026">
-      ${t('2026年の大会結果', '2026 tournament results')} ${icon('external')}</a>
-      <span>HCyrano / GGS Tournaments</span></li>
-    </ul>`;
+  const previous = `<p><a href="https://hcyrano.github.io/GGS-Tournaments/#/archive/2026">${t(
+    '2026年の大会結果', '2026 results')}</a>${t('（HCyranoさんの大会サイト）',' on HCyrano’s GGS Tournaments site')}</p>`;
+  if (!events.length) return previous;
+  const headings = t(['大会名','開催日時','参加数','優勝'], ['Tournament','Date and time','Engines','Winner']);
+  return listing(headings, events.map(event => [
+    eventLink(event), dateTime(event.start), event.results?.length || event.participants.length || '–',
+    phase(event) === 'pending' ? status(event)
+      : event.results.filter(r => r.rank === 1).map(r => copy(r.name)).join(' / '),
+  ])) + previous;
 }
 
-function hero() {
-  return `<section class="hero"><div class="wrap">
-    <img fetchpriority="high" class="art" src="assets/board.svg" alt="">
-    <div class="intro">
-      <div class="eyebrow">${t('GGS OTHELLO AI TOURNAMENT','GENERIC GAME SERVER')}</div>
-      <h1>${t('GGS オセロAI大会','GGS Othello AI Tournament')}</h1>
-      <p>${t('世界各地のオセロAIが、対局サーバー<br>「GGS（Generic Game Server）」で競う大会です。',
-        'Othello engines from around the world compete online on the Generic Game Server (GGS).')}</p>
-      <div class="actions">
-        <a class="button" href="#entry">${icon('entry')}${labels().entry}</a>
-        <a class="button outline" href="#rules">${icon('book')}${labels().rules}</a>
+// Example after d3 c3 b3 d2 e6 f5 f3 b2 c4 f6, not a tournament record.
+function positionExample() {
+  const position = [
+    '........', '.W.W....', '.BWW.B..', '..BWB...',
+    '...BWW..', '....BW..', '........', '........',
+  ];
+  const files = [...'ABCDEFGH'].map((file, i) =>
+    `<text x="${i * 30 + 15}" y="-6">${file}</text>`).join('');
+  const ranks = position.map((row, i) => {
+    const y = i * 30 + 15;
+    const discs = [...row].map((color, j) => color === '.' ? '' :
+      `<circle cx="${j * 30 + 15}" cy="${y}" r="12.5" fill="${color === 'W' ? 'white' : 'black'}"/>`).join('');
+    return `<text x="-12" y="${y + 5}">${i + 1}</text>${discs}`;
+  }).join('');
+  return `<figure>
+    <svg viewBox="-22 -22 266 266" role="img" aria-label="${t('黒6石、白8石の盤面','Six black and eight white discs')}">
+      <defs><pattern id="square" width="30" height="30" patternUnits="userSpaceOnUse">
+        <rect width="30" height="30" stroke="black" stroke-width="1.2" fill="#179359"/>
+      </pattern></defs>
+      <rect width="240" height="240" fill="url(#square)" stroke="black" stroke-width="2"/>
+      <circle cx="60" cy="60" r="3"/><circle cx="180" cy="60" r="3"/>
+      <circle cx="60" cy="180" r="3"/><circle cx="180" cy="180" r="3"/>
+      <g text-anchor="middle" font-size="15">${files}${ranks}</g>
+    </svg>
+    <figcaption>${t('開始局面の例（s8r14）', 'Example start (s8r14)')}</figcaption>
+  </figure>`;
+}
+
+function synchro() {
+  return `<h2>${t('シンクロ戦のルール','How paired games work')}</h2>
+    <div class="example">
+      ${positionExample()}
+      <div>
+        <p>${t('GGSのシンクロ戦では、同じ局面から黒と白を入れ替えて2局を同時に打ちます。たとえば、対局形式が「s8r14」なら、8×8の盤に14石をランダムに配置して始めます。',
+          'In a GGS synchro match, two engines play both colors simultaneously from the same starting position. In the s8r14 format, the 8×8 board starts with 14 randomly placed discs.')}</p>
+        <p>${t('2局の石数を合計し、多い方が勝ちです。合計が同じなら引き分けです。',
+          'The engine with more discs across both games wins the match. Equal totals mean a draw.')}</p>
+        <table class="score" aria-label="${t('石数の計算例','Example disc totals')}">
+          <thead><tr>${t(['AI', '1局目', '2局目', '合計'], ['Engine','Game 1','Game 2','Total'])
+            .map(col => `<th scope="col">${col}</th>`).join('')}</tr></thead>
+          <tbody>
+            <tr><th scope="row">A</th><td>● 30</td><td>○ 36</td><td>66</td></tr>
+            <tr><th scope="row">B</th><td>○ 34</td><td>● 28</td><td>62</td></tr>
+          </tbody>
+        </table>
+        <p>${t('この例では、どちらのAIも白番で勝ちましたが、合計で4石多く取ったAの勝ちです。',
+          'Both engines won as White. A wins the match by four discs.')}</p>
       </div>
-    </div>
-  </div></section>`;
+    </div>`;
 }
 
-function heading(symbol, text) {
-  return `<h2>${icon(symbol)}${text}</h2>`;
-}
 function home(next, past) {
-  return hero() + `<div class="wrap listings">
-    <section id="schedule">${heading('calendar', t('今後の大会', 'Upcoming tournaments'))}${upcoming(next)}</section>
-    <section id="results">${heading('trophy', t('過去の大会結果', 'Past results'))}${archive(past)}</section>
-  </div>`;
+  const ggs = '<a href="https://skatgame.net/mburo/ggs/">GGS (Generic Game Server)</a>';
+  return `<h1>${siteName()}</h1>
+    <p class="about">${t(`${ggs} で開催するオセロAIのオンライン大会です。`,
+      `An online tournament for Othello engines on ${ggs}.`)}</p>
+    <section id="schedule">
+      <h2>${t('今後の大会', 'Upcoming tournaments')}</h2>
+      ${upcoming(next)}
+      <p>${t('参加を希望する方は、<a href="#entry">参加方法</a>と各大会のルールをご確認ください。',
+        'See <a href="#entry">how to enter</a> and check the rules for each tournament.')}</p>
+    </section>
+    <section id="results">
+      ${past.length ? `<h2>${labels().results}</h2>` : ''}
+      ${archive(past)}
+    </section>
+    ${synchro()}
+    <p class="more"><a href="#rules">${t('基本ルールと順位の決め方', 'General rules and scoring')}</a></p>`;
 }
 
 function overview(event) {
-  const rules = [
+  const rows = [
+    [t('開催日時', 'Date and time'), dateTime(event.start)],
     [t('対戦方式', 'Format'), copy(event.format)],
-    [t('持ち時間', 'Time control'), t(`各${event.minutes}分`, `${event.minutes} min per player`)],
+    [t('持ち時間', 'Time control'), timeControl(event)],
     ...event.rules.map(([name, value]) => [copy(name), copy(value)]),
   ];
-  return `<p class="date">${icon('calendar')}${dateTime(event.start)} <span class="status">${status(event)}</span></p>
+  return `<h2>${t('開催要項', 'Event details')}${event.tentative ? t('（予定）',' (provisional)') : ''}</h2>
+    <table class="details"><tbody>${rows.map(([label, value]) =>
+      `<tr><th scope="row">${label}</th><td>${value}</td></tr>`).join('')}</tbody></table>
     ${event.notice ? `<p>${copy(event.notice)}</p>` : ''}
-    ${heading('book', t('この大会のルール', 'Tournament rules'))}
-    ${event.tentative ? `<p>${t('現在の予定です。詳細は決まり次第、このページでお知らせします。',
-      'These rules are provisional. Further details will be posted here.')}</p>` : ''}
-    <dl>${rules.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl>
-    <a href="#rules">${t('基本ルールを読む', 'Read the general rules')}</a>`;
+    <p><a href="#rules">${t('基本ルール', 'General rules')}</a></p>`;
 }
 
 function standings(event) {
   const columns = t(['順位','AI名','勝','分','敗','勝点'], ['Rank','Engine','W','D','L','Points']);
-  return heading('trophy', labels().results) + `<div class="table-wrap"><table>
+  return `<h2>${labels().results}</h2><div class="table-wrap"><table class="score">
     <thead><tr>${columns.map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead>
     <tbody>${event.results.map(({rank, name, wins, draws, losses, points}) =>
       `<tr><td>${rank}</td><th scope="row">${copy(name)}</th><td>${wins}</td><td>${draws}</td>
@@ -194,51 +237,48 @@ function participants(event) {
   </article>`).join('');
 }
 
-function registration(event) {
+function entryInfo(event) {
   const deadline = event.deadline ? `<p>${t('申込締切　', 'Entry deadline　')}${dateTime(event.deadline)}</p>` : '';
-  if (phase(event) === 'open') {
-    return deadline + `<a class="button" href="${copy(event.form)}">${t('Googleフォームで申し込む', 'Enter via Google Forms')}${icon('external')}</a>`;
-  }
-  if (phase(event) === 'planned') {
-    return deadline + `<p>${t('参加受付はまだ始まっていません。受付開始後、ここに申込フォームを掲載します。',
-      'Registration has not opened yet. The entry form will appear here when it opens.')}</p>`;
-  }
-  return deadline + `<p>${status(event)}</p>`;
+  const message = phase(event) === 'planned'
+    ? t('受付開始後、ここに参加申込用のGoogleフォームを掲載します。', 'The Google Form will appear here when registration opens.')
+    : registration(event);
+  return deadline + `<p>${message}</p>`;
 }
 
 function eventPage(event) {
-  return (phase(event) === 'finished' ? standings(event) : '') + overview(event)
-    + heading('people', t('参加者・アピール文書','Participants and profiles')) + participants(event)
-    + (['finished','pending'].includes(phase(event)) ? '' : heading('entry', t('参加申し込み', 'Registration')) + registration(event)
-      + `<p><a href="#entry">${t('参加方法を確認する','How to enter')}</a></p>`);
+  const state = phase(event);
+  const result = state === 'finished' ? standings(event)
+    : state === 'pending' ? `<p>${status(event)}</p>` : '';
+  const entry = ['finished','pending'].includes(state) ? '' :
+    `<h2>${t('参加申込','Registration')}</h2>${entryInfo(event)}
+     <p><a href="#entry">${labels().entry}</a></p>`;
+  return result + overview(event) + entry + `
+    <section id="entrants">
+      <h2>${t('参加者・アピール文書','Participants and profiles')}</h2>
+      ${participants(event)}
+    </section>`;
 }
 
 function rulesPage() {
-  return `<p>${t('自作のオセロAIを対局サーバーのGGSに接続して、ほかの参加者のAIと対戦します。下記はこれまでの大会で採用された基本ルールです。',
-    'Connect your Othello engine to GGS to play against other entrants’ engines. The following describes the standard rules used in past events.')}</p>
-    ${heading('board', t('開始局面とシンクロ戦', 'Starting positions and paired games'))}
-    <p>${t('8×8の盤に石をランダムに配置した局面から始めます。たとえば、対局形式が「s8r14」なら、開始時の石は14個です。',
-      'Games start from a random position on an 8×8 board. In the s8r14 format, for example, there are 14 discs on the board at the start.')}</p>
-    <p>${t('同じ開始局面から、黒と白を入れ替えた2局を同時に打ちます。2局で獲得した石の合計が多い方が勝ち、同数なら引き分けです。',
-      'Two games run simultaneously from the same position with colors reversed. The engine with more discs across both games wins the match. Equal totals mean a draw.')}</p>
-    ${heading('trophy', t('総当たり戦と順位', 'Round robin and scoring'))}
-    <p>${t('総当たり戦では、すべての相手と対戦します。1試合ごとに勝ちで1点、引き分けで0.5点、負けで0点を加算し、合計勝点を競います。',
-      'Each engine plays every other engine. A win earns 1 point, a draw earns 0.5 and a loss earns 0. Standings are based on total points.')}</p>
-    <p>${t('持ち時間、開始時の石数、総当たりの回数、使用できるスレッド数は大会ごとに異なります。各大会の詳細をご確認ください。',
-      'Check the event details for time controls, starting disc count, number of round robins and thread limits.')}</p>
-    <a class="button" href="#schedule">${labels().schedule}</a>`;
+  return `<p>${t('これまでの大会で採用したルールです。持ち時間、開始時の石数、総当たりの回数、使用できるスレッド数は、各大会の開催要項をご確認ください。',
+    'These rules describe past tournaments. Check each event for its time control, starting disc count, number of round robins and thread limit.')}</p>
+    ${synchro()}
+    <h2>${t('総当たり戦と順位', 'Round robin and scoring')}</h2>
+    <p>${t('総当たり戦では、すべての相手と対戦します。シンクロ戦では2局を1試合として、勝ちで1点、引き分けで0.5点、負けで0点を加算します。合計勝点の多い順に順位を決めます。',
+      'Each engine plays every other engine. Each pair of games counts as one match. A win earns 1 point, a draw earns 0.5 and a loss earns 0. Standings are based on total points.')}</p>
+    <p><a href="#schedule">${labels().schedule}</a></p>`;
 }
 
 function entryPage(next) {
-  return `<ol class="steps">
-    <li>${t('参加したい大会の開催日時とルールを確認します。', 'Check the date and rules of the tournament you want to enter.')}</li>
-    <li>${t('受付が始まったら、このページに掲載するGoogleフォームから主催者の山名琢翔にお申し込みください。',
-      'When entries open, use the Google Form on this page to send your entry to the organizer, Takuto Yamana.')}</li>
-    <li>${t('大会当日までに、オセロAIをGGSに接続して対局できることを確認してください。',
-      'Before the event, test that your engine can connect to GGS and play a game.')}</li>
-    </ol>
-    <p><a href="https://skatgame.net/mburo/ggs/">${t('GGS公式サイト','GGS website')} ${icon('external')}</a></p>
-    ${next.map(e => heading('entry', `<a href="#event/${e.id}">${eventName(e)}</a>`) + registration(e)).join('') || upcoming([])}`;
+  return `<ol>
+    <li>${t('<a href="#schedule">大会案内</a>から、参加したい大会の開催日時とルールを確認してください。',
+      'Check the date and rules of your chosen event in the <a href="#schedule">schedule</a>.')}</li>
+    <li>${t('受付期間中に、このページのGoogleフォームから主催者の山名琢翔にお申し込みください。',
+      'When registration opens, use the Google Form on this page to send your entry to the organizer, Takuto Yamana.')}</li>
+    <li>${t('大会当日までに、ご自身のオセロAIを<a href="https://skatgame.net/mburo/ggs/">GGS</a>に接続し、対局できることを確認してください。',
+      'Before the event, test that your engine can connect to <a href="https://skatgame.net/mburo/ggs/">GGS</a> and play a game.')}</li>
+  </ol>
+  ${next.map(e => `<h2>${eventLink(e)}</h2>${entryInfo(e)}`).join('') || upcoming([])}`;
 }
 
 function render(keepPosition = false) {
@@ -246,12 +286,11 @@ function render(keepPosition = false) {
   const ordered = [...tournaments].sort((a,b) => (a.start || a.month).localeCompare(b.start || b.month));
   const past = ordered.filter(e => ['finished','pending'].includes(phase(e))).reverse();
   const next = ordered.filter(e => !past.includes(e));
-  const event = ordered.find(e => route === 'event/' + e.id);
+  const event = ordered.find(e => route === 'event/' + e.id || route === 'event/' + e.id + '/players');
   const isHome = ['home','schedule','results'].includes(route);
   const active = event ? (past.includes(event) ? 'results' : 'schedule') : route;
   const title = event ? eventName(event) : labels()[route] || t('ページが見つかりません','Page not found');
   document.documentElement.lang = language;
-  document.title = isHome ? siteName() : title + ' | ' + siteName();
   renderFrame(active);
 
   if (isHome) main.innerHTML = home(next, past);
@@ -261,13 +300,15 @@ function render(keepPosition = false) {
     if (route === 'entry') body = entryPage(next);
     if (route === 'rules') body = rulesPage();
     if (route === 'players') body = [...next,...past].map(e =>
-      heading('people', `<a href="#event/${e.id}">${eventName(e)}</a>`) + participants(e)).join('');
-    main.innerHTML = `<div class="wrap page"><a href="#home">${labels().home}</a>
-      <h1>${title}</h1>${body}</div>`;
+      `<h2>${eventLink(e)}</h2>${participants(e)}`).join('');
+    main.innerHTML = `<h1>${title}</h1>${body}`;
   }
+  document.title = isHome ? siteName() : main.querySelector('h1').textContent + ' | ' + siteName();
   if (!keepPosition) {
-    main.focus({preventScroll:true});
-    if (isHome && route !== 'home') document.getElementById(route).scrollIntoView();
+    main.focus({preventScroll: true});
+    const anchor = route.endsWith('/players') ? 'entrants' : route;
+    const target = document.getElementById(anchor);
+    if (target && main.contains(target)) target.scrollIntoView();
     else window.scrollTo(0,0);
   }
 }
