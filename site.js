@@ -183,21 +183,28 @@ function synchro() {
     </div>`;
 }
 
+function schedule(next) {
+  return upcoming(next) + (next.length ? `<p>${t(
+    '大会名を選ぶと開催要項を確認できます。お申し込みの手順は<a href="#entry">参加方法</a>をご覧ください。',
+    'Select a tournament for its rules and details. See <a href="#entry">how to enter</a> for registration instructions.'
+  )}</p>` : '');
+}
+
+function resultsPage(next, past) {
+  const notice = !past.length && next.length
+    ? `<p>${t(`${eventLink(next[0])}の終了後、ここに順位表を掲載します。`,
+      `Standings will appear here after the ${eventLink(next[0])}.`)}</p>` : '';
+  return notice + archive(past);
+}
+
 function home(next, past) {
   const ggs = '<a href="https://skatgame.net/mburo/ggs/">GGS (Generic Game Server)</a>';
   return `<h1>${siteName()}</h1>
     <p class="about">${t(`${ggs} で開催するオセロAIのオンライン大会です。`,
       `An online tournament for Othello engines on ${ggs}.`)}</p>
-    <section id="schedule">
-      <h2>${t('今後の大会', 'Upcoming tournaments')}</h2>
-      ${upcoming(next)}
-      <p>${t('参加を希望する方は、<a href="#entry">参加方法</a>と各大会のルールをご確認ください。',
-        'See <a href="#entry">how to enter</a> and check the rules for each tournament.')}</p>
-    </section>
-    <section id="results">
-      ${past.length ? `<h2>${labels().results}</h2>` : ''}
-      ${archive(past)}
-    </section>
+    <h2>${t('大会案内・結果', 'Schedule and results')}</h2>
+    ${schedule(next)}
+    ${past.length ? `<p><a href="#results">${t('過去の大会結果','Past results')}</a></p>` : archive([])}
     ${synchro()}
     <p class="more"><a href="#rules">${t('基本ルールと順位の決め方', 'General rules and scoring')}</a></p>`;
 }
@@ -287,7 +294,7 @@ function render(keepPosition = false) {
   const past = ordered.filter(e => ['finished','pending'].includes(phase(e))).reverse();
   const next = ordered.filter(e => !past.includes(e));
   const event = ordered.find(e => route === 'event/' + e.id || route === 'event/' + e.id + '/players');
-  const isHome = ['home','schedule','results'].includes(route);
+  const isHome = route === 'home';
   const active = event ? (past.includes(event) ? 'results' : 'schedule') : route;
   const title = event ? eventName(event) : labels()[route] || t('ページが見つかりません','Page not found');
   document.documentElement.lang = language;
@@ -297,6 +304,8 @@ function render(keepPosition = false) {
   else {
     let body = '';
     if (event) body = eventPage(event);
+    if (route === 'schedule') body = schedule(next);
+    if (route === 'results') body = resultsPage(next, past);
     if (route === 'entry') body = entryPage(next);
     if (route === 'rules') body = rulesPage();
     if (route === 'players') body = [...next,...past].map(e =>
@@ -306,9 +315,7 @@ function render(keepPosition = false) {
   document.title = isHome ? siteName() : main.querySelector('h1').textContent + ' | ' + siteName();
   if (!keepPosition) {
     main.focus({preventScroll: true});
-    const anchor = route.endsWith('/players') ? 'entrants' : route;
-    const target = document.getElementById(anchor);
-    if (target && main.contains(target)) target.scrollIntoView();
+    if (event && route.endsWith('/players')) document.getElementById('entrants').scrollIntoView();
     else window.scrollTo(0,0);
   }
 }

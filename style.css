@@ -66,6 +66,8 @@ td, th { padding: .32em .85em; border: 1px solid #c9c9c9 }
 thead, .details th { background: #e4e4e4 }
 tbody tr:nth-child(even) { background: #f4f4f4 }
 .listing { width: 100% }
+.listing thead { overflow-wrap: normal }
+.listing td { overflow-wrap: break-word }
 .listing td > span { display: none }
 .details { width: min(100%, 660px) }
 .details th { width: 32% }
@@ -106,7 +108,7 @@ figcaption { font-size: .9375rem; margin-top: .25em }
   .listing thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
   .listing tr { margin: 1em 0; background: white; border: 1px solid #ccc }
   .listing th { background: #e4e4e4; border: 0 }
-  .listing td { display: grid; grid-template-columns: 36% 1fr; gap: .5em; border: 0; border-top: 1px solid #ddd }
+  .listing td { display: grid; grid-template-columns: max(36%, 6.25em) minmax(0, 1fr); gap: .5em; border: 0; border-top: 1px solid #ddd }
   .listing td > span { display: block; font-weight: bold }
   .example { display: flex; flex-direction: column; gap: .85em }
   .example figure { max-width: 200px }
