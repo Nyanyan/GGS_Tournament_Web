@@ -129,10 +129,68 @@ def load_events(folder):
     return events
 
 
+# Match RankingsDetector.text() in GGS_Tournament_Operation/tournament_stream/ggs.py.
+RANK_ROW = re.compile(
+    r"(\d+)\. (\S+) / Points: (-?\d+(?:\.\d+)?) / (\d+)-(\d+)-(\d+)"
+    r"(?: / Avg\. disc difference: ([+-]\d+\.\d{2}))?"
+)
+
+
+def read_results(path, ggs_id):
+    # Both blocks must agree. A file still being written must not replace the standings.
+    english, sep, japanese = path.read_text(encoding="utf-8-sig").strip().partition("\n\n")
+    lines = english.splitlines()
+    require(sep and lines[:2] == [f"Tournament Results (Tournament {ggs_id})", "Win-Draw-Loss"]
+            and len(lines) > 2, "results.txt の大会ID・見出し・出力完了を確認してください")
+    rows = []
+    expected = [f"大会結果（トーナメント{ggs_id}）"]
+    for i, line in enumerate(lines[2:], 3):
+        match = RANK_ROW.fullmatch(line)
+        require(match, f"results.txt の{i}行目を読み取れません")
+        rank, name, points, wins, draws, losses, average = match.groups()
+        row = dict(rank=int(rank), name=name, wins=int(wins), draws=int(draws),
+                   losses=int(losses), points=float(points))
+        translated = f"{rank}位: {name} / {points}点 / {wins}勝{draws}分{losses}敗"
+        if average is not None:
+            row["average"] = float(average)
+            translated += f" / 平均石差 {average}"
+        expected.append(translated)
+        rows.append(row)
+    require(expected == japanese.splitlines(), "results.txt の英語と日本語の結果が一致しません")
+    return rows
+
+
+def import_run(event, folder, *, public_video=False, require_results=False):
+    session = json.loads((folder / "session.json").read_text(encoding="utf-8-sig"))
+    require(isinstance(session, dict) and session.get("mode") == "live", "本番の実行記録を指定してください")
+    require(session.get("privacy", "public") == "public", "非公開・限定公開の配信です")
+    ggs_id = session.get("tournament_id")
+    require(isinstance(ggs_id, str) and re.fullmatch("[0-9]+", ggs_id), "tournament_id が不正です")
+    require(event.get("ggsId") in (None, ggs_id), "登録済みの GGS 大会IDと一致しません")
+    start = timestamp(session.get("start_jst"))
+    require(event["month"] == start.strftime("%Y-%m"), "開催月が一致しません")
+    if event.get("start"):
+        require(timestamp(event["start"]) == start, "登録済みの開始日時と一致しません")
+    updated = {**event, "ggsId": ggs_id, "start": event.get("start") or start.isoformat()}
+    if public_video:
+        # Older session.json files do not record privacy, even for private tests.
+        url = session.get("youtube_url")
+        require(url and url == f"https://www.youtube.com/watch?v={session.get('broadcast_id', '')}",
+                "配信URLと broadcast_id を確認してください")
+        updated["youtube"] = url
+    results = folder / "results.txt"
+    if require_results or results.exists() or session.get("results_file"):
+        standings = read_results(results, ggs_id)
+        require(not event.get("results") or event["results"] == standings,
+                "登録済みの結果と異なります。訂正する場合は patch で results を更新してください")
+        updated["results"] = standings
+    return updated
+
+
 def update(args, root=ROOT):
     folder = root / "data" / "tournaments"
     events = load_events(folder)
-    if args.command in ("new", "patch"):
+    if args.command in ("new", "patch", "import-run"):
         key = args.id
         if args.command == "new":
             require(key not in events, f"{key} は登録済みです")
@@ -141,9 +199,13 @@ def update(args, root=ROOT):
                          participants=[], results=None)
         else:
             require(key in events, f"{key} が見つかりません")
-            patch = json.loads(sys.stdin.buffer.read() if args.file == "-" else Path(args.file).read_bytes())
-            require(isinstance(patch, dict), "更新する項目を JSON オブジェクトで指定してください")
-            event = {**events[key], **patch}
+            if args.command == "import-run":
+                event = import_run(events[key], args.folder, public_video=args.public_video,
+                                   require_results=args.require_results)
+            else:
+                patch = json.loads(sys.stdin.buffer.read() if args.file == "-" else Path(args.file).read_bytes())
+                require(isinstance(patch, dict), "更新する項目を JSON オブジェクトで指定してください")
+                event = {**events[key], **patch}
         validate(event, key)
         if args.dry_run:
             print(encode(event))
@@ -163,6 +225,8 @@ def update(args, root=ROOT):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(required=True, dest="command")
     commands.add_parser("build", help="Validate JSON and regenerate tournaments.js")
@@ -170,10 +234,14 @@ def main():
     new = commands.add_parser("new", help="Create a tentative round robin")
     new.add_argument("--minutes", required=True, type=float)
     patch = commands.add_parser("patch", help="Replace only the specified top-level fields")
-    for command in (new, patch):
+    run = commands.add_parser("import-run", help="Import a GGS_Tournament_Operation run folder")
+    for command in (new, patch, run):
         command.add_argument("id", help="Website event ID, e.g. 2027-01")
         command.add_argument("--dry-run", action="store_true", help="Print the proposed event without writing")
     patch.add_argument("file", help="JSON file or - for stdin")
+    run.add_argument("folder", type=Path, help="Folder containing session.json and optionally results.txt")
+    run.add_argument("--require-results", action="store_true", help="Fail unless the final table is available")
+    run.add_argument("--public-video", action="store_true", help="Include the YouTube link after verifying it is public")
     try:
         update(parser.parse_args())
     except (OSError, ValueError) as error:

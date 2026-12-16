@@ -1,0 +1,128 @@
+"""End-to-end tests of the updater, without a live stream or network."""
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS = """Tournament Results (Tournament 31)
+Win-Draw-Loss
+1. PlayerA / Points: 1.5 / 1-1-0 / Avg. disc difference: +2.50
+1. PlayerB / Points: 1.5 / 1-1-0 / Avg. disc difference: +2.50
+3. PlayerC / Points: 0 / 0-0-2
+
+大会結果（トーナメント31）
+1位: PlayerA / 1.5点 / 1勝1分0敗 / 平均石差 +2.50
+1位: PlayerB / 1.5点 / 1勝1分0敗 / 平均石差 +2.50
+3位: PlayerC / 0点 / 0勝0分2敗"""
+
+
+class UpdateTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        (self.root / "tools").mkdir()
+        shutil.copy(ROOT / "tools/update.py", self.root / "tools")
+        self.data = self.root / "data/tournaments"
+        self.data.mkdir(parents=True)
+        self.event = self.data / "2027-01.json"
+        self.output = self.root / "tournaments.js"
+        self.session = self.root / "GGS LIVE 31"
+        self.session.mkdir()
+        self.meta = dict(mode="live", tournament_id="31", start_jst="2027-01-23T21:00:00+09:00",
+                         broadcast_id="example", youtube_url="https://www.youtube.com/watch?v=example",
+                         scene_collection="private metadata")
+        self.cli("new", "2027-01", "--minutes", "1")
+
+    def cli(self, *args, patch=None, fail=False):
+        result = subprocess.run([sys.executable, self.root / "tools/update.py", *args],
+                                input=json.dumps(patch, ensure_ascii=False), capture_output=True,
+                                encoding="utf-8", cwd=self.root)
+        if fail:
+            self.assertNotEqual(result.returncode, 0)
+            self.assertNotIn("Traceback", result.stderr)
+        else:
+            self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout
+
+    def load(self):
+        return json.loads(self.event.read_bytes())
+
+    def import_run(self, *flags, fail=False):
+        (self.session / "session.json").write_text(json.dumps(self.meta), encoding="utf-8")
+        self.cli("import-run", "2027-01", self.session, *flags, fail=fail)
+
+    def test_update_one_event_preserves_other_fields_and_events(self):
+        self.cli("new", "2027-02", "--minutes", "3")
+        feb = self.data / "2027-02.json"
+        before = feb.read_bytes()
+        self.cli("patch", "2027-01", "-", patch={"notice": {"ja": "受付開始", "en": "Open"}})
+        self.assertEqual(self.load()["minutes"], 1)
+        self.assertIn("受付開始", self.output.read_text(encoding="utf-8"))
+        self.assertEqual(feb.read_bytes(), before)
+        self.cli("new", "2027-01", "--minutes", "2", fail=True)
+        self.cli("check")
+
+    def test_preview_and_check_are_read_only(self):
+        before = self.output.read_bytes()
+        proposal = self.cli("patch", "2027-01", "-", "--dry-run", patch={"minutes": 5})
+        self.assertEqual(json.loads(proposal)["minutes"], 5)
+        self.assertEqual(self.load()["minutes"], 1)
+        self.event.write_text(proposal, encoding="utf-8")
+        self.cli("check", fail=True)
+        self.assertEqual(before, self.output.read_bytes())
+        self.cli("build")
+        self.cli("check")
+
+    def test_reject_invalid_or_private_data_before_writing(self):
+        before = self.event.read_bytes(), self.output.read_bytes()
+        for patch in [{"start": "2027-01-01T19:00"}, {"minutes": 0}, {"id": "other"},
+                      {"participants": [{"name": "A", "email": "private"}]},
+                      {"participants": [{"name": "A", "document": "javascript:void(0)"}]},
+                      {"form": "https://docs.google.com/forms/d/test/edit"},
+                      {"start": "2027-01-03T13:00Z", "deadline": "2027-01-04T10:00Z"}]:
+            with self.subTest(patch=patch):
+                self.cli("patch", "2027-01", "-", patch=patch, fail=True)
+                self.assertEqual(before, (self.event.read_bytes(), self.output.read_bytes()))
+
+    def test_live_then_final_then_retry(self):
+        players = [{"name": "PlayerA", "profile": "紹介", "document": "profiles/a.pdf"}]
+        self.cli("patch", "2027-01", "-", patch={"participants": players})
+        self.import_run()
+        self.assertEqual(self.load()["ggsId"], "31")
+        self.assertEqual(self.load()["start"], self.meta["start_jst"])
+        self.assertNotIn("youtube", self.load())
+        self.assertNotIn("private metadata", self.output.read_text(encoding="utf-8"))
+        self.import_run("--require-results", fail=True)
+        (self.session / "results.txt").write_text(RESULTS, encoding="utf-8")
+        self.import_run("--require-results", "--public-video")
+        event = self.load()
+        self.assertEqual(event["youtube"], self.meta["youtube_url"])
+        self.assertEqual(event["participants"], players)
+        self.assertEqual([r["rank"] for r in event["results"]], [1, 1, 3])
+        self.assertEqual(event["results"][0]["average"], 2.5)
+        self.assertNotIn("average", event["results"][2])
+        before = self.event.read_bytes(), self.output.read_bytes()
+        self.import_run()
+        self.assertEqual(before, (self.event.read_bytes(), self.output.read_bytes()))
+        (self.session / "results.txt").write_text(RESULTS.replace("PlayerA", "Different"), encoding="utf-8")
+        self.import_run(fail=True)
+        self.assertEqual(before, (self.event.read_bytes(), self.output.read_bytes()))
+
+    def test_mismatch_and_incomplete_results_do_not_update_site(self):
+        self.cli("patch", "2027-01", "-", patch={"ggsId": "31"})
+        before = self.event.read_bytes(), self.output.read_bytes()
+        original = self.meta
+        for change in [dict(tournament_id="310"), dict(mode="test"), dict(privacy="private"),
+                       dict(privacy="unlisted"), dict(start_jst="2027-02-01T10:00:00+09:00")]:
+            self.meta = {**original, **change}
+            self.import_run(fail=True)
+        self.meta = original
+        for text in [RESULTS[:-5], RESULTS.replace("31", "310"), RESULTS.replace("1勝", "0勝"), ""]:
+            (self.session / "results.txt").write_text(text, encoding="utf-8")
+            self.import_run(fail=True)
+        self.assertEqual(before, (self.event.read_bytes(), self.output.read_bytes()))

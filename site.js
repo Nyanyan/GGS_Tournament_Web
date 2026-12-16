@@ -215,7 +215,13 @@ function overview(event) {
     [t('持ち時間', 'Time control'), timeControl(event)],
     ...event.rules.map(([name, value]) => [copy(name), copy(value)]),
   ];
-  return `<h2>${t('開催要項', 'Event details')}${event.tentative ? t('（予定）',' (provisional)') : ''}</h2>
+  if (event.ggsId) rows.push([t('GGS大会ID', 'GGS tournament ID'), copy(event.ggsId)]);
+  if (event.youtube) rows.push([t('大会配信', 'Broadcast'),
+    `<a href="${copy(event.youtube)}">${t('YouTubeで見る', 'Watch on YouTube')}</a>`]);
+  const heading = !event.tentative ? t('開催要項', 'Event details')
+    : ['finished', 'pending'].includes(phase(event)) ? t('告知時の開催要項', 'Originally announced details')
+    : t('開催要項（予定）', 'Event details (provisional)');
+  return `<h2>${heading}</h2>
     <table class="details"><tbody>${rows.map(([label, value]) =>
       `<tr><th scope="row">${label}</th><td>${value}</td></tr>`).join('')}</tbody></table>
     ${event.notice ? `<p>${copy(event.notice)}</p>` : ''}
@@ -224,15 +230,22 @@ function overview(event) {
 
 function standings(event) {
   const columns = t(['順位','AI名','勝','分','敗','勝点'], ['Rank','Engine','W','D','L','Points']);
+  const showAverage = event.results.some(row => row.average != null);
+  if (showAverage) columns.splice(-1, 0, t('平均石差', 'Avg. disc difference'));
+  const difference = value => value == null ? '–' : (value > 0 ? '+' : '') + value.toFixed(2);
   return `<h2>${labels().results}</h2><div class="table-wrap"><table class="score">
     <thead><tr>${columns.map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead>
-    <tbody>${event.results.map(({rank, name, wins, draws, losses, points}) =>
+    <tbody>${event.results.map(({rank, name, wins, draws, losses, points, average}) =>
       `<tr><td>${rank}</td><th scope="row">${copy(name)}</th><td>${wins}</td><td>${draws}</td>
-      <td>${losses}</td><td>${points ?? wins + draws / 2}</td></tr>`).join('')}</tbody>
+      <td>${losses}</td>${showAverage ? `<td>${difference(average)}</td>` : ''}
+      <td>${points ?? wins + draws / 2}</td></tr>`).join('')}</tbody>
   </table></div>`;
 }
 
 function participants(event) {
+  if (!event.participants.length && event.results?.length) {
+    return `<ul>${event.results.map(row => `<li>${copy(row.name)}</li>`).join('')}</ul>`;
+  }
   if (!event.participants.length) return `<p>${t('参加者とアピール文書は、集まり次第ここに掲載します。',
     'The list of entrants and their engine profiles will appear here as we receive them.')}</p>`;
   return event.participants.map(p => `<article class="player">
