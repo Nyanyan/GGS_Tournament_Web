@@ -1,68 +1,116 @@
 # GGS オセロAI大会
 
-ブラウザで [index.html](index.html) を開くと、ローカルで確認できます。ビルドは不要です。Webサーバーに置く場合は `index.html`、`style.css`、`site.js`、`tournaments.js` を同じ階層に置きます。アピール文書をサイト内に保存した場合はそのフォルダも含めます。
+[大会ごとのJSON](data/tournaments/) を [更新ツール](tools/update.py) で検証し、サイトが読み込む `tournaments.js` を生成します。更新には Python 3.11 以降を使います。外部パッケージは不要です。
 
-初期表示はブラウザの第一言語が日本語なら日本語、それ以外なら英語です。ヘッダーで切り替えると、同じURLで表示言語だけが変わります。ページの再読み込みでブラウザの言語設定に戻ります。
+## まず1月大会を更新する
 
-## 大会を告知する
+1. [2027-01.json](data/tournaments/2027-01.json) で確定した項目だけ編集します。開始日時は日本時間なら `"2027-01-23T21:00:00+09:00"` のように書きます。この日時は記入例です。
+2. このリポジトリのルートで次のコマンドを実行します。
 
-[tournaments.js](tournaments.js) の配列に1大会分のオブジェクトを追加します。新しい大会は、1月のデータを複製して `id` と `month` を変更し、前回のフォーム・参加者・結果を消してから編集してください。以下は書き方の例です。開催日時や条件は仮の値です。
+```powershell
+python tools/update.py build
+python tools/update.py check
+```
 
-```js
+3. [index.html](index.html) をブラウザで開くか、開いているページを再読み込みします。差分は `git diff -- data/tournaments tournaments.js` で確認できます。JSONと生成された `tournaments.js` を一緒にコミットします。
+
+`tournaments.js` は直接編集しないでください。初期表示はブラウザの第一言語が日本語なら日本語、それ以外なら英語です。手動切り替えは同じURLで行えます。
+
+## 自動更新の呼び出し方
+
+`new`、`patch`、`import-run` は、入力を検証して大会JSONと表示用ファイルを両方更新します。どのコマンドも `--dry-run` を付けると、書き込まずに更新後の大会JSONを標準出力に返します。成功時の終了コードは0です。失敗時は標準エラー出力を確認し、公開処理を止めてください。更新は1件ずつ順番に実行してください。
+
+| 操作 | コマンド例 |
+| --- | --- |
+| 新しい総当たり戦を仮登録する | `python tools/update.py new 2027-02 --minutes 1` |
+| JSONファイルの項目だけ変更する | `python tools/update.py patch 2027-01 changes.json` |
+| UTF-8のJSONを標準入力から渡す | `python tools/update.py patch 2027-01 -` |
+| 手で編集した大会JSONを反映する | `python tools/update.py build` |
+| 全件を検証し、生成漏れがないか確認する | `python tools/update.py check` |
+
+大会IDは `YYYY-MM` または `2027-02-a` のような英数字・ハイフンを使います。ファイル名と `id` は同じにします。告知から終了後まで大会URLは `index.html#event/2027-01` のままです。
+
+`patch` は最上位のキーごとに置き換えます。省略したキーは保持します。たとえば以下の入力では、日時や結果を変更せずに参加者と募集案内を更新します。配列は差分ではなく全件を渡してください。
+
+```json
 {
-  id: '2027-02',
-  month: '2027-02',
-  start: '2027-02-20T17:00:00+09:00',
-  format: { ja: '総当たり戦', en: 'Round robin' },
-  minutes: 1,
-  tentative: false,
-  rules: [
-    [{ ja: '開始局面', en: 'Starting position' }, 's8r14'],
-    [{ ja: 'スレッド数', en: 'Threads' }, { ja: '最大8', en: 'Up to 8' }],
-  ],
-  form: null,
-  deadline: null,
-  participants: [],
-  results: null,
-},
+  "notice": { "ja": "参加受付を開始しました。", "en": "Registration is open." },
+  "form": "https://forms.gle/EXAMPLE",
+  "participants": [
+    {
+      "name": "Example Engine",
+      "author": "Example Team",
+      "profile": { "ja": "紹介文", "en": "Engine description" },
+      "document": "profiles/example.pdf"
+    }
+  ]
+}
 ```
 
-- `id` は英数字とハイフンで、ほかの大会と重ならないようにします。大会詳細のURLは `index.html#event/2027-01` の形式です。結果を掲載した後も同じURLを使います。
-- `month` は開催月です。同じ月に複数の大会を開く場合などは、`name: { ja: '2月大会 A', en: 'February Tournament A' }` で名前を指定できます。
-- `start`（開始日時）と `deadline`（申込締切）は未定なら `null` にします。決まったら例のように時差を含めて入力します。日本語では日本時間、英語ではUTCで表示します。
-- `tentative: true` にすると個別ルールに予定である旨を表示します。確定後は `false` にします。大会に関する補足は `notice: { ja: '…', en: '…' }` で追加できます。
+## GGS_Tournament_Operation から取り込む
 
-## 参加申し込みを受け付ける
+対象の大会を先にWeb側に登録し、運営ツールが作成した **その大会の実行フォルダ** を指定します。次の例のフォルダ名と大会IDは仮の値です。
 
-主催者のGoogleフォームを回答可能にしたら、`form: null` の `null` を、引用符で囲んだ回答者向けURLに置き換えます。これで「参加方法」と大会詳細の両方に申込リンクが出ます。編集用URLや回答一覧は掲載しないでください。
-
-`deadline` または `start` を過ぎるとリンクが非表示になります。フォーム自体の受付終了はGoogleフォーム側で設定してください。フォームの回答をサイトに自動転載する機能はありません。
-
-## 参加者とアピール文書を掲載する
-
-掲載用に受け取った内容を大会ごとの `participants` に追記します。開発者名、紹介文、文書リンクは省略できます。文書は `profiles/` 内のファイルか、公開済みのHTTPSリンクを指定します。共通の文書なら `document: 'profiles/example.pdf'` のように1つだけ指定できます。
-
-```js
-participants: [
-  {
-    name: 'Example Engine',
-    author: 'Example Team',
-    profile: { ja: '紹介文', en: 'Engine description' },
-    document: { ja: 'profiles/example-ja.pdf', en: 'profiles/example-en.pdf' },
-  },
-],
+```powershell
+$run = '..\GGS_Tournament_Operation\.runtime\GGS LIVE 31 20270123-200000-abcdef'
+python tools/update.py import-run 2027-01 "$run" --dry-run
+python tools/update.py import-run 2027-01 "$run" --require-results
 ```
 
-## 結果を掲載する
+- 配信準備時は `--require-results` を外すと、`session.json` だけで `tournament_id` を `ggsId` に、`start_jst` を `start` に反映できます。持ち時間・対戦方式・ルールは実行記録に含まれないため、Web側の設定を残します。
+- 終了後は `--require-results` を付けます。同じフォルダの `results.txt` を読み、英語と日本語が一致する場合だけ、同順位を含む順位・名前・勝敗・勝点・平均石差を登録します。未出力や書き込み途中なら、出力完了後に再実行してください。
+- 既存のGGS大会ID・開催月・開始日時・結果と矛盾する場合は取り込みません。訂正するときは、正しい記録を確認して対象の項目を `patch` で変更します。大会IDが判明した時点で `"ggsId": "31"` のように文字列で登録しておくと、初回から照合できます。
+- 通常のテスト記録（`mode: test`）は対象外です。ただし、現行の運営ツールでは**非公開テストも `mode: live` で、公開範囲は記録されません**。自動化する際は、呼び出し側で公開配信かどうかを判定し、対象フォルダを指定してください。配信URLは公開を確認して `--public-video` を付けたときだけ取り込みます。
 
-開始時刻を過ぎると大会は「過去の大会結果」に移り、結果待ちと表示されます。確定した順位順に `results` を記入すると、大会詳細に順位表、結果一覧に優勝AIが表示されます。勝点は勝数と引き分け数の半分を足した値です。別の配点の場合は各行に `points` を指定できます。
+運営ツールのPythonコードから呼び出す場合の例です。配信終了後、`results.txt` の保存が終わった時点を想定しています。`event_id` にはWeb側の大会IDを渡します。運営ツールの配信処理を変更したり、この関数を自動実行する設定を入れたりする操作は、Web側のコマンドには含まれません。
 
-```js
-results: [
-  { rank: 1, name: 'Example A', wins: 2, draws: 1, losses: 0 },
-  { rank: 2, name: 'Example B', wins: 0, draws: 1, losses: 2 },
-],
+```python
+from pathlib import Path
+import subprocess
+import sys
+
+def update_website(tournament, folder, event_id):
+    if tournament.privacy != "public":
+        return
+    tool = Path(r"C:\github\othello\GGS_Tournament_Web\tools\update.py")
+    subprocess.run(
+        [sys.executable, tool, "import-run", event_id, folder,
+         "--require-results", "--public-video"],
+        check=True,
+    )
 ```
+
+同じ記録を再度取り込んでも行は重複しません。実行記録全体、認証情報、OBSの設定、配信概要欄はサイトへコピーしません。
+
+## 公開用データの項目
+
+| 項目 | 書き方 |
+| --- | --- |
+| `month`、`name` | 開催月を `YYYY-MM` で指定します。大会名は月から自動生成します。任意の `name` で変更できます。 |
+| `start`、`deadline` | 開始日時と申込締切。未定は `null`。時差付きで入力し、日本語では日本時間、英語ではUTCで表示します。 |
+| `format`、`minutes`、`tentative` | 対戦方式、各自の持ち時間（分）、予定かどうか。確定したら `tentative` を `false` にします。 |
+| `rules`、`notice` | 追加ルールは `[[{"ja":"開始局面","en":"Starting position"},"s8r14"]]` のように項目と内容の組で指定します。補足文は `notice` に書きます。 |
+| `form` | 募集前は `null`。受付開始時にGoogleフォームの回答者向けURLを設定します。締切か開始日時を過ぎるとリンクは消えます。フォームの受付終了はGoogle側でも設定してください。 |
+| `participants` | 掲載用の名前と任意の開発者名・紹介文・文書リンク。文書には `profiles/` 内のファイルまたはHTTPSリンクを指定します。名簿が空で結果がある場合は結果の名前を表示します。 |
+| `results` | 未発表は `null`。開始時刻を過ぎると結果待ちになります。結果を登録すると大会詳細に順位表、一覧に優勝AIが表示されます。 |
+| `ggsId`、`youtube` | GGSの数字のIDと公開配信URL。運営ツールから取り込めます。 |
+
+公開文は共通の文字列または `{"ja":"日本語","en":"English"}` で指定できます。Googleフォームの回答は自動転載しません。連絡先や編集用URLを含めず、公開する項目だけを渡してください。
+
+手動で結果を入力する場合は確定順位順に並べます。`points` を省略すると勝数と引き分け数の半分を足した値になります。平均石差の `average` も省略できます。
+
+```json
+{
+  "results": [
+    { "rank": 1, "name": "Example A", "wins": 2, "draws": 1, "losses": 0, "points": 2.5, "average": 1.5 },
+    { "rank": 2, "name": "Example B", "wins": 0, "draws": 1, "losses": 2, "points": 0.5, "average": -1.5 }
+  ]
+}
+```
+
+## テストと公開
+
+`python -m unittest discover -s tests -v` で一時フォルダ内のサンプルを使って検証できます。サイトの表示に必要なファイルは `index.html`、`style.css`、`site.js`、`tournaments.js` と掲載するアピール文書です。更新ツールはGitへのコミット、プッシュ、外部公開を行いません。
 
 ## 参照資料
 
