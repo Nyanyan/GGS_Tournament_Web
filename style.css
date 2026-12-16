@@ -50,7 +50,7 @@ h2 { font-size: 1.375rem; margin: 1.25em 0 .75em; background: #8dc5ac; padding: 
 h2 a { color: inherit }
 h3 { font-size: 1.125rem; background: #cbc5de; padding: .2em }
 p { margin: .7em 0 }
-.about, .more { text-align: center; text-wrap: balance }
+.about { text-align: center; text-wrap: balance }
 li { margin: .5em 0 }
 ol { padding-left: 1.65em }
 section { scroll-margin-top: 12px }

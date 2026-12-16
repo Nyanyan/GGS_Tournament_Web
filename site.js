@@ -192,8 +192,8 @@ function schedule(next) {
 
 function resultsPage(next, past) {
   const notice = !past.length && next.length
-    ? `<p>${t(`${eventLink(next[0])}の終了後、ここに順位表を掲載します。`,
-      `Standings will appear here after the ${eventLink(next[0])}.`)}</p>` : '';
+    ? `<p>${t(`${eventLink(next[0])}の結果は大会終了後に掲載します。`,
+      `Results for the ${eventLink(next[0])} will be posted after the event.`)}</p>` : '';
   return notice + archive(past);
 }
 
@@ -202,11 +202,10 @@ function home(next, past) {
   return `<h1>${siteName()}</h1>
     <p class="about">${t(`${ggs} で開催するオセロAIのオンライン大会です。`,
       `An online tournament for Othello engines on ${ggs}.`)}</p>
-    <h2>${t('大会案内・結果', 'Schedule and results')}</h2>
+    <h2>${t('今後の大会', 'Upcoming tournaments')}</h2>
     ${schedule(next)}
-    ${past.length ? `<p><a href="#results">${t('過去の大会結果','Past results')}</a></p>` : archive([])}
-    ${synchro()}
-    <p class="more"><a href="#rules">${t('基本ルールと順位の決め方', 'General rules and scoring')}</a></p>`;
+    <h2>${labels().results}</h2>
+    ${resultsPage(next, past)}`;
 }
 
 function overview(event) {
