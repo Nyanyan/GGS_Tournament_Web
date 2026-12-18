@@ -203,14 +203,19 @@ function home(next, past) {
 }
 
 function overview(event) {
+  const threads = event.threads ?? 8;
   const rows = [
+    [t('主催', 'Organizer'), event.external
+      ? `${copy(event.external.organizer)}　<a class="nowrap" href="${copy(event.external.url)}">${t('主催者の大会サイト', 'Tournament site')}</a>`
+      : t('山名琢翔', 'Takuto Yamana')],
     [t('開催日時', 'Date and time'), dateTime(event.start)],
     [t('対戦方式', 'Format'), eventFormat(event)],
     [t('持ち時間', 'Time control'), timeControl(event)],
+    [t('並列化数', 'Thread limit'), t(
+      `各AIにつき、シンクロ戦の2局合計で<span class="nowrap">最大${threads}スレッド</span>`,
+      `Up to ${threads} ${threads === 1 ? 'thread' : 'threads'} per engine across both synchro games combined`)],
     ...event.rules.map(([name, value]) => [copy(name), copy(value)]),
   ];
-  if (event.external) rows.unshift([t('主催', 'Organizer'),
-    `${copy(event.external.organizer)}　<a class="nowrap" href="${copy(event.external.url)}">${t('主催者の大会サイト', 'Tournament site')}</a>`]);
   if (event.ggsId) rows.push([t('GGS大会ID', 'GGS tournament ID'), copy(event.ggsId)]);
   const heading = !event.tentative ? t('開催要項', 'Event details')
     : ['finished', 'pending'].includes(phase(event)) ? t('告知時の開催要項', 'Originally announced details')

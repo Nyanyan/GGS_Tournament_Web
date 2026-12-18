@@ -134,7 +134,7 @@ def make_feed(events, aliases):
 
 def validate(event, key):
     fields(event, "id month name start format minutes tentative rules notice form deadline "
-                  "participants results ggsId youtube extraSeconds external stream")
+                  "participants results ggsId youtube extraSeconds threads external stream")
     require(event.get("id") == key and re.fullmatch(r"[A-Za-z0-9-]+", key), "ファイル名と id を確認してください")
     month = event.get("month")
     require(isinstance(month, str) and re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month), "month は YYYY-MM です")
@@ -150,6 +150,8 @@ def validate(event, key):
         if name == "format" or name in event:
             text(event.get(name), name)
     require(number(event.get("minutes")) and event["minutes"] > 0, "minutes は正の数です")
+    if "threads" in event:
+        require(type(event["threads"]) is int and event["threads"] > 0, "threads は正の整数です")
     if "extraSeconds" in event:
         require(type(event["extraSeconds"]) is int and event["extraSeconds"] > 0, "extraSeconds は正の整数です")
     if "external" in event:
@@ -326,7 +328,7 @@ def update(args, root=ROOT):
         if args.command == "new":
             require(key not in events, f"{key} は登録済みです")
             event = dict(id=key, month=key[:7], start=None, format={"ja": "総当たり戦", "en": "Round robin"},
-                         minutes=args.minutes, tentative=True, rules=[], form=None, deadline=None,
+                         minutes=args.minutes, threads=args.threads, tentative=True, rules=[], form=None, deadline=None,
                          participants=[], results=None)
         else:
             require(key in events, f"{key} が見つかりません")
@@ -372,6 +374,7 @@ def main():
     machine.add_argument("spec", help="Hardware specifications")
     new = commands.add_parser("new", help="Create a tentative round robin")
     new.add_argument("--minutes", required=True, type=float)
+    new.add_argument("--threads", default=8, type=int, help="シンクロ戦の2局合計で使用できるスレッド数")
     patch = commands.add_parser("patch", help="Replace only the specified top-level fields")
     run = commands.add_parser("import-run", help="Import a GGS_Tournament_Operation run folder")
     for command in (new, patch, run):

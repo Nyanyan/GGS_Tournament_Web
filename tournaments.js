@@ -10,19 +10,9 @@ window.tournaments = [
     },
     "minutes": 3,
     "extraSeconds": 20,
+    "threads": 8,
     "tentative": false,
-    "rules": [
-      [
-        {
-          "ja": "CPUコア数",
-          "en": "CPU cores"
-        },
-        {
-          "ja": "最大8コア",
-          "en": "Up to 8 cores"
-        }
-      ]
-    ],
+    "rules": [],
     "external": {
       "organizer": "Bruno (HCyrano)",
       "url": "https://hcyrano.github.io/GGS-Tournaments/"
@@ -33,7 +23,7 @@ window.tournaments = [
     },
     "stream": {
       "format": "s8r14 (Synchro 8x8 Random 14 Discs), round robin, 10 rounds",
-      "conditions": "3 minutes per game, 20 seconds extra time, maximum 8 CPU cores. Organized by Bruno (HCyrano)."
+      "conditions": "3 minutes per game, 20 seconds extra time. Each engine may use up to 8 threads across both synchro games combined. Organized by Bruno (HCyrano)."
     },
     "form": null,
     "deadline": null,
@@ -50,11 +40,12 @@ window.tournaments = [
       "en": "s8r14 round robin, 30 rounds"
     },
     "minutes": 1,
+    "threads": 8,
     "tentative": true,
     "rules": [],
     "stream": {
       "format": "s8r14 (Synchro 8x8 Random 14 Discs), round robin, 30 rounds (provisional)",
-      "conditions": "1 minute per player"
+      "conditions": "1 minute per player. Each engine may use up to 8 threads across both synchro games combined."
     },
     "form": null,
     "deadline": null,

@@ -105,6 +105,7 @@ python tools/update.py check
 | `start`、`deadline` | 開始日時と申込締切。未定は `null`。時差付きで入力し、日本語では日本時間、英語ではUTCで表示します。 |
 | `format`、`minutes`、`tentative` | 対戦方式、各自の持ち時間（分）、予定かどうか。確定したら `tentative` を `false` にします。 |
 | `extraSeconds` | 追加時間がある大会で指定する秒数。 |
+| `threads` | 各AIがシンクロ戦の2局で同時に使える合計スレッド数。正の整数で指定します。新規登録時と省略時は8です。変更する場合は `new` の `--threads` または `patch` を使い、配信用の `stream.conditions` も合わせてください。 |
 | `external` | 外部主催の大会の主催者名と大会サイト。主催欄にリンクを表示し、参加方法・参加者紹介は掲載しません。書式は [2026-12.json](data/tournaments/2026-12.json) を参照。`form` は `null` にします。 |
 | `stream` | Operation に読み込む配信用の `format` と `conditions`。公開できる文面だけを指定します。 |
 | `rules`、`notice` | 追加ルールは `[[{"ja":"開始局面","en":"Starting position"},"s8r14"]]` のように項目と内容の組で指定します。補足文は `notice` に書きます。 |

@@ -140,9 +140,17 @@ class UpdateTests(unittest.TestCase):
         self.cli("build")
         self.cli("check")
 
+    def test_thread_limit(self):
+        self.assertEqual(self.load()["threads"], 8)
+        self.cli("new", "2027-02", "--minutes", "1", "--threads", "12")
+        self.assertEqual(json.loads((self.data / "2027-02.json").read_bytes())["threads"], 12)
+        self.import_run()
+        self.assertEqual(self.load()["threads"], 8)
+
     def test_reject_invalid_or_private_data_before_writing(self):
         before = self.event.read_bytes(), self.output.read_bytes()
         for patch in [{"start": "2027-01-01T19:00"}, {"minutes": 0}, {"id": "other"},
+                      {"threads": 0}, {"threads": 1.5}, {"threads": True},
                       {"participants": [{"name": "A", "email": "private"}]},
                       {"participants": [{"name": "A", "document": "javascript:void(0)"}]},
                       {"form": "https://docs.google.com/forms/d/test/edit"},
