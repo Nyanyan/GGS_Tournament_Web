@@ -236,14 +236,16 @@ main.addEventListener('click', event => {
 
 function synchro() {
   return `<h2>${t('シンクロ戦', 'Synchro matches')}</h2>
-    <p>${t('シンクロ戦では、同じ局面から先手と後手を入れ替えて2局を同時に打ちます。下の図は、8×8の盤に14石をランダムに配置する「s8r14」の開始局面の例です。',
-      'In a synchro match, two engines play two games at the same time from the same position, with colors reversed. In this s8r14 example, each 8×8 board starts with the same 14 randomly placed discs.')}</p>
+    <p>${t('シンクロ戦では、同じ局面から先手と後手を入れ替えて2局を同時に打ちます。',
+      'In a synchro match, two engines play two games at the same time from the same position, with colors reversed.')}</p>
+    <p>${t('下の例の「s8r14」は「synchro 8x8 random 14 discs」の略です。8×8の盤に14石をランダムに配置して始めます。',
+      'The format in this example, s8r14, stands for “synchro 8x8 random 14 discs”. Both games start with the same 14 randomly placed discs on an 8×8 board.')}</p>
     <div class="demo">
       <div class="boards">${demoBoards()}</div>
       <div class="replay">${demoControls()}</div>
     </div>
-    <p>${t('矢印で2局を同時に進められます。黄色い印は直前に打った石です。',
-      'Use the arrows to step through both games together. The yellow dots mark the latest moves.')}</p>
+    <p>${t('矢印ボタンで2局が同時に進む様子を体験できます。',
+      'Use the arrow buttons to see both games progress together.')}</p>
     <p>${t('最初の手は、1局目でプレイヤーAが、2局目でプレイヤーBが黒番として打ちます。<strong>両者が着手を終えるまで、相手がどこに打ったかはわかりません。</strong>両方の手がそろうと、GGSが相手の手を通知し、今度はそれぞれが白番の局で打ちます。',
       'Player A plays Black in Game 1 while Player B plays Black in Game 2. <strong>Neither player sees the other’s move until both have moved.</strong> GGS then reveals the moves, and each player plays White in the other game.')}</p>`;
 }
