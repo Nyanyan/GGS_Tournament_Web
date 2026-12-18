@@ -265,8 +265,8 @@ function playerPath(player) {
 }
 
 function participantTable(players) {
-  const columns = t(['GGS ID', 'AI名', '作者', 'アピール文書', '使用マシン', ''],
-    ['GGS ID', 'Engine', 'Developer', 'Engine profile', 'Hardware', '']);
+  const columns = t(['GGS ID', 'AI名', '作者', '使用マシン', 'アピール文書', ''],
+    ['GGS ID', 'Engine', 'Developer', 'Hardware', 'Engine profile', '']);
   if (!players.length) return `<p>${t('参加者はまだ登録されていません。', 'No engines registered yet.')}</p>`;
   return listing(columns, players.map(p => {
     const name = copy(p.name || p.ggs);
@@ -276,8 +276,8 @@ function participantTable(players) {
       p.ggs ? copy(p.ggs) : '–',
       p.name ? name : '–',
       p.author ? copy(p.author) : '–',
-      latest ? documentLink(latest) : '–',
       machine ? copy(machine.spec) : '–',
+      latest ? documentLink(latest) : '–',
       `<a class="player-link" href="#${playerPath(p)}" aria-label="${t(`${name}の詳細`, `Details for ${name}`)}">${t('詳細', 'Details')}</a>`,
     ];
   }), 'participants');
@@ -295,16 +295,16 @@ function playerPage(player) {
     <table class="details"><tbody>${details.map(([key, value]) =>
       `<tr><th scope="row">${key}</th><td>${value}</td></tr>`).join('')}</tbody></table>
     ${player.profile ? `<p>${copy(player.profile)}</p>` : ''}
-    <section id="documents">
-      <h2>${t('アピール文書', 'Engine profiles')}</h2>
-      ${docs.length ? `<ul class="documents">${docs.map(doc => `<li>${documentLink(doc)}</li>`).join('')}</ul>`
-        : `<p>${t('アピール文書はまだありません。', 'No profiles submitted yet.')}</p>`}
-    </section>
     <section id="machines">
       <h2>${t('使用マシンの履歴', 'Hardware history')}</h2>
       ${machines.length ? `<table class="details"><tbody>${machines.map(m =>
         `<tr><th scope="row">${recordedDate(m.date)}</th><td>${copy(m.spec)}</td></tr>`).join('')}</tbody></table>`
         : `<p>${t('マシンの登録はまだありません。', 'No hardware recorded yet.')}</p>`}
+    </section>
+    <section id="documents">
+      <h2>${t('アピール文書', 'Engine profiles')}</h2>
+      ${docs.length ? `<ul class="documents">${docs.map(doc => `<li>${documentLink(doc)}</li>`).join('')}</ul>`
+        : `<p>${t('アピール文書はまだありません。', 'No profiles submitted yet.')}</p>`}
     </section>`;
 }
 
