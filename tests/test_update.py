@@ -113,6 +113,26 @@ class UpdateTests(unittest.TestCase):
         self.import_run(fail=True)
         self.assertEqual(before, (self.event.read_bytes(), self.output.read_bytes()))
 
+    def test_web_only_import_never_adds_video(self):
+        self.meta["mode"] = "web-only"
+        self.import_run("--public-video", fail=True)
+        self.import_run()
+        self.assertEqual(self.load()["ggsId"], "31")
+        self.assertNotIn("youtube", self.load())
+        (self.session / "results.txt").write_text(RESULTS, encoding="utf-8")
+        self.import_run("--require-results")
+        self.assertEqual(len(self.load()["results"]), 3)
+        self.assertNotIn("youtube", self.load())
+        self.cli("check")
+
+    def test_external_event_cannot_offer_a_local_form(self):
+        event = dict(organizer="External", url="https://example.org", instructions="Ask the organizer")
+        self.cli("patch", "2027-01", "-", patch={"external": event, "extraSeconds": 20})
+        self.cli("patch", "2027-01", "-", patch={"form": "https://forms.gle/example"}, fail=True)
+        self.cli("patch", "2027-01", "-", patch={"extraSeconds": -1}, fail=True)
+        self.assertIsNone(self.load()["form"])
+        self.assertEqual(self.load()["extraSeconds"], 20)
+
     def test_mismatch_and_incomplete_results_do_not_update_site(self):
         self.cli("patch", "2027-01", "-", patch={"ggsId": "31"})
         before = self.event.read_bytes(), self.output.read_bytes()

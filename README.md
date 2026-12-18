@@ -49,38 +49,32 @@ python tools/update.py check
 
 ## GGS_Tournament_Operation から取り込む
 
-対象の大会を先にWeb側に登録し、運営ツールが作成した **その大会の実行フォルダ** を指定します。次の例のフォルダ名と大会IDは仮の値です。
+このリポジトリと `GGS_Tournament_Operation` を同じ親フォルダに置きます。更新対象はローカルの大会JSONと `tournaments.js` です。コミットや外部公開は行いません。
+
+### 2026年12月19日の試験運用
+
+1. [index.html](index.html) を直接ブラウザで開きます。以前から開いていたページは一度再読み込みしてください。以降は表示中のタブが15秒ごとにデータの変更を確認します。
+2. Operation の `start_stream.cmd` を起動し、「ローカルWeb」で `2026-12` を選びます。開始時刻が日本時間の17時であることを確認し、Brunoさん（HCyrano）から案内されたトーナメントIDを半角数字で入力します。
+3. 「GGSに接続（Webのみ）」を押すと、GGS_Stream で実際の大会を観戦します。GGSが大会情報を返すとIDが反映されます。最終順位の反映が完了するまで起動しておきます。OBS・YouTube・BGMは使いません。
+4. YouTubeで公開配信もする場合は、手順3の代わりに Operation で本番・`public` を選び「本番の準備を開始」を押します。配信準備後に大会ID、配信開始確認後にURL、最終順位の取得後に結果を取り込みます。テスト・非公開・限定公開の配信では更新しません。
+
+「開始日時で自動照合」は、開始日時が一致する結果未掲載の大会が1件だけある場合に使えます。開始時刻が未定の大会は大会を選択してから確定時刻を入力します。Web更新に失敗しても配信は続きます。Operation のログを確認してください。
+
+### 実行記録からの再取り込み
+
+Operation のログに表示された実行フォルダを指定します。次のフォルダ名は例です。
 
 ```powershell
-$run = '..\GGS_Tournament_Operation\.runtime\GGS LIVE 31 20270123-200000-abcdef'
-python tools/update.py import-run 2027-01 "$run" --dry-run
-python tools/update.py import-run 2027-01 "$run" --require-results
+$run = '..\GGS_Tournament_Operation\.runtime\GGS WEB 31 abcdef12'
+python tools/update.py import-run 2026-12 "$run" --dry-run
+python tools/update.py import-run 2026-12 "$run" --require-results
+python tools/update.py check
 ```
 
-- 配信準備時は `--require-results` を外すと、`session.json` だけで `tournament_id` を `ggsId` に、`start_jst` を `start` に反映できます。持ち時間・対戦方式・ルールは実行記録に含まれないため、Web側の設定を残します。
-- 終了後は `--require-results` を付けます。同じフォルダの `results.txt` を読み、英語と日本語が一致する場合だけ、同順位を含む順位・名前・勝敗・勝点・平均石差を登録します。未出力や書き込み途中なら、出力完了後に再実行してください。
-- 既存のGGS大会ID・開催月・開始日時・結果と矛盾する場合は取り込みません。訂正するときは、正しい記録を確認して対象の項目を `patch` で変更します。大会IDが判明した時点で `"ggsId": "31"` のように文字列で登録しておくと、初回から照合できます。
-- 通常のテスト記録（`mode: test`）は対象外です。ただし、現行の運営ツールでは**非公開テストも `mode: live` で、公開範囲は記録されません**。自動化する際は、呼び出し側で公開配信かどうかを判定し、対象フォルダを指定してください。配信URLは公開を確認して `--public-video` を付けたときだけ取り込みます。
-
-運営ツールのPythonコードから呼び出す場合の例です。配信終了後、`results.txt` の保存が終わった時点を想定しています。`event_id` にはWeb側の大会IDを渡します。運営ツールの配信処理を変更したり、この関数を自動実行する設定を入れたりする操作は、Web側のコマンドには含まれません。
-
-```python
-from pathlib import Path
-import subprocess
-import sys
-
-def update_website(tournament, folder, event_id):
-    if tournament.privacy != "public":
-        return
-    tool = Path(r"C:\github\othello\GGS_Tournament_Web\tools\update.py")
-    subprocess.run(
-        [sys.executable, tool, "import-run", event_id, folder,
-         "--require-results", "--public-video"],
-        check=True,
-    )
-```
-
-同じ記録を再度取り込んでも行は重複しません。実行記録全体、認証情報、OBSの設定、配信概要欄はサイトへコピーしません。
+- IDのみを反映するときは `--require-results` を外します。結果ファイルがあれば、日英の順位、名前、勝敗、勝点、平均石差が一致した場合に取り込みます。
+- 公開配信のURLも取り込むときは `--public-video` を付けます。古い `session.json` は公開範囲の記録がないため、取り込み前に公開配信かを確認してください。
+- 登録済みの大会ID・開催月・開始日時・結果と矛盾する場合は取り込みません。訂正するときは正しい記録を確認し、該当項目を `patch` で変更します。同じ記録を取り込んでも重複しません。
+- 実行記録全体、認証情報、OBSの設定、配信概要欄はサイトへコピーしません。
 
 ## 公開用データの項目
 
@@ -89,6 +83,9 @@ def update_website(tournament, folder, event_id):
 | `month`、`name` | 開催月を `YYYY-MM` で指定します。大会名は月から自動生成します。任意の `name` で変更できます。 |
 | `start`、`deadline` | 開始日時と申込締切。未定は `null`。時差付きで入力し、日本語では日本時間、英語ではUTCで表示します。 |
 | `format`、`minutes`、`tentative` | 対戦方式、各自の持ち時間（分）、予定かどうか。確定したら `tentative` を `false` にします。 |
+| `extraSeconds` | 追加時間がある大会で指定する秒数。 |
+| `external` | 外部主催の大会に設定する主催者名、サイト、参加手順。書式は [2026-12.json](data/tournaments/2026-12.json) を参照。`form` は `null` にします。 |
+| `stream` | Operation に読み込む配信用の `format` と `conditions`。公開できる文面だけを指定します。 |
 | `rules`、`notice` | 追加ルールは `[[{"ja":"開始局面","en":"Starting position"},"s8r14"]]` のように項目と内容の組で指定します。補足文は `notice` に書きます。 |
 | `form` | 募集前は `null`。受付開始時にGoogleフォームの回答者向けURLを設定します。締切か開始日時を過ぎるとリンクは消えます。フォームの受付終了はGoogle側でも設定してください。 |
 | `participants` | 掲載用の名前と任意の開発者名・紹介文・文書リンク。文書には `profiles/` 内のファイルまたはHTTPSリンクを指定します。名簿が空で結果がある場合は結果の名前を表示します。 |

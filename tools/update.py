@@ -68,13 +68,11 @@ def validate(event, key):
         require(type(event["extraSeconds"]) is int and event["extraSeconds"] > 0, "extraSeconds は正の整数です")
     if "external" in event:
         external = event["external"]
-        fields(external, "organizer url instructions command")
+        fields(external, "organizer url instructions")
         require(event.get("form") is None, "他の主催者の大会には申込フォームを設定できません")
         text(external.get("organizer"), "organizer")
         text(external.get("url"), "url", r"https://[^\s]+")
         text(external.get("instructions"), "instructions")
-        if "command" in external:
-            text(external["command"], "command")
     if "stream" in event:
         fields(event["stream"], "format conditions")
         for field in ("format", "conditions"):
@@ -178,7 +176,9 @@ def read_results(path, ggs_id):
 
 def import_run(event, folder, *, public_video=False, require_results=False):
     session = json.loads((folder / "session.json").read_text(encoding="utf-8-sig"))
-    require(isinstance(session, dict) and session.get("mode") == "live", "本番の実行記録を指定してください")
+    require(isinstance(session, dict) and session.get("mode") in ("live", "web-only"),
+            "本番配信またはWebのみの実行記録を指定してください")
+    require(not public_video or session["mode"] == "live", "Webのみの実行には配信URLがありません")
     require(session.get("privacy", "public") == "public", "非公開・限定公開の配信です")
     ggs_id = session.get("tournament_id")
     require(isinstance(ggs_id, str) and re.fullmatch("[0-9]+", ggs_id), "tournament_id が不正です")
