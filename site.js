@@ -251,7 +251,7 @@ function synchro() {
 }
 
 function synchroFlow() {
-  const labels = t({start:'開始', run:'考慮中', wait:'待機中', resume:'再開'},
+  const labels = t({start:'開始', run:'思考中', wait:'待機中', resume:'再開'},
     {start:'Start', run:'Thinking', wait:'Waiting', resume:'Resume'});
   const clock = (time, state) => {
     const running = state && state !== 'wait';
