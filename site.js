@@ -267,12 +267,12 @@ function synchroFlow() {
   const ready = t('両方の手がそろう', 'Both moves in');
   const reveal = t('相手の手を通知', 'Reveal moves');
   return `<h2>${t('着手の送信と残り時間', 'Move timing and remaining time')}</h2>
-    <p>${t('時計はプレイヤーごと、対局ごとに独立しています。GGSが着手を受け付けると、その手を打った人の時計がその局で止まります。<strong>相手の着手を待つ間は、自分のどちらの時計も進みません。</strong>',
-      'Each player has a separate clock for each game. When GGS accepts a move, it stops that player’s clock for that game. <strong>Neither of your clocks runs while you wait for the other player to submit a move.</strong>')}</p>
-    <p>${t('上の例の最初の2手を、各局1分、加算なし、通信遅延なしで追ってみます。各列を上から下に読むと、どの時計がいつ動くかがわかります。',
-      'Follow the first two moves with one minute per player per game, no increment and no network delay. Read down each column to see when that clock runs.')}</p>
+    <p>${t('各プレイヤーの持ち時間は、1局目と2局目で別々に計ります。GGSが着手を受け付けた時点で、その手の消費時間が確定します。<strong>相手の着手を待つ間は、自分のどちらの持ち時間も消費されません。</strong>',
+      'You have a separate clock for each game. Your clock stops as soon as GGS accepts your move in that game. <strong>You don’t lose time in either game while you wait for your opponent to move.</strong>')}</p>
+    <p>${t('上の例の最初の2手を、各局1分、加算なし、通信遅延なしで追ってみます。各列を上から下に読むと、どの局で誰の持ち時間が減るかがわかります。',
+      'Follow the first two moves with one minute per player per game, no increment and no network delay. Read down each column to see who’s on the clock in each game.')}</p>
     <table class="timing">
-      <caption>${t('青字の残り時間は計時中、黒字は停止中です。','Blue times are running. Black times are paused.')}</caption>
+      <caption>${t('青字は計時中、黒字は計時停止中の残り時間です。','The time remaining is shown in blue when the clock is running and in black when it’s stopped.')}</caption>
       <colgroup span="2"></colgroup><colgroup class="server"></colgroup><colgroup span="2"></colgroup>
       <thead>
         <tr><th scope="colgroup" colspan="2">${playerName('A')}</th>
@@ -291,11 +291,11 @@ function synchroFlow() {
       </tbody>
     </table>
     <p>${t('プレイヤーAは3秒でD1を送り、5秒待ちます。1局目の残り時間は57秒のままです。8秒の時点でプレイヤーBがG6を送ると、両者は白番の局に移り、各60秒から考え始めます。',
-      'Player A sends D1 after 3 seconds and waits 5 seconds. Game 1 stays at 57 seconds. When Player B sends G6 at 8 seconds, both players switch to their games as White, each with a full minute.')}</p>
-    <p>${t('次はプレイヤーBが先にE3を送り、3秒待ちます。13秒の時点でプレイヤーAがB4を送ると、黒番の時計が再び動き出します。プレイヤーAは残り57秒、プレイヤーBは残り52秒から再開します。',
-      'Player B sends E3 first and waits 3 seconds. At 13 seconds, Player A sends B4. The clocks for Black resume with 57 seconds for Player A and 52 seconds for Player B.')}</p>
-    <p>${t('パスも1手として扱います。一方の局が終わると、残りの局では着手のたびに次の手番の時計が動き出します。',
-      'A pass counts as a move. Once one game ends, the next player’s clock starts after each move in the remaining game.')}</p>
+      'Player A plays D1 after 3 seconds and waits 5 seconds, still with 57 seconds left in Game 1. When Player B plays G6 after 8 seconds, both players switch to White, each with a full minute on the clock.')}</p>
+    <p>${t('次はプレイヤーBが先にE3を送り、3秒待ちます。開始から13秒後にプレイヤーAがB4を送ると、両者とも再び黒番です。プレイヤーAは残り57秒、プレイヤーBは残り52秒から再開します。',
+      'Player B plays E3 first and waits 3 seconds. Player A plays B4 13 seconds into the match. It’s now Black’s turn in both games, with 57 seconds left for Player A and 52 for Player B.')}</p>
+    <p>${t('パスも1手として扱います。一方の局が終わると、残りの局では着手のたびに相手の計時が始まります。',
+      'A pass counts as a move. Once one game ends, each move in the remaining game starts the opponent’s clock.')}</p>
     <p class="source"><a href="https://skatgame.net/mburo/ggs/">${t('GGS公開ソース（2026年12月版）', 'GGS source code (December 2026)')}</a>
       <code>Game::clock</code> / <code>Game::play</code> / <code>GAME_Clock::stop</code> / <code>Match::play</code></p>`;
 }
