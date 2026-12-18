@@ -37,6 +37,7 @@ window.tournaments = [
     },
     "form": null,
     "deadline": null,
+    "youtube": "https://www.youtube.com/watch?v=1mfaLHhUHTM",
     "participants": [],
     "results": null
   },
