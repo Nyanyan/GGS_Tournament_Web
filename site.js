@@ -249,39 +249,43 @@ function synchro() {
 }
 
 function synchroFlow() {
-  const clock = (game, time, state) => {
-    const labels = t({start:'開始', run:'考慮中', stop:'停止', wait:'待機中', resume:'再開'},
-      {start:'Start', run:'Thinking', stop:'Stopped', wait:'Waiting', resume:'Resume'});
-    return `<span>${t(`${game}局目`, `Game ${game}`)}</span>
-      <strong class="${state === 'stop' || state === 'wait' ? 'paused' : 'running'}">${time}</strong><span>${labels[state]}</span>`;
+  const labels = t({start:'開始', run:'考慮中', wait:'待機中', resume:'再開'},
+    {start:'Start', run:'Thinking', wait:'Waiting', resume:'Resume'});
+  const clock = (time, state) => {
+    const running = state && state !== 'wait';
+    return `<td><strong class="${running ? 'running' : 'paused'}">${time}</strong>${state ? `<span>${labels[state]}</span>` : ''}</td>`;
   };
-  const send = (game, time, move) =>
-    `<b>${move} ${t('送信', 'sent')}</b><br>${clock(game, time, 'stop')}`;
-  const row = (seconds, a, action, b, direction) =>
-    `<tr class="${direction}">
-       <td>${a}</td>
-       <th scope="row"><b>${t(`${seconds}秒`, `${seconds}s`)}</b><br>${action}</th>
-       <td>${b}</td>
-     </tr>`;
+  const send = (time, move) =>
+    `<td><strong class="paused">${time}</strong><b>${move} ${t('送信', 'sent')}</b></td>`;
+  const row = (a1, a2, action, b1, b2, direction) =>
+    `<tr class="${direction}">${a1}${a2}<th scope="row">${action}</th>${b1}${b2}</tr>`;
+  const headings = (black, white) => [black, white].map((disc, i) =>
+    `<th scope="col"><span>${disc}</span> ${t(`${i+1}局目`, `Game ${i+1}`)}</th>`).join('');
   const first = t('先着の手を保留', 'Hold first move');
   const ready = t('両方の手がそろう', 'Both moves in');
   const reveal = t('相手の手を通知', 'Reveal moves');
   return `<h2>${t('着手の送信と残り時間', 'Move timing and remaining time')}</h2>
     <p>${t('時計はプレイヤーごと、対局ごとに独立しています。GGSが着手を受け付けると、その手を打った人の時計がその局で止まります。<strong>相手の着手を待つ間は、自分のどちらの時計も進みません。</strong>',
       'Each player has a separate clock for each game. When GGS accepts a move, it stops that player’s clock for that game. <strong>Neither of your clocks runs while you wait for the other player to submit a move.</strong>')}</p>
-    <p>${t('上の例の最初の2手を、各局1分、加算なし、通信遅延なしで追ってみます。中央は開始からの経過時間、左右は各プレイヤーの残り時間です。',
-      'Follow the first two moves in the example above with one minute per player per game, no increment and no network delay. The center shows elapsed time. The sides show time remaining.')}</p>
+    <p>${t('上の例の最初の2手を、各局1分、加算なし、通信遅延なしで追ってみます。各列を上から下に読むと、どの時計がいつ動くかがわかります。',
+      'Follow the first two moves with one minute per player per game, no increment and no network delay. Read down each column to see when that clock runs.')}</p>
     <table class="timing">
       <caption>${t('青字の残り時間は計時中、黒字は停止中です。','Blue times are running. Black times are paused.')}</caption>
-      <thead><tr><th scope="col">${playerName('A')}</th><th scope="col">GGS</th><th scope="col">${playerName('B')}</th></tr></thead>
+      <colgroup span="2"></colgroup><colgroup class="server"></colgroup><colgroup span="2"></colgroup>
+      <thead>
+        <tr><th scope="colgroup" colspan="2">${playerName('A')}</th>
+          <th scope="col" rowspan="2">GGS</th>
+          <th scope="colgroup" colspan="2">${playerName('B')}</th></tr>
+        <tr>${headings('●','○')}${headings('○','●')}</tr>
+      </thead>
       <tbody>
-        ${row(0, clock(1,'1:00','start'), t('黒番開始','Black to move'), clock(2,'1:00','start'), 'release')}
-        ${row(3, send(1,'0:57','D1'), first, clock(2,'0:57','run'), 'from-a')}
-        ${row(8, clock(1,'0:57','wait'), ready, send(2,'0:52','G6'), 'from-b')}
-        ${row(8, clock(2,'1:00','start'), reveal, clock(1,'1:00','start'), 'release')}
-        ${row(10, clock(2,'0:58','run'), first, send(1,'0:58','E3'), 'from-b')}
-        ${row(13, send(2,'0:55','B4'), ready, clock(1,'0:58','wait'), 'from-a')}
-        ${row(13, clock(1,'0:57','resume'), reveal, clock(2,'0:52','resume'), 'release')}
+        ${row(clock('1:00','start'), clock('1:00'), t('黒番開始','Black to move'), clock('1:00'), clock('1:00','start'), 'release')}
+        ${row(send('0:57','D1'), clock('1:00'), first, clock('1:00'), clock('0:57','run'), 'from-a')}
+        ${row(clock('0:57','wait'), clock('1:00'), ready, clock('1:00'), send('0:52','G6'), 'from-b')}
+        ${row(clock('0:57'), clock('1:00','start'), reveal, clock('1:00','start'), clock('0:52'), 'release')}
+        ${row(clock('0:57'), clock('0:58','run'), first, send('0:58','E3'), clock('0:52'), 'from-b')}
+        ${row(clock('0:57'), send('0:55','B4'), ready, clock('0:58','wait'), clock('0:52'), 'from-a')}
+        ${row(clock('0:57','resume'), clock('0:55'), reveal, clock('0:58'), clock('0:52','resume'), 'release')}
       </tbody>
     </table>
     <p>${t('プレイヤーAは3秒でD1を送り、5秒待ちます。1局目の残り時間は57秒のままです。8秒の時点でプレイヤーBがG6を送ると、両者は白番の局に移り、各60秒から考え始めます。',

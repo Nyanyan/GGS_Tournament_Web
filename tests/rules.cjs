@@ -18,8 +18,22 @@ async function test(browser, locale, width) {
     document.documentElement.scrollWidth === innerWidth), locale + ' at ' + width);
   await fits();
   assert.equal(await boards.count(), 2);
-  assert.deepEqual(await page.locator('.timing .paused').allTextContents(),
-    ['0:57','0:57','0:52','0:58','0:55','0:58']);
+  const timing = page.locator('.timing');
+  const games = locale.startsWith('ja') ? ['1局目','2局目'] : ['Game 1','Game 2'];
+  assert.deepEqual(await timing.locator('thead tr:last-child th').allTextContents(),
+    ['● ' + games[0], '○ ' + games[1], '○ ' + games[0], '● ' + games[1]]);
+  assert.doesNotMatch(await timing.locator('tbody').evaluate(el =>
+    [...el.querySelectorAll('th')].map(cell => cell.textContent).join(' ')), /\d/);
+  assert.deepEqual(await timing.locator('tbody tr').evaluateAll(rows => rows.map(row =>
+    [...row.querySelectorAll('strong')].map(time => time.textContent))), [
+    ['1:00','1:00','1:00','1:00'],
+    ['0:57','1:00','1:00','0:57'],
+    ['0:57','1:00','1:00','0:52'],
+    ['0:57','1:00','1:00','0:52'],
+    ['0:57','0:58','0:58','0:52'],
+    ['0:57','0:55','0:58','0:52'],
+    ['0:57','0:55','0:58','0:52'],
+  ]);
   assert.deepEqual(await page.locator('.timing tr:last-child .running').allTextContents(), ['0:57','0:52']);
   assert.doesNotMatch(await page.locator('main').innerText(), /総当たり|round robin/i);
   assert.ok(await button(-1).isDisabled());

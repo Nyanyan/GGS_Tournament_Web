@@ -171,15 +171,26 @@ tbody tr:nth-child(even) { background: #f7fafc }
 .timing {
   table-layout: fixed;
   text-align: center;
-  width: min(100%, 46rem);
+  width: min(100%, 54rem);
   line-height: 1.4;
 }
-.timing td, .timing th { position: relative; padding: .55em 1.1em }
-.timing tbody th { z-index: 1; background: #f2f7fb; font-weight: normal; color: var(--deep-blue); text-wrap: balance }
+.timing caption { margin-bottom: .5em; font-size: .9375rem }
+.timing .server { width: 28% }
+.timing td, .timing th { position: relative; padding: .55em .2em }
+.timing td + td, .timing thead tr:last-child th:nth-child(even) { border-left: 1px solid #cfdee8 }
+.timing tbody th {
+  padding-inline: 1.4em;
+  z-index: 1;
+  background: #f2f7fb;
+  font-weight: normal;
+  color: var(--deep-blue);
+  text-wrap: balance;
+}
 .timing tbody tr { background: white }
 .timing .release { border-top: 2px solid var(--banner) }
-.timing .release td { background: #f2f7fb }
-.timing strong { display: block; font-size: 1.25em; line-height: 1.3 }
+.timing .release td { background: #f7fafc }
+.timing strong { display: block; font-size: 1.25em; line-height: 1.3; white-space: nowrap }
+.timing strong:only-child { font-weight: normal }
 .timing td span { color: #475865; font-size: .9em }
 .timing td b { color: var(--deep-blue) }
 .timing .running { color: var(--banner) }
@@ -187,8 +198,8 @@ tbody tr:nth-child(even) { background: #f7fafc }
   content: "";
   position: absolute;
   top: 50%;
-  width: 2em;
-  height: 1em;
+  width: var(--arrow-width, 2em);
+  height: var(--arrow-height, 1em);
   background: var(--banner);
   clip-path: polygon(0 40%, 64% 40%, 64% 0, 100% 50%, 64% 100%, 64% 60%, 0 60%);
 }
@@ -199,11 +210,20 @@ tbody tr:nth-child(even) { background: #f7fafc }
 .source { color: #52616b; font-size: .875rem }
 .source a { margin-right: .6em }
 .source code { display: inline-block }
-@media (max-width: 560px) {
-  .timing { font-size: clamp(.8125rem, 3.7vw, .9375rem) }
+@media (max-width: 680px) {
+  .timing {
+    --arrow-width: 1.1em;
+    --arrow-height: .8em;
+    font-size: clamp(.8125rem, 3.65vw, .9375rem);
+  }
   .timing thead th { font-size: inherit; padding-inline: 0 }
-  .timing td:first-child { padding-left: .1em }
-  .timing td:last-child { padding-right: .1em }
+  .timing thead span { display: block }
+  .timing td { padding-inline: 0 }
+  .timing td b { font-size: .9em; white-space: nowrap }
+  .timing tbody th { padding-inline: 1.3em }
+  .timing tbody th::before { left: .55em }
+  .timing tbody th::after { right: .55em }
+  .timing strong { font-size: 1.1em }
 }
 
 @media (width < 22.5em) {
