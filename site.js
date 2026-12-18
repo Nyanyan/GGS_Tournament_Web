@@ -249,32 +249,49 @@ function synchro() {
 }
 
 function synchroFlow() {
-  // Each negative branch rejoins Match::play on the next incoming move.
-  const step = (label, branch = '', kind = '') => `<li class="${kind}">
-    <div class="node">${label}${branch ? `<span class="yes">${t('はい','Yes')}</span>` : ''}</div>
-    ${branch ? `<span class="no">${t('いいえ','No')}</span><div class="branch">${branch}</div>` : ''}
-  </li>`;
-  return `<h2>${t('GGSの着手処理', 'How GGS processes moves')}</h2>
-    <ol class="flow" aria-label="${t('シンクロ戦のフローチャート', 'Synchro match flowchart')}">
-      ${step(t('2局を同時に開始', 'Start both games'), '', 'terminal')}
-      ${step(t('着手を受信（パスを含む）', 'Receive a move or pass'), '', 'receive')}
-      ${step(t('対局ID、手番、着手は正しい？', 'Valid game ID, turn and move?'),
-        t('エラーを返す', 'Return an error'))}
-      ${step(t('その局の時計を止め、手を反映。着手した側だけに通知', 'Stop that clock, apply the move and notify only the engine that played it.'))}
-      ${step(t('進行中の全局で手がそろった？', 'Move received for every active game?'),
-        t('通知を保留し、もう一方の手を待つ', 'Hold the update and wait for the other move.'))}
-      ${step(t('続く局の次の手番の時計を開始し、保留した手を相手と観戦者に通知',
-        'Start the next clocks in unfinished games. Reveal the moves to opponents and spectators.'))}
-      ${step(t('2局とも終局した？', 'Both games finished?'),
-        t('続く局で次の手を待つ', 'Wait for the next move in each active game.'), 'repeat')}
-      ${step(t('2局の結果から勝敗を決定', 'Combine both results to decide the match.'), '', 'terminal')}
-    </ol>
-    <p>${t('石を置ける場所がないときは、パスも1手として扱います。一方が終局した後は、残りの局で手を打つたびに相手に通知されます。',
-      'A pass counts as a move when there is no legal placement. Once one game ends, each move in the remaining game is revealed immediately.')}</p>
-    <p>${t('時間切れによる終局は別に処理されます。残りの局で通知を保留していた手があれば、GGSはその手を公開して対局を続けます。',
-      'GGS handles timeouts separately. If a timeout ends one game, GGS releases any pending move in the other game and lets it continue.')}</p>
+  const clock = (game, time, state) => {
+    const labels = t({start:'開始', run:'考慮中', stop:'停止', wait:'待機中', resume:'再開'},
+      {start:'Start', run:'Thinking', stop:'Stopped', wait:'Waiting', resume:'Resume'});
+    return `<span>${t(`${game}局目`, `Game ${game}`)}</span>
+      <strong class="${state === 'stop' || state === 'wait' ? 'paused' : 'running'}">${time}</strong><span>${labels[state]}</span>`;
+  };
+  const send = (game, time, move) =>
+    `<b>${move} ${t('送信', 'sent')}</b><br>${clock(game, time, 'stop')}`;
+  const row = (seconds, a, action, b, direction) =>
+    `<tr class="${direction}">
+       <td>${a}</td>
+       <th scope="row"><b>${t(`${seconds}秒`, `${seconds}s`)}</b><br>${action}</th>
+       <td>${b}</td>
+     </tr>`;
+  const first = t('先着の手を保留', 'Hold first move');
+  const ready = t('両方の手がそろう', 'Both moves in');
+  const reveal = t('相手の手を通知', 'Reveal moves');
+  return `<h2>${t('着手の送信と残り時間', 'Move timing and remaining time')}</h2>
+    <p>${t('時計はプレイヤーごと、対局ごとに独立しています。GGSが着手を受け付けると、その手を打った人の時計がその局で止まります。<strong>相手の着手を待つ間は、自分のどちらの時計も進みません。</strong>',
+      'Each player has a separate clock for each game. When GGS accepts a move, it stops that player’s clock for that game. <strong>Neither of your clocks runs while you wait for the other player to submit a move.</strong>')}</p>
+    <p>${t('上の例の最初の2手を、各局1分、加算なし、通信遅延なしで追ってみます。中央は開始からの経過時間、左右は各プレイヤーの残り時間です。',
+      'Follow the first two moves in the example above with one minute per player per game, no increment and no network delay. The center shows elapsed time. The sides show time remaining.')}</p>
+    <table class="timing">
+      <caption>${t('青字の残り時間は計時中、黒字は停止中です。','Blue times are running. Black times are paused.')}</caption>
+      <thead><tr><th scope="col">${playerName('A')}</th><th scope="col">GGS</th><th scope="col">${playerName('B')}</th></tr></thead>
+      <tbody>
+        ${row(0, clock(1,'1:00','start'), t('黒番開始','Black to move'), clock(2,'1:00','start'), 'release')}
+        ${row(3, send(1,'0:57','D1'), first, clock(2,'0:57','run'), 'from-a')}
+        ${row(8, clock(1,'0:57','wait'), ready, send(2,'0:52','G6'), 'from-b')}
+        ${row(8, clock(2,'1:00','start'), reveal, clock(1,'1:00','start'), 'release')}
+        ${row(10, clock(2,'0:58','run'), first, send(1,'0:58','E3'), 'from-b')}
+        ${row(13, send(2,'0:55','B4'), ready, clock(1,'0:58','wait'), 'from-a')}
+        ${row(13, clock(1,'0:57','resume'), reveal, clock(2,'0:52','resume'), 'release')}
+      </tbody>
+    </table>
+    <p>${t('プレイヤーAは3秒でD1を送り、5秒待ちます。1局目の残り時間は57秒のままです。8秒の時点でプレイヤーBがG6を送ると、両者は白番の局に移り、各60秒から考え始めます。',
+      'Player A sends D1 after 3 seconds and waits 5 seconds. Game 1 stays at 57 seconds. When Player B sends G6 at 8 seconds, both players switch to their games as White, each with a full minute.')}</p>
+    <p>${t('次はプレイヤーBが先にE3を送り、3秒待ちます。13秒の時点でプレイヤーAがB4を送ると、黒番の時計が再び動き出します。プレイヤーAは残り57秒、プレイヤーBは残り52秒から再開します。',
+      'Player B sends E3 first and waits 3 seconds. At 13 seconds, Player A sends B4. The clocks for Black resume with 57 seconds for Player A and 52 seconds for Player B.')}</p>
+    <p>${t('パスも1手として扱います。一方の局が終わると、残りの局では着手のたびに次の手番の時計が動き出します。',
+      'A pass counts as a move. Once one game ends, the next player’s clock starts after each move in the remaining game.')}</p>
     <p class="source"><a href="https://skatgame.net/mburo/ggs/">${t('GGS公開ソース（2026年12月版）', 'GGS source code (December 2026)')}</a>
-      <code>Match::play</code> / <code>Game::play</code> / <code>Match::te_handle</code></p>`;
+      <code>Game::clock</code> / <code>Game::play</code> / <code>GAME_Clock::stop</code> / <code>Match::play</code></p>`;
 }
 
 function scoring() {

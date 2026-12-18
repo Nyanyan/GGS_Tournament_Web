@@ -18,6 +18,9 @@ async function test(browser, locale, width) {
     document.documentElement.scrollWidth === innerWidth), locale + ' at ' + width);
   await fits();
   assert.equal(await boards.count(), 2);
+  assert.deepEqual(await page.locator('.timing .paused').allTextContents(),
+    ['0:57','0:57','0:52','0:58','0:55','0:58']);
+  assert.deepEqual(await page.locator('.timing tr:last-child .running').allTextContents(), ['0:57','0:52']);
   assert.doesNotMatch(await page.locator('main').innerText(), /総当たり|round robin/i);
   assert.ok(await button(-1).isDisabled());
   const counts = () => page.locator('.colors strong').allTextContents();
