@@ -24,8 +24,9 @@ const labels = () => ({
 });
 
 function renderFrame(active) {
-  const links = Object.entries(labels()).map(([key, label]) =>
-    `<a href="#${key}" ${key === active ? 'aria-current="page"' : ''}>${label}</a>`).join('');
+  const names = labels();
+  const links = ['home', 'rules', 'players', 'entry'].map(key =>
+    `<a href="#${key}" ${key === active ? 'aria-current="page"' : ''}>${names[key]}</a>`).join('');
   header.innerHTML = `
     <button id="menu" aria-controls="nav" aria-expanded="false">${t('メニュー', 'Menu')}</button>
     <nav id="nav" aria-label="${t('メインメニュー', 'Main menu')}">${links}</nav>
@@ -311,10 +312,9 @@ function render(keepPosition = false) {
   const next = ordered.filter(e => !past.includes(e));
   const event = ordered.find(e => ['', '/players', '/entry'].some(s => route === 'event/' + e.id + s));
   const isHome = route === 'home';
-  const active = event ? (past.includes(event) ? 'results' : 'schedule') : route;
   const title = event ? eventName(event) : labels()[route] || t('ページが見つかりません','Page not found');
   document.documentElement.lang = language;
-  renderFrame(active);
+  renderFrame(route);
 
   if (isHome) main.innerHTML = home(next, past);
   else {
