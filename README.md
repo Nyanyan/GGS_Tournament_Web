@@ -36,16 +36,29 @@ python tools/update.py check
 {
   "notice": { "ja": "参加受付を開始しました。", "en": "Registration is open." },
   "form": "https://forms.gle/EXAMPLE",
-  "participants": [
-    {
-      "name": "Example Engine",
-      "author": "Example Team",
-      "profile": { "ja": "紹介文", "en": "Engine description" },
-      "document": "profiles/example.pdf"
-    }
-  ]
+  "participants": [{ "name": "Example Engine" }]
 }
 ```
+
+## 参加者一覧とアピール文書
+
+開発者が管理する文書の公開閲覧用URLを [data/players.json](data/players.json) にAIごとに1回登録します。開発者はリンク先の文書を随時更新できます。URLが同じならサイト側の再生成は不要です。ログインせず閲覧でき、開発者だけが編集できる設定にしてください。
+
+```json
+[
+  {
+    "name": "Example Engine",
+    "ggs": "exampleAI",
+    "author": "Example Team",
+    "document": "https://example.org/engine/profile"
+  }
+]
+```
+
+- 必須項目は `name` です。AI名とGGS名が異なるときは `ggs` も登録します。AI名とGGS名は英字の大文字・小文字を区別せず照合します。
+- `document` には共通のURLか、日英別の `{"ja":"https://example.org/ja","en":"https://example.org/en"}` を指定できます。文書がない場合は省略してください。
+- 各大会の `participants` にはその回のAI名だけを登録します。参加者一覧には共通名簿、各大会の参加者、取り込んだ結果のAIを重複なく掲載します。外部主催の大会からは追加しません。
+- 情報の登録やURL変更後は `python tools/update.py build` と `python tools/update.py check` を実行します。過去の大会ページからも同じ文書を開けます。
 
 ## GGS_Tournament_Operation から取り込む
 
@@ -88,7 +101,7 @@ python tools/update.py check
 | `stream` | Operation に読み込む配信用の `format` と `conditions`。公開できる文面だけを指定します。 |
 | `rules`、`notice` | 追加ルールは `[[{"ja":"開始局面","en":"Starting position"},"s8r14"]]` のように項目と内容の組で指定します。補足文は `notice` に書きます。 |
 | `form` | 募集前は `null`。受付開始時にGoogleフォームの回答者向けURLを設定します。締切か開始日時を過ぎるとリンクは消えます。フォームの受付終了はGoogle側でも設定してください。 |
-| `participants` | 掲載用の名前と任意の開発者名・紹介文・文書リンク。文書には `profiles/` 内のファイルまたはHTTPSリンクを指定します。名簿が空で結果がある場合は結果の名前を表示します。 |
+| `participants` | この回の参加者を `[{"name":"Example Engine"}]` の形式で登録します。開発者名と文書は共通名簿を優先します。 |
 | `results` | 未発表は `null`。開始時刻を過ぎると結果待ちになります。結果を登録すると大会詳細に順位表、一覧に優勝AIが表示されます。 |
 | `ggsId`、`youtube` | GGSの数字のIDと公開配信URL。運営ツールから取り込めます。 |
 

@@ -30,6 +30,7 @@ class UpdateTests(unittest.TestCase):
         self.data = self.root / "data/tournaments"
         self.data.mkdir(parents=True)
         self.event = self.data / "2027-01.json"
+        self.players = self.data.parent / "players.json"
         self.output = self.root / "tournaments.js"
         self.session = self.root / "GGS LIVE 31"
         self.session.mkdir()
@@ -51,6 +52,44 @@ class UpdateTests(unittest.TestCase):
 
     def load(self):
         return json.loads(self.event.read_bytes())
+
+    def feed(self):
+        data = self.output.read_text(encoding="utf-8").split("window.tournaments = ", 1)[1]
+        events, directory = data.split(";\nwindow.playerDirectory = ")
+        return json.loads(events), json.loads(directory.rstrip(";\n"))
+
+    def test_shared_profile_across_registrations_and_imported_results(self):
+        profile = dict(name="Alpha", ggs="PlayerA", author="Dev",
+                       document={"ja": "https://example.org/ja", "en": "https://example.org/en"})
+        self.players.write_text(json.dumps([profile]), encoding="utf-8")
+        self.cli("patch", "2027-01", "-", patch={"participants": [{"name": "Alpha"}]})
+        self.cli("new", "2027-02", "--minutes", "1")
+        self.cli("patch", "2027-02", "-", patch={"participants": [{"name": "playera"}]})
+        (self.session / "results.txt").write_text(RESULTS, encoding="utf-8")
+        self.import_run("--require-results")
+        events, people = self.feed()
+        self.assertEqual([p["name"] for p in people], ["Alpha", "PlayerB", "PlayerC"])
+        self.assertEqual(events[0]["participants"], people)
+        self.assertEqual(events[1]["participants"], [profile])
+        self.assertEqual(self.load()["participants"], [{"name": "Alpha"}])
+        self.assertEqual(self.load()["results"][0]["name"], "PlayerA")
+        before = self.event.read_bytes()
+        profile["document"] = "https://example.org/revised"
+        self.players.write_text(json.dumps([profile]), encoding="utf-8")
+        self.cli("check", fail=True)
+        self.cli("build")
+        events, people = self.feed()
+        self.assertEqual(people[0], profile)
+        self.assertTrue(all(e["participants"][0] == profile for e in events))
+        self.assertEqual(before, self.event.read_bytes())
+
+    def test_invalid_profiles_block_updates_before_writes(self):
+        before = self.event.read_bytes(), self.output.read_bytes()
+        for players in [[dict(name="A", email="private")], [dict(name="A", document="javascript:alert(1)")],
+                        [dict(name="A", ggs="Bot"), dict(name="bot")], [dict(name="A"), dict(name="a")]]:
+            self.players.write_text(json.dumps(players), encoding="utf-8")
+            self.cli("patch", "2027-01", "-", patch={"minutes": 3}, fail=True)
+            self.assertEqual(before, (self.event.read_bytes(), self.output.read_bytes()))
 
     def import_run(self, *flags, fail=False):
         (self.session / "session.json").write_text(json.dumps(self.meta), encoding="utf-8")
@@ -128,6 +167,9 @@ class UpdateTests(unittest.TestCase):
     def test_external_event_cannot_offer_a_local_form(self):
         event = dict(organizer="External", url="https://example.org")
         self.cli("patch", "2027-01", "-", patch={"external": event, "extraSeconds": 20})
+        (self.session / "results.txt").write_text(RESULTS, encoding="utf-8")
+        self.import_run("--require-results")
+        self.assertEqual(self.feed()[1], [])
         self.cli("patch", "2027-01", "-", patch={"form": "https://forms.gle/example"}, fail=True)
         self.cli("patch", "2027-01", "-", patch={"extraSeconds": -1}, fail=True)
         self.assertIsNone(self.load()["form"])
