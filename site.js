@@ -82,14 +82,18 @@ function status(event) {
   }[phase(event)];
 }
 function eventLink(event) {
-  return `<a href="#event/${event.id}">${eventName(event)}</a>`;
+  const organizer = event.external
+    ? `<br><small>${t('主催　', 'Organizer ')}${copy(event.external.organizer)}</small>` : '';
+  return `<a href="#event/${event.id}">${eventName(event)}</a>${organizer}`;
 }
 
 function timeControl(event) {
-  return t(`各${event.minutes}分`, `${event.minutes} min per player`);
+  const base = t(`各${event.minutes}分`, `${event.minutes} min per player`);
+  return base + (event.extraSeconds ? t(`＋追加時間${event.extraSeconds}秒`, ` + ${event.extraSeconds} sec extra time`) : '');
 }
 
 function registration(event) {
+  if (event.external) return `<a href="#event/${event.id}/entry">${t('参加方法', 'How to enter')}</a>`;
   if (phase(event) !== 'open') return status(event);
   return `<a href="${copy(event.form)}">${t('Googleフォームで申し込む', 'Enter via Google Forms')}</a>`;
 }
@@ -192,8 +196,8 @@ function schedule(next) {
 
 function resultsPage(next, past) {
   const notice = !past.length && next.length
-    ? `<p>${t(`${eventLink(next[0])}の結果は終了後に掲載します。`,
-      `Results for the ${eventLink(next[0])} will be posted after the event.`)}</p>` : '';
+    ? `<p>${t(`${eventName(next[0])}の結果は終了後に掲載します。`,
+      `Results for the ${eventName(next[0])} will be posted after the event.`)}</p>` : '';
   return notice + archive(past);
 }
 
@@ -215,6 +219,8 @@ function overview(event) {
     [t('持ち時間', 'Time control'), timeControl(event)],
     ...event.rules.map(([name, value]) => [copy(name), copy(value)]),
   ];
+  if (event.external) rows.unshift([t('主催', 'Organizer'),
+    `<a href="${copy(event.external.url)}">${copy(event.external.organizer)}</a>`]);
   if (event.ggsId) rows.push([t('GGS大会ID', 'GGS tournament ID'), copy(event.ggsId)]);
   if (event.youtube) rows.push([t('大会配信', 'Broadcast'),
     `<a href="${copy(event.youtube)}">${t('YouTubeで見る', 'Watch on YouTube')}</a>`]);
@@ -257,6 +263,12 @@ function participants(event) {
 }
 
 function entryInfo(event) {
+  if (event.external) {
+    const { instructions, command, url } = event.external;
+    return `<p>${copy(instructions)}</p>
+      ${command ? `<p><code>${copy(command)}</code></p>` : ''}
+      <p><a href="${copy(url)}">${t('主催者の大会サイト', 'Organizer’s tournament site')}</a></p>`;
+  }
   const deadline = event.deadline ? `<p>${t('申込締切　', 'Entry deadline　')}${dateTime(event.deadline)}</p>` : '';
   const message = phase(event) === 'planned'
     ? t('受付開始後、ここに参加申込用のGoogleフォームを掲載します。', 'The Google Form will appear here when registration opens.')
@@ -269,8 +281,8 @@ function eventPage(event) {
   const result = state === 'finished' ? standings(event)
     : state === 'pending' ? `<p>${status(event)}</p>` : '';
   const entry = ['finished','pending'].includes(state) ? '' :
-    `<h2>${t('参加申込','Registration')}</h2>${entryInfo(event)}
-     <p><a href="#entry">${labels().entry}</a></p>`;
+    `<section id="registration"><h2>${labels().entry}</h2>${entryInfo(event)}
+     ${event.external ? '' : `<p><a href="#entry">${t('参加手順', 'Entry instructions')}</a></p>`}</section>`;
   return result + overview(event) + entry + `
     <section id="entrants">
       <h2>${t('参加者・アピール文書','Participants and profiles')}</h2>
@@ -289,15 +301,16 @@ function rulesPage() {
 }
 
 function entryPage(next) {
-  return `<ol>
+  if (!next.length) return upcoming(next);
+  const instructions = `<ol>
     <li>${t('<a href="#schedule">大会案内</a>から、参加したい大会の開催日時とルールを確認してください。',
       'Check the date and rules of your chosen event in the <a href="#schedule">schedule</a>.')}</li>
     <li>${t('受付期間中に、このページのGoogleフォームから主催者の山名琢翔にお申し込みください。',
       'When registration opens, use the Google Form on this page to send your entry to the organizer, Takuto Yamana.')}</li>
     <li>${t('大会当日までに、ご自身のオセロAIを<a href="https://skatgame.net/mburo/ggs/">GGS</a>に接続し、対局できることを確認してください。',
       'Before the event, test that your engine can connect to <a href="https://skatgame.net/mburo/ggs/">GGS</a> and play a game.')}</li>
-  </ol>
-  ${next.map(e => `<h2>${eventLink(e)}</h2>${entryInfo(e)}`).join('') || upcoming([])}`;
+  </ol>`;
+  return next.map(e => `<h2>${eventLink(e)}</h2>${e.external ? '' : instructions}${entryInfo(e)}`).join('');
 }
 
 function render(keepPosition = false) {
@@ -305,7 +318,7 @@ function render(keepPosition = false) {
   const ordered = [...tournaments].sort((a,b) => (a.start || a.month).localeCompare(b.start || b.month));
   const past = ordered.filter(e => ['finished','pending'].includes(phase(e))).reverse();
   const next = ordered.filter(e => !past.includes(e));
-  const event = ordered.find(e => route === 'event/' + e.id || route === 'event/' + e.id + '/players');
+  const event = ordered.find(e => ['', '/players', '/entry'].some(s => route === 'event/' + e.id + s));
   const isHome = route === 'home';
   const active = event ? (past.includes(event) ? 'results' : 'schedule') : route;
   const title = event ? eventName(event) : labels()[route] || t('ページが見つかりません','Page not found');
@@ -328,6 +341,7 @@ function render(keepPosition = false) {
   if (!keepPosition) {
     main.focus({preventScroll: true});
     if (event && route.endsWith('/players')) document.getElementById('entrants').scrollIntoView();
+    else if (event && route.endsWith('/entry')) document.getElementById('registration')?.scrollIntoView();
     else window.scrollTo(0,0);
   }
 }
@@ -352,5 +366,24 @@ function refreshPhases() {
 }
 window.addEventListener('pageshow', refreshPhases);
 document.addEventListener('visibilitychange', refreshPhases);
-setInterval(refreshPhases, 15000);
+// file:// cannot fetch JSON. Reload the generated script while the local preview is visible.
+let loadingFeed = false;
+function refreshLocalFeed() {
+  if (location.protocol !== 'file:' || document.hidden || loadingFeed) return;
+  loadingFeed = true;
+  const previous = JSON.stringify(tournaments);
+  const script = document.createElement('script');
+  script.src = 'tournaments.js?local=' + Date.now();
+  script.onload = script.onerror = () => {
+    loadingFeed = false;
+    script.remove();
+    if (previous !== JSON.stringify(tournaments)) {
+      phases = tournaments.map(phase);
+      render(true);
+    }
+  };
+  document.head.append(script);
+}
+document.addEventListener('visibilitychange', refreshLocalFeed);
+setInterval(() => { refreshPhases(); refreshLocalFeed(); }, 15000);
 render();
