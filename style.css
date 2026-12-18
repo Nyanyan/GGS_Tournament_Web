@@ -130,18 +130,29 @@ tbody tr:nth-child(even) { background: #f7fafc }
 .score { text-align: center; min-width: 65% }
 .score td, .score th { white-space: nowrap; padding-block: .15em }
 .score td:last-child { font-weight: bold }
-.example {
+.score caption { margin-bottom: .45em; color: #41474b; font-size: .9375rem }
+.boards {
   display: grid;
-  grid-template-columns: 230px 1fr;
-  gap: 2rem;
-  align-items: center;
-  margin: 1.2em 1em;
+  grid-template-columns: repeat(2, minmax(0, 16rem));
+  justify-content: center;
+  gap: clamp(.7rem, 5vw, 4rem);
+  margin: 1.25em 0;
 }
-.example p:first-child { margin-top: 0 }
-.example p:last-child { margin-bottom: 0 }
-figure { margin: 0 auto; width: 100%; max-width: 230px; text-align: center }
-figure svg { display: block; width: 100%; height: auto }
-figcaption { font-size: .9375rem; margin-top: .25em }
+.boards figure { margin: 0; text-align: center }
+.boards svg { display: block; width: 100%; height: auto; margin: .4em 0 }
+.boards figcaption { font-weight: bold; color: var(--deep-blue) }
+.boards code { font-weight: normal; color: #52616b }
+.colors { display: flex; justify-content: space-evenly; font-size: clamp(.8rem, 3.7vw, 1rem) }
+.colors span::before {
+  content: "";
+  display: inline-block;
+  width: .8em;
+  height: .8em;
+  margin-right: .25em;
+  border-radius: 50%;
+  border: 1px solid #191d1f;
+}
+.colors span:first-child::before { background: #191d1f }
 
 @media (width < 22.5em) {
   header { flex-wrap: wrap; padding-inline: 0; font-size: 1rem }
@@ -153,7 +164,6 @@ figcaption { font-size: .9375rem; margin-top: .25em }
 }
 
 @media (max-width: 940px) {
-  .example { margin-inline: 0; gap: 1.35rem; grid-template-columns: 200px 1fr }
   td, th { padding-inline: .55em }
 }
 
@@ -167,9 +177,9 @@ figcaption { font-size: .9375rem; margin-top: .25em }
   .listing th { background: var(--table-heading); padding: .45em .7em }
   .listing td { display: grid; grid-template-columns: max(36%, 6.25em) minmax(0, 1fr); gap: .5em; padding: .4em .7em }
   .listing td > span { display: block; color: #41474b }
-  .example { display: flex; flex-direction: column; gap: .85em }
-  .example figure { max-width: 200px }
   .score { width: 100% }
+  .example-score { font-size: clamp(.8125rem, 3.8vw, 1rem) }
+  .example-score th { font-size: inherit }
   .score th, .score td { padding-inline: .35em }
   .details th { width: 37% }
   .participants tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto }

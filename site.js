@@ -134,7 +134,7 @@ function archive(events) {
 }
 
 // Example after d3 c3 b3 d2 e6 f5 f3 b2 c4 f6, not a tournament record.
-function positionExample() {
+function positionExample(game, black, white) {
   const position = [
     '........', '.W.W....', '.BWW.B..', '..BWB...',
     '...BWW..', '....BW..', '........', '........',
@@ -148,40 +148,42 @@ function positionExample() {
     return `<text x="-12" y="${y + 5}">${i + 1}</text>${discs}`;
   }).join('');
   return `<figure>
+    <figcaption>${t(`${game + 1}局目`, `Game ${game + 1}`)} <code>.${game}</code></figcaption>
     <svg viewBox="-22 -22 266 266" role="img" aria-label="${t('黒6石、白8石の盤面','Six black and eight white discs')}">
-      <defs><pattern id="square" width="30" height="30" patternUnits="userSpaceOnUse">
+      <defs><pattern id="square-${game}" width="30" height="30" patternUnits="userSpaceOnUse">
         <rect width="30" height="30" stroke="black" stroke-width="1.2" fill="#179359"/>
       </pattern></defs>
-      <rect width="240" height="240" fill="url(#square)" stroke="black" stroke-width="2"/>
+      <rect width="240" height="240" fill="url(#square-${game})" stroke="black" stroke-width="2"/>
       <circle cx="60" cy="60" r="3"/><circle cx="180" cy="60" r="3"/>
       <circle cx="60" cy="180" r="3"/><circle cx="180" cy="180" r="3"/>
       <g text-anchor="middle" font-size="15">${files}${ranks}</g>
     </svg>
-    <figcaption>${t('開始局面の例（s8r14）', 'Example start (s8r14)')}</figcaption>
+    <div class="colors"><span>${t('黒', 'Black')} <b>${black}</b></span><span>${t('白', 'White')} <b>${white}</b></span></div>
   </figure>`;
 }
 
 function synchro() {
-  return `<h2>${t('シンクロ戦のルール','How paired games work')}</h2>
-    <div class="example">
-      ${positionExample()}
-      <div>
-        <p>${t('GGSのシンクロ戦では、同じ局面から黒と白を入れ替えて2局を同時に打ちます。たとえば、対局形式が「s8r14」なら、8×8の盤に14石をランダムに配置して始めます。',
-          'In a GGS synchro match, two engines play both colors simultaneously from the same starting position. In the s8r14 format, the 8×8 board starts with 14 randomly placed discs.')}</p>
-        <p>${t('2局の石数を合計し、多い方が勝ちです。合計が同じなら引き分けです。',
-          'The engine with more discs across both games wins the match. Equal totals mean a draw.')}</p>
-        <table class="score" aria-label="${t('石数の計算例','Example disc totals')}">
-          <thead><tr>${t(['AI', '1局目', '2局目', '合計'], ['Engine','Game 1','Game 2','Total'])
-            .map(col => `<th scope="col">${col}</th>`).join('')}</tr></thead>
-          <tbody>
-            <tr><th scope="row">A</th><td>● 30</td><td>○ 36</td><td>66</td></tr>
-            <tr><th scope="row">B</th><td>○ 34</td><td>● 28</td><td>62</td></tr>
-          </tbody>
-        </table>
-        <p>${t('この例では、どちらのAIも白番で勝ちましたが、合計で4石多く取ったAの勝ちです。',
-          'Both engines won as White. A wins the match by four discs.')}</p>
-      </div>
-    </div>`;
+  return `<h2>${t('シンクロ戦', 'Synchro matches')}</h2>
+    <p>${t('シンクロ戦では、同じ局面から先手と後手を入れ替えて2局を同時に打ちます。下の図は、8×8の盤に14石をランダムに配置する「s8r14」の開始局面の例です。',
+      'In a synchro match, two engines play two games at the same time from the same position, with colors reversed. In this s8r14 example, each 8×8 board starts with the same 14 randomly placed discs.')}</p>
+    <div class="boards">${positionExample(0, 'A', 'B')}${positionExample(1, 'B', 'A')}</div>
+    <p>${t('最初の手は、1局目でAが、2局目でBが黒番として打ちます。<strong>両者が着手を終えるまで、相手がどこに打ったかはわかりません。</strong> 両方の手がそろうと、GGSが相手の手を通知し、今度はそれぞれが白番の局で打ちます。',
+      'A plays Black in Game 1 while B plays Black in Game 2. <strong>Neither engine sees the other’s move until both have moved.</strong> GGS then reveals the moves, and each engine plays White in the other game.')}</p>`;
+}
+
+function scoring() {
+  return `<h2>${t('勝ち点', 'Match points')}</h2>
+    <p>${t('シンクロ戦では2局で1試合です。2局の合計石数が多い方が勝ち、同じなら引き分けです。<strong>勝ちは1点、引き分けは0.5点、負けは0点</strong>です。',
+      'The two games count as one match. The engine with more discs in total wins. Equal totals mean a draw. A <strong>win earns 1 point, a draw 0.5 and a loss 0</strong>.')}</p>
+    <table class="score example-score">
+      <caption>${t('例　AとBがそれぞれ白番で勝った場合', 'Example where both engines win as White')}</caption>
+      <thead><tr>${t(['AI', '1局目', '2局目', '合計', '勝ち点'], ['Engine','Game 1','Game 2','Total','Points'])
+        .map(col => `<th scope="col">${col}</th>`).join('')}</tr></thead>
+      <tbody>
+        <tr><th scope="row">A</th><td>● 30</td><td>○ 36</td><td>66</td><td>1</td></tr>
+        <tr><th scope="row">B</th><td>○ 34</td><td>● 28</td><td>62</td><td>0</td></tr>
+      </tbody>
+    </table>`;
 }
 
 function schedule(next) {
@@ -339,12 +341,13 @@ function eventPage(event) {
 }
 
 function rulesPage() {
-  return `<p>${t('これまでの大会で採用したルールです。持ち時間、開始時の石数、総当たりの回数、使用できるスレッド数は、各大会の開催要項をご確認ください。',
-    'These rules describe past tournaments. Check each event for its time control, starting disc count, number of round robins and thread limit.')}</p>
-    ${synchro()}
-    <h2>${t('総当たり戦と順位', 'Round robin and scoring')}</h2>
-    <p>${t('総当たり戦では、すべての相手と対戦します。シンクロ戦では2局を1試合として、勝ちで1点、引き分けで0.5点、負けで0点を加算します。合計勝点の多い順に順位を決めます。',
-      'Each engine plays every other engine. Each pair of games counts as one match. A win earns 1 point, a draw earns 0.5 and a loss earns 0. Standings are based on total points.')}</p>
+  return `${synchro()}
+    <h2>${t('並列化数', 'Thread limit')}</h2>
+    <p>${t('各大会の開催要項にある上限は、1つのAIがシンクロ戦の2局で同時に使えるスレッド数の合計です。',
+      'The limit in each tournament’s event details applies to the total number of threads one engine can use at a time across both games.')}</p>
+    <p>${t('上限が8スレッドなら、<strong>2局合わせて最大8スレッド</strong>です。配分は自由です。各局に4スレッドずつでも、1局目に2スレッド、2局目に6スレッドでも構いません。',
+      'With an 8-thread limit, you can use <strong>up to 8 threads across both games combined</strong>. Split them however you like, for example 4 per game, or 2 in Game 1 and 6 in Game 2.')}</p>
+    ${scoring()}
     <p><a href="#schedule">${labels().schedule}</a></p>`;
 }
 
