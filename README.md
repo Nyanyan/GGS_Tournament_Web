@@ -135,6 +135,7 @@ PlaywrightとChromeがある環境では `node tests/broadcast.cjs` で配信開
 
 ## 参照資料
 
+- [GGS公式配布ソース](https://skatgame.net/mburo/ggs/) の `GGS-12-2026.tar.gz` を参照。シンクロ戦の図は `Service/GameLib/src/Match.C` の2局の生成、`Match::play`（406–496行）、`Match::te_handle`（756–813行）と同じディレクトリの `Game.C` の `Game::play` に基づきます。パスと空きマスの扱いは `Service/Othello/src/OthelloImpl.C`、勝ち点は `Service/TD/src/Tournament.C` の `CTDRanking::Demipoints` を参照。
 - [HCyranoの2026年大会結果](https://hcyrano.github.io/GGS-Tournaments/#/archive/2026)と[対戦記録の形式・勝点](https://github.com/HCyrano/GGS-Tournaments#readme)
 - [シンクロ戦のルールと大会例](https://qiita.com/Nyanyan_Cube/items/e104595c48e6ac67475b)
 - [Egaroucid](https://www.egaroucid.nyanyan.dev/ja/) のヘッダーとフッター

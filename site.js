@@ -171,10 +171,41 @@ function synchro() {
       'A plays Black in Game 1 while B plays Black in Game 2. <strong>Neither engine sees the other’s move until both have moved.</strong> GGS then reveals the moves, and each engine plays White in the other game.')}</p>`;
 }
 
+function synchroFlow() {
+  // Each negative branch rejoins Match::play on the next incoming move.
+  const step = (label, branch = '', kind = '') => `<li class="${kind}">
+    <div class="node">${label}${branch ? `<span class="yes">${t('はい','Yes')}</span>` : ''}</div>
+    ${branch ? `<span class="no">${t('いいえ','No')}</span><div class="branch">${branch}</div>` : ''}
+  </li>`;
+  return `<h2>${t('GGSの着手処理', 'How GGS processes moves')}</h2>
+    <ol class="flow" aria-label="${t('シンクロ戦のフローチャート', 'Synchro match flowchart')}">
+      ${step(t('2局を同時に開始', 'Start both games'), '', 'terminal')}
+      ${step(t('着手を受信（パスを含む）', 'Receive a move or pass'), '', 'receive')}
+      ${step(t('対局ID、手番、着手は正しい？', 'Valid game ID, turn and move?'),
+        t('エラーを返す', 'Return an error'))}
+      ${step(t('その局の時計を止め、手を反映。着手した側だけに通知', 'Stop that clock, apply the move and notify only the engine that played it.'))}
+      ${step(t('進行中の全局で手がそろった？', 'Move received for every active game?'),
+        t('通知を保留し、もう一方の手を待つ', 'Hold the update and wait for the other move.'))}
+      ${step(t('続く局の次の手番の時計を開始し、保留した手を相手と観戦者に通知',
+        'Start the next clocks in unfinished games. Reveal the moves to opponents and spectators.'))}
+      ${step(t('2局とも終局した？', 'Both games finished?'),
+        t('続く局で次の手を待つ', 'Wait for the next move in each active game.'), 'repeat')}
+      ${step(t('2局の結果から勝敗を決定', 'Combine both results to decide the match.'), '', 'terminal')}
+    </ol>
+    <p>${t('石を置ける場所がないときは、パスも1手として扱います。一方が終局した後は、残りの局で手を打つたびに相手に通知されます。',
+      'A pass counts as a move when there is no legal placement. Once one game ends, each move in the remaining game is revealed immediately.')}</p>
+    <p>${t('時間切れによる終局は別に処理されます。残りの局で通知を保留していた手があれば、GGSはその手を公開して対局を続けます。',
+      'GGS handles timeouts separately. If a timeout ends one game, GGS releases any pending move in the other game and lets it continue.')}</p>
+    <p class="source"><a href="https://skatgame.net/mburo/ggs/">${t('GGS公開ソース（2026年12月版）', 'GGS source code (December 2026)')}</a>
+      <code>Match::play</code> / <code>Game::play</code> / <code>Match::te_handle</code></p>`;
+}
+
 function scoring() {
   return `<h2>${t('勝ち点', 'Match points')}</h2>
     <p>${t('シンクロ戦では2局で1試合です。2局の合計石数が多い方が勝ち、同じなら引き分けです。<strong>勝ちは1点、引き分けは0.5点、負けは0点</strong>です。',
       'The two games count as one match. The engine with more discs in total wins. Equal totals mean a draw. A <strong>win earns 1 point, a draw 0.5 and a loss 0</strong>.')}</p>
+    <p>${t('空きマスを残して終局した場合は、その局で石の多い方に空きマスの数を加えます。',
+      'If a game ends with empty squares, they count towards the total of the player with more discs in that game.')}</p>
     <table class="score example-score">
       <caption>${t('例　AとBがそれぞれ白番で勝った場合', 'Example where both engines win as White')}</caption>
       <thead><tr>${t(['AI', '1局目', '2局目', '合計', '勝ち点'], ['Engine','Game 1','Game 2','Total','Points'])
@@ -348,6 +379,7 @@ function rulesPage() {
     <p>${t('上限が8スレッドなら、<strong>2局合わせて最大8スレッド</strong>です。配分は自由です。各局に4スレッドずつでも、1局目に2スレッド、2局目に6スレッドでも構いません。',
       'With an 8-thread limit, you can use <strong>up to 8 threads across both games combined</strong>. Split them however you like, for example 4 per game, or 2 in Game 1 and 6 in Game 2.')}</p>
     ${scoring()}
+    ${synchroFlow()}
     <p><a href="#schedule">${labels().schedule}</a></p>`;
 }
 

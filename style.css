@@ -154,6 +154,88 @@ tbody tr:nth-child(even) { background: #f7fafc }
 }
 .colors span:first-child::before { background: #191d1f }
 
+.flow {
+  --edge: 2px solid var(--banner);
+  --gap: 2.3em;
+  --rail: 1.15em;
+  max-width: 46rem;
+  margin: 1em auto;
+  padding: 0;
+  line-height: 1.45;
+  text-align: center;
+}
+.flow li {
+  display: grid;
+  position: relative;
+  grid-template-columns: 5fr 4em 3fr;
+  align-items: center;
+  margin: 0;
+  padding: calc(var(--gap) / 2) var(--rail) calc(var(--gap) / 2) 0;
+}
+.flow .node, .flow .branch { padding: .55em .65em; border: 1px solid #7899ae; text-wrap: pretty }
+.flow .node { position: relative; display: grid; align-items: center; align-self: stretch }
+.flow .node:has(.yes) { background: var(--table-heading); font-weight: bold; color: var(--deep-blue) }
+.flow .terminal .node { background: var(--deep-blue); color: white; border: 0; border-radius: 3em }
+.flow li:not(:last-child) .node::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: calc(var(--gap) + 1px);
+  background: var(--banner);
+  clip-path: polygon(5px 0,7px 0,7px calc(100% - 9px),100% calc(100% - 9px),50% 100%,0 calc(100% - 9px),5px calc(100% - 9px));
+}
+.flow .yes, .flow .no { color: var(--deep-blue); font-size: .8em; font-weight: normal }
+.flow .yes { position: absolute; top: calc(100% + .65em); left: calc(50% + .6em) }
+.flow .no { align-self: end; position: relative; bottom: 50%; border-bottom: var(--edge) }
+.flow .no::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -6px;
+  border: 5px solid transparent;
+  border-right: none;
+  border-left: 9px solid var(--banner);
+}
+/* All three side branches return to the next incoming move. */
+.flow :where(li:not(.terminal))::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  border-right: var(--edge);
+  width: var(--rail);
+}
+.flow .branch { position: relative }
+.flow .branch::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  width: var(--rail);
+  top: 50%;
+  border-top: var(--edge);
+}
+.flow .repeat::before { bottom: 50% }
+.flow .receive::before { top: 50%; width: 100%; border-top: var(--edge) }
+.flow .receive .node { background: white }
+.flow .receive .node::before {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: calc(50% - 4px);
+  border: 5px solid transparent;
+  border-left: none;
+  border-right: 9px solid var(--banner);
+}
+.source { color: #52616b; font-size: .875rem }
+.source a { margin-right: .6em }
+.source code { display: inline-block }
+@media (max-width: 560px) {
+  .flow { font-size: .875rem; --rail: .7em }
+  .flow li { grid-template-columns: 3fr 3.2em 2fr }
+  .flow .node, .flow .branch { padding: .5em .3em }
+}
+
 @media (width < 22.5em) {
   header { flex-wrap: wrap; padding-inline: 0; font-size: 1rem }
   #menu { display: block }
