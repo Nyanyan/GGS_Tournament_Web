@@ -1,11 +1,12 @@
 """Maintain the static tournament feed with Python 3.11+ (standard library only)."""
 import argparse
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 import json
 import math
 import os
 from pathlib import Path
 import re
+import shutil
 import sys
 from tempfile import NamedTemporaryFile
 
@@ -46,8 +47,35 @@ def number(value):
     return type(value) in (int, float) and math.isfinite(value)
 
 
-def validate_player(player, *, shared=False):
-    fields(player, "name author profile document" + (" ggs" if shared else ""))
+def validate_history(player, key, root):
+    if key not in player:
+        return
+    entries = player[key]
+    require(isinstance(entries, list), f"{key} は配列です")
+    urls = set()
+    for entry in entries:
+        fields(entry, "date url" if key == "documents" else "date spec")
+        day = entry.get("date")
+        require(isinstance(day, str) and date.fromisoformat(day).isoformat() == day,
+                "日付は YYYY-MM-DD で指定してください")
+        if key == "machines":
+            text(entry.get("spec"), "spec")
+            continue
+        text(entry.get("url"), "url",
+             r"(?:https://[^\s]+|profiles/(?!.*\.\.)[\w./-]+\.(?:pdf|txt|md))")
+        url = entry["url"]
+        paths = set(url.values()) if isinstance(url, dict) else {url}
+        require(urls.isdisjoint(paths), "版ごとに異なる文書URLを指定してください")
+        urls.update(paths)
+        for path in paths:
+            if path.startswith("profiles/"):
+                require((root / path).is_file(), f"文書が見つかりません {path}")
+    entries.sort(key=lambda entry: entry["date"], reverse=True)
+
+
+def validate_player(player, *, root=None):
+    extra = " ggs website authorWebsite documents machines" if root else ""
+    fields(player, "name author profile document" + extra)
     for name in ("name", "author", "profile"):
         if name == "name" or name in player:
             text(player.get(name), name)
@@ -56,6 +84,11 @@ def validate_player(player, *, shared=False):
                 "GGS名を確認してください")
     if "document" in player:
         text(player["document"], "document", r"(?:https://[^\s]+|profiles/(?!.*\.\.)[^\\:?#]+)")
+    for key in ("website", "authorWebsite"):
+        if key in player:
+            text(player[key], key, r"https://[^\s]+")
+    for key in ("documents", "machines"):
+        validate_history(player, key, root)
 
 
 def player_key(name):
@@ -69,11 +102,11 @@ def load_players(path):
     require(isinstance(records, list), "players.json は配列です")
     aliases = {}
     for player in records:
-        validate_player(player, shared=True)
+        validate_player(player, root=path.parent.parent)
         for alias in {player_key(player["name"]), player_key(player.get("ggs", player["name"]))}:
             require(alias not in aliases, f"players.json でAI名またはGGS名が重複しています {alias}")
             aliases[alias] = player
-    return aliases
+    return records, aliases
 
 
 def make_feed(events, aliases):
@@ -85,16 +118,16 @@ def make_feed(events, aliases):
             feed.append(event)
             continue
         roster = {}
-        results = [{"name": row["name"]} for row in event.get("results") or []]
+        results = [{"ggs": row["name"]} for row in event.get("results") or []]
         for entry in event["participants"] + results:
-            alias = player_key(entry["name"])
+            alias = player_key(entry.get("ggs") or entry["name"])
             if alias in aliases:
                 player = aliases[alias]
             else:
                 # Retain profile fields from older event records when only a name is supplied.
                 player = directory.setdefault(alias, {})
                 player.update(entry)
-            roster[player_key(player["name"])] = player
+            roster[player_key(player.get("name") or player["ggs"])] = player
         feed.append({**event, "participants": list(roster.values())})
     return feed, [directory[key] for key in sorted(directory)]
 
@@ -250,10 +283,44 @@ def import_run(event, folder, *, public_video=False, require_results=False):
     return updated
 
 
+def add_revision(args, root, player):
+    require(player and player.get("ggs", "").casefold() == args.ggs.casefold(),
+            "players.json に登録したGGS IDを指定してください")
+    day = date.fromisoformat(args.date).isoformat()
+    require(day == args.date, "日付は YYYY-MM-DD で指定してください")
+    if args.command == "add-machine":
+        player.setdefault("machines", []).insert(0, {"date": day, "spec": args.spec})
+        validate_player(player, root=root)
+        return
+
+    # Each submission gets its own file, even if the source name or day is reused.
+    ggs = player["ggs"]
+    require(re.fullmatch(r"[\w-]+", ggs), "保存先に使用できないGGS IDです")
+    ext = args.file.suffix.lower()
+    require(ext in (".pdf", ".txt", ".md"), "PDF、TXT、MD ファイルを指定してください")
+    require(args.file.is_file() and args.file.stat().st_size, "文書ファイルを確認してください")
+    folder = root / "profiles" / ggs
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / f"{day}{ext}"
+    version = 1
+    while target.exists():
+        version += 1
+        target = folder / f"{day}-{version}{ext}"
+    with args.file.open("rb") as source, target.open("xb") as snapshot:
+        shutil.copyfileobj(source, snapshot)
+    player.setdefault("documents", []).insert(0, {"date": day, "url": target.relative_to(root).as_posix()})
+    validate_player(player, root=root)
+
+
 def update(args, root=ROOT):
     folder = root / "data" / "tournaments"
-    players = load_players(root / "data" / "players.json")
+    player_path = root / "data" / "players.json"
+    records, players = load_players(player_path)
     events = load_events(folder)
+    require(events or args.command == "new", "大会データがありません")
+    if args.command in ("add-document", "add-machine"):
+        add_revision(args, root, players.get(player_key(args.ggs)))
+        write_if_changed(player_path, encode(records) + "\n")
     if args.command in ("new", "patch", "import-run"):
         key = args.id
         if args.command == "new":
@@ -277,7 +344,6 @@ def update(args, root=ROOT):
         events[key] = event
         write_if_changed(folder / f"{key}.json", encode(event) + "\n")
 
-    require(events, "大会データがありません")
     output = root / "tournaments.js"
     data, directory = make_feed([events[key] for key in sorted(events)], players)
     content = ("// Generated by tools/update.py from data/\n"
@@ -297,6 +363,13 @@ def main():
     commands = parser.add_subparsers(required=True, dest="command")
     commands.add_parser("build", help="Validate JSON and regenerate tournaments.js")
     commands.add_parser("check", help="Validate JSON and check tournaments.js without writing")
+    document = commands.add_parser("add-document", help="Archive a dated engine profile")
+    machine = commands.add_parser("add-machine", help="Record a dated hardware configuration")
+    for command in (document, machine):
+        command.add_argument("ggs", help="GGS ID")
+        command.add_argument("date", help="YYYY-MM-DD")
+    document.add_argument("file", type=Path)
+    machine.add_argument("spec", help="Hardware specifications")
     new = commands.add_parser("new", help="Create a tentative round robin")
     new.add_argument("--minutes", required=True, type=float)
     patch = commands.add_parser("patch", help="Replace only the specified top-level fields")

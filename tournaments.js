@@ -61,4 +61,28 @@ window.tournaments = [
     "results": null
   }
 ];
-window.playerDirectory = [];
+window.playerDirectory = [
+  {
+    "ggs": "egrcd",
+    "name": "Egaroucid",
+    "author": {
+      "ja": "山名琢翔",
+      "en": "Takuto Yamana"
+    },
+    "website": {
+      "ja": "https://www.egaroucid.nyanyan.dev/ja/",
+      "en": "https://www.egaroucid.nyanyan.dev/en/"
+    },
+    "authorWebsite": {
+      "ja": "https://nyanyan.dev/ja/",
+      "en": "https://nyanyan.dev/en/"
+    },
+    "documents": [],
+    "machines": [
+      {
+        "date": "2026-12-18",
+        "spec": "Core i7-14700KF"
+      }
+    ]
+  }
+];

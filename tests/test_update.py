@@ -68,7 +68,7 @@ class UpdateTests(unittest.TestCase):
         (self.session / "results.txt").write_text(RESULTS, encoding="utf-8")
         self.import_run("--require-results")
         events, people = self.feed()
-        self.assertEqual([p["name"] for p in people], ["Alpha", "PlayerB", "PlayerC"])
+        self.assertEqual(people, [profile, {"ggs": "PlayerB"}, {"ggs": "PlayerC"}])
         self.assertEqual(events[0]["participants"], people)
         self.assertEqual(events[1]["participants"], [profile])
         self.assertEqual(self.load()["participants"], [{"name": "Alpha"}])
@@ -83,10 +83,33 @@ class UpdateTests(unittest.TestCase):
         self.assertTrue(all(e["participants"][0] == profile for e in events))
         self.assertEqual(before, self.event.read_bytes())
 
+    def test_archive_keeps_old_files_and_sorts_both_histories(self):
+        self.players.write_text('[{"name":"Alpha","ggs":"a1"}]', encoding="utf-8")
+        source = self.root / "AI profile.txt"
+        for day, body in [("2027-02-01", "first"), ("2027-01-10", "older"), ("2027-02-01", "second")]:
+            source.write_text(body, encoding="utf-8")
+            self.cli("add-document", "a1", day, source)
+        self.cli("add-machine", "A1", "2027-02-01", "New CPU")
+        self.cli("add-machine", "a1", "2027-01-10", "Old CPU")
+        self.cli("check")
+        player = self.feed()[1][0]
+        self.assertEqual([m["spec"] for m in player["machines"]], ["New CPU", "Old CPU"])
+        self.assertEqual([(self.root / d["url"]).read_text(encoding="utf-8") for d in player["documents"]],
+                         ["second", "first", "older"])
+        before = self.players.read_bytes(), self.output.read_bytes()
+        self.cli("add-document", "a1", "2027-02-30", source, fail=True)
+        self.cli("add-machine", "unknown", "2027-02-01", "New CPU", fail=True)
+        self.assertEqual(before, (self.players.read_bytes(), self.output.read_bytes()))
+
     def test_invalid_profiles_block_updates_before_writes(self):
         before = self.event.read_bytes(), self.output.read_bytes()
         for players in [[dict(name="A", email="private")], [dict(name="A", document="javascript:alert(1)")],
-                        [dict(name="A", ggs="Bot"), dict(name="bot")], [dict(name="A"), dict(name="a")]]:
+                        [dict(name="A", ggs="Bot"), dict(name="bot")], [dict(name="A"), dict(name="a")],
+                        [dict(name="A", website="javascript:alert(1)")],
+                        [dict(name="A", documents=[dict(date="2027-01-01", url="profiles/a/missing.pdf")])],
+                        [dict(name="A", machines=[dict(date="2027-02-29", spec="CPU")])],
+                        [dict(name="A", documents=[dict(date=d, url="https://example.org/shared")
+                                                   for d in ("2027-01-10", "2027-02-01")])]]:
             self.players.write_text(json.dumps(players), encoding="utf-8")
             self.cli("patch", "2027-01", "-", patch={"minutes": 3}, fail=True)
             self.assertEqual(before, (self.event.read_bytes(), self.output.read_bytes()))

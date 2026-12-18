@@ -42,23 +42,25 @@ python tools/update.py check
 
 ## 参加者一覧とアピール文書
 
-開発者が管理する文書の公開閲覧用URLを [data/players.json](data/players.json) にAIごとに1回登録します。開発者はリンク先の文書を随時更新できます。URLが同じならサイト側の再生成は不要です。ログインせず閲覧でき、開発者だけが編集できる設定にしてください。
+[data/players.json](data/players.json) にAIごとに1件登録します。GGSのID（`ggs`）とAI名（`name`）は別項目です。作者名は `author`、AIと作者のサイトはそれぞれ `website` と `authorWebsite` に設定します。サイトはHTTPSのみで、日英別のURLも使えます。Egaroucidの登録例を参照してください。
 
-```json
-[
-  {
-    "name": "Example Engine",
-    "ggs": "exampleAI",
-    "author": "Example Team",
-    "document": "https://example.org/engine/profile"
-  }
-]
+各大会の `participants` にはその回のAI名だけを登録します。大会結果に載ったGGS IDは、英字の大文字・小文字を区別せず名簿と照合します。共通名簿に載せただけで特定の大会にエントリーされることはありません。外部主催の大会の結果からは名簿に追加しません。
+
+### 文書・マシンの履歴を追加する
+
+次は架空のID `exampleAI` での例です。開発者から受け取った公開用のファイルと、記録する日付を指定します。
+
+```powershell
+python tools/update.py add-document exampleAI 2027-01-15 "C:\Documents\profile.pdf"
+python tools/update.py add-machine exampleAI 2027-01-15 "CPU / GPU / RAM"
+python tools/update.py check
 ```
 
-- 必須項目は `name` です。AI名とGGS名が異なるときは `ggs` も登録します。AI名とGGS名は英字の大文字・小文字を区別せず照合します。
-- `document` には共通のURLか、日英別の `{"ja":"https://example.org/ja","en":"https://example.org/en"}` を指定できます。文書がない場合は省略してください。
-- 各大会の `participants` にはその回のAI名だけを登録します。参加者一覧には共通名簿、各大会の参加者、取り込んだ結果のAIを重複なく掲載します。外部主催の大会からは追加しません。
-- 情報の登録やURL変更後は `python tools/update.py build` と `python tools/update.py check` を実行します。過去の大会ページからも同じ文書を開けます。
+- `add-document` はPDF・TXT・MDを `profiles/<GGS ID>/` に日付入りのファイル名でコピーします。同日中の追加は連番で保存し、旧版は残します。元ファイルの変更は自動では取り込みません。改訂版を受け取るたびに実行してください。
+- `add-machine` は使用マシンの記録を追加します。記録日はその構成を確認した日です。
+- どちらも共通名簿と `tournaments.js` を更新します。名簿の直接編集後は `python tools/update.py build` を実行します。文書ファイルも忘れずにコミットしてください。
+- 一覧には最新の文書とマシンを表示します。`index.html#player/exampleAI` から全履歴を新しい順に確認できます。文書の年月日が各版へのリンクです。
+- 版ごとに異なる固定URLがある場合は `documents` 配列に `{"date":"2027-01-15","url":"https://example.org/2027-01-15.pdf"}` を追加できます。日英別のURLも使えます。外部文書を長期保存する場合は、手元に保存したファイルを `add-document` で登録してください。
 
 ## GGS_Tournament_Operation から取り込む
 
