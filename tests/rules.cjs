@@ -66,6 +66,17 @@ async function test(browser, locale, width) {
     assert.match(await page.locator('.details').first().innerText(), /2局合計で最大8スレッド|8 threads per engine across both/);
     await fits();
   }
+  await page.goto(url + '#entry');
+  const contact = page.locator('main a[href$="/contact/"]');
+  await contact.waitFor();
+  for (const lang of locale.startsWith('ja') ? ['en', 'ja'] : ['ja', 'en']) {
+    assert.equal(await contact.getAttribute('href'), 'https://nyanyan.dev/' + lang + '/contact/');
+    assert.match(await page.locator('main').innerText(), lang === 'ja' ? /2027年1月現在/ : /January 2027/);
+    assert.equal(await page.locator('main a[href^="#event/"]').count(), 0);
+    assert.equal(await page.locator('main ol').count(), 1);
+    await fits();
+    await page.locator('#language').click();
+  }
   assert.deepEqual(errors, []);
   await page.close();
 }

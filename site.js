@@ -321,8 +321,8 @@ function scoring() {
 
 function schedule(next) {
   return upcoming(next) + (next.length ? `<p>${t(
-    '大会名を選ぶと開催要項を確認できます。事前の準備については<a href="#entry">参加方法</a>をご覧ください。',
-    'Select a tournament for its rules and details. See <a href="#entry">how to enter</a> to prepare your engine.'
+    '大会名を選ぶと開催要項を確認できます。申し込みと事前の準備については<a href="#entry">参加方法</a>をご覧ください。',
+    'Select a tournament for its rules and details. See <a href="#entry">how to enter</a> for contact details and setup instructions.'
   )}</p>` : '');
 }
 
@@ -481,7 +481,7 @@ function eventPage(event) {
   if (event.external) return details;
   const entry = ['finished','pending'].includes(state) ? '' :
     `<section id="registration"><h2>${labels().entry}</h2>${entryInfo(event)}
-     <p><a href="#entry">${t('大会前の準備', 'Preparing for the tournament')}</a></p></section>`;
+     <p><a href="#entry">${t('申し込み先と大会前の準備', 'Contact details and setup instructions')}</a></p></section>`;
   return details + entry + `
     <section id="entrants">
       <h2>${labels().players}</h2>
@@ -503,9 +503,13 @@ function rulesPage() {
     <p><a href="#schedule">${labels().schedule}</a></p>`;
 }
 
-function entryPage(next) {
-  if (!next.length) return upcoming(next);
-  const instructions = `<ol>
+function entryPage() {
+  return `<h2>${t('参加の申し込み', 'Registration')}</h2>
+  <p>${t('参加をご希望の方は、山名琢翔までメールなどでご連絡ください。（2027年1月現在）',
+    'To enter, contact Takuto Yamana by email or use another option on his contact page. (As of January 2027)')}</p>
+  <p><a href="https://nyanyan.dev/${language}/contact/">${t('山名琢翔の連絡先', 'Contact Takuto Yamana')}</a></p>
+  <h2>${t('大会前の準備', 'Preparing for the tournament')}</h2>
+  <ol>
     <li>${t('<a href="#schedule">大会案内</a>から、参加したい大会の開催日時とルールを確認してください。',
       'Check the date and rules of your chosen event in the <a href="#schedule">schedule</a>.')}</li>
     <li>${t('大会の持ち時間と並列化数の上限に合わせて、オセロAIを設定してください。',
@@ -513,7 +517,6 @@ function entryPage(next) {
     <li>${t('大会当日までに、ご自身のオセロAIを<a href="https://skatgame.net/mburo/ggs/">GGS</a>に接続し、対局できることを確認してください。',
       'Before the event, test that your engine can connect to <a href="https://skatgame.net/mburo/ggs/">GGS</a> and play a game.')}</li>
   </ol>`;
-  return next.map(e => `<h2>${eventLink(e)}</h2>${instructions}${entryInfo(e)}`).join('');
 }
 
 // Keep the same iframe mounted when a language change or the final standings redraw the page.
@@ -563,7 +566,7 @@ function render(keepPosition = false) {
     if (event) body = eventPage(event);
     if (route === 'schedule') body = schedule(next);
     if (route === 'results') body = archive(past) + '<!--broadcast-->';
-    if (route === 'entry') body = entryPage(next.filter(e => !e.external));
+    if (route === 'entry') body = entryPage();
     if (route === 'rules') body = rulesPage();
     if (route === 'players') body = participantTable(window.playerDirectory);
     if (player) body = playerPage(player);
