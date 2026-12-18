@@ -126,7 +126,7 @@ class UpdateTests(unittest.TestCase):
         self.cli("check")
 
     def test_external_event_cannot_offer_a_local_form(self):
-        event = dict(organizer="External", url="https://example.org", instructions="Ask the organizer")
+        event = dict(organizer="External", url="https://example.org")
         self.cli("patch", "2027-01", "-", patch={"external": event, "extraSeconds": 20})
         self.cli("patch", "2027-01", "-", patch={"form": "https://forms.gle/example"}, fail=True)
         self.cli("patch", "2027-01", "-", patch={"extraSeconds": -1}, fail=True)

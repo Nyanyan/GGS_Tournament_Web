@@ -68,11 +68,10 @@ def validate(event, key):
         require(type(event["extraSeconds"]) is int and event["extraSeconds"] > 0, "extraSeconds は正の整数です")
     if "external" in event:
         external = event["external"]
-        fields(external, "organizer url instructions")
+        fields(external, "organizer url")
         require(event.get("form") is None, "他の主催者の大会には申込フォームを設定できません")
         text(external.get("organizer"), "organizer")
         text(external.get("url"), "url", r"https://[^\s]+")
-        text(external.get("instructions"), "instructions")
     if "stream" in event:
         fields(event["stream"], "format conditions")
         for field in ("format", "conditions"):

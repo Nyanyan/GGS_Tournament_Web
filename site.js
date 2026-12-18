@@ -97,7 +97,7 @@ function timeControl(event) {
 }
 
 function registration(event) {
-  if (event.external) return `<a href="#event/${event.id}/entry">${t('参加方法', 'How to enter')}</a>`;
+  if (event.external) return '–';
   if (phase(event) !== 'open') return status(event);
   return `<a href="${copy(event.form)}">${t('Googleフォームで申し込む', 'Enter via Google Forms')}</a>`;
 }
@@ -222,7 +222,7 @@ function overview(event) {
     ...event.rules.map(([name, value]) => [copy(name), copy(value)]),
   ];
   if (event.external) rows.unshift([t('主催', 'Organizer'),
-    `<a href="${copy(event.external.url)}">${copy(event.external.organizer)}</a>`]);
+    `${copy(event.external.organizer)}　<a class="nowrap" href="${copy(event.external.url)}">${t('主催者の大会サイト', 'Tournament site')}</a>`]);
   if (event.ggsId) rows.push([t('GGS大会ID', 'GGS tournament ID'), copy(event.ggsId)]);
   if (event.youtube) rows.push([t('大会配信', 'Broadcast'),
     `<a href="${copy(event.youtube)}">${t('YouTubeで見る', 'Watch on YouTube')}</a>`]);
@@ -265,11 +265,6 @@ function participants(event) {
 }
 
 function entryInfo(event) {
-  if (event.external) {
-    const { instructions, url } = event.external;
-    return `<p>${copy(instructions)}</p>
-      <p><a href="${copy(url)}">${t('主催者の大会サイト', 'Organizer’s tournament site')}</a></p>`;
-  }
   const deadline = event.deadline ? `<p>${t('申込締切　', 'Entry deadline　')}${dateTime(event.deadline)}</p>` : '';
   const message = phase(event) === 'planned'
     ? t('受付開始後、ここに参加申込用のGoogleフォームを掲載します。', 'The Google Form will appear here when registration opens.')
@@ -281,10 +276,12 @@ function eventPage(event) {
   const state = phase(event);
   const result = state === 'finished' ? standings(event)
     : state === 'pending' ? `<p>${status(event)}</p>` : '';
+  const details = result + overview(event);
+  if (event.external) return details;
   const entry = ['finished','pending'].includes(state) ? '' :
     `<section id="registration"><h2>${labels().entry}</h2>${entryInfo(event)}
-     ${event.external ? '' : `<p><a href="#entry">${t('参加手順', 'Entry instructions')}</a></p>`}</section>`;
-  return result + overview(event) + entry + `
+     <p><a href="#entry">${t('参加手順', 'Entry instructions')}</a></p></section>`;
+  return details + entry + `
     <section id="entrants">
       <h2>${t('参加者・アピール文書','Participants and profiles')}</h2>
       ${participants(event)}
@@ -311,7 +308,7 @@ function entryPage(next) {
     <li>${t('大会当日までに、ご自身のオセロAIを<a href="https://skatgame.net/mburo/ggs/">GGS</a>に接続し、対局できることを確認してください。',
       'Before the event, test that your engine can connect to <a href="https://skatgame.net/mburo/ggs/">GGS</a> and play a game.')}</li>
   </ol>`;
-  return next.map(e => `<h2>${eventLink(e)}</h2>${e.external ? '' : instructions}${entryInfo(e)}`).join('');
+  return next.map(e => `<h2>${eventLink(e)}</h2>${instructions}${entryInfo(e)}`).join('');
 }
 
 function render(keepPosition = false) {
@@ -332,17 +329,18 @@ function render(keepPosition = false) {
     if (event) body = eventPage(event);
     if (route === 'schedule') body = schedule(next);
     if (route === 'results') body = resultsPage(next, past);
-    if (route === 'entry') body = entryPage(next);
+    if (route === 'entry') body = entryPage(next.filter(e => !e.external));
     if (route === 'rules') body = rulesPage();
-    if (route === 'players') body = [...next,...past].map(e =>
+    if (route === 'players') body = [...next,...past].filter(e => !e.external).map(e =>
       `<h2>${eventLink(e)}</h2>${participants(e)}`).join('');
     main.innerHTML = `<h1>${title}</h1>${body}`;
   }
   document.title = isHome ? siteName() : main.querySelector('h1').textContent + ' | ' + siteName();
   if (!keepPosition) {
     main.focus({preventScroll: true});
-    if (event && route.endsWith('/players')) document.getElementById('entrants').scrollIntoView();
-    else if (event && route.endsWith('/entry')) document.getElementById('registration')?.scrollIntoView();
+    const target = event && (route.endsWith('/players') ? document.getElementById('entrants')
+      : route.endsWith('/entry') ? document.getElementById('registration') : null);
+    if (target) target.scrollIntoView();
     else window.scrollTo(0,0);
   }
 }
