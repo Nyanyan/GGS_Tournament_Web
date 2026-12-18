@@ -4,21 +4,14 @@ window.tournaments = [
     "id": "2026-12",
     "month": "2026-12",
     "start": "2026-12-19T17:00:00+09:00",
-    "format": "s8r14",
+    "format": {
+      "ja": "s8r14 総当たり戦10ラウンド",
+      "en": "s8r14 round robin, 10 rounds"
+    },
     "minutes": 3,
     "extraSeconds": 20,
     "tentative": false,
     "rules": [
-      [
-        {
-          "ja": "ラウンド数",
-          "en": "Rounds"
-        },
-        {
-          "ja": "約10ラウンド",
-          "en": "Approximately 10"
-        }
-      ],
       [
         {
           "ja": "CPUコア数",
@@ -43,7 +36,7 @@ window.tournaments = [
       "en": "Bruno (GGS username HCyrano) is organizing the December tournament. It starts on Saturday, December 19 at 09:00 in Paris, 03:00 in New York and 17:00 in Tokyo."
     },
     "stream": {
-      "format": "s8r14 (Synchro 8x8 Random 14 Discs), approximately 10 rounds",
+      "format": "s8r14 (Synchro 8x8 Random 14 Discs), round robin, 10 rounds",
       "conditions": "3 minutes per game, 20 seconds extra time, maximum 8 CPU cores. Organized by Bruno (HCyrano)."
     },
     "form": null,
@@ -56,12 +49,16 @@ window.tournaments = [
     "month": "2027-01",
     "start": null,
     "format": {
-      "ja": "総当たり戦",
-      "en": "Round robin"
+      "ja": "総当たり戦30ラウンド",
+      "en": "Round robin, 30 rounds"
     },
     "minutes": 1,
     "tentative": true,
     "rules": [],
+    "stream": {
+      "format": "Round robin, 30 rounds (provisional)",
+      "conditions": "1 minute per player"
+    },
     "form": null,
     "deadline": null,
     "participants": [],

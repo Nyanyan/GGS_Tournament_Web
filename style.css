@@ -97,6 +97,7 @@ tbody tr:nth-child(even) { background: #f8f9fa }
 .listing thead { overflow-wrap: normal }
 .listing td { overflow-wrap: break-word }
 .listing td > span { display: none }
+.nowrap { white-space: nowrap }
 .details { width: 100% }
 .details th { width: 32% }
 .table-wrap { overflow-x: auto }

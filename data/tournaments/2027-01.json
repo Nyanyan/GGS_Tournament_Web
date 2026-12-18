@@ -3,12 +3,16 @@
   "month": "2027-01",
   "start": null,
   "format": {
-    "ja": "総当たり戦",
-    "en": "Round robin"
+    "ja": "総当たり戦30ラウンド",
+    "en": "Round robin, 30 rounds"
   },
   "minutes": 1,
   "tentative": true,
   "rules": [],
+  "stream": {
+    "format": "Round robin, 30 rounds (provisional)",
+    "conditions": "1 minute per player"
+  },
   "form": null,
   "deadline": null,
   "participants": [],

@@ -87,6 +87,10 @@ function eventLink(event) {
   return `<a href="#event/${event.id}">${eventName(event)}</a>${organizer}`;
 }
 
+function eventFormat(event) {
+  return copy(event.format).replace(/\d+(?:ラウンド| rounds?\b)/g, '<span class="nowrap">$&</span>');
+}
+
 function timeControl(event) {
   const base = t(`各${event.minutes}分`, `${event.minutes} min per player`);
   return base + (event.extraSeconds ? t(`＋追加時間${event.extraSeconds}秒`, ` + ${event.extraSeconds} sec extra time`) : '');
@@ -116,7 +120,7 @@ function upcoming(events) {
   return listing(headings, events.map(event => [
     eventLink(event),
     dateTime(event.start),
-    copy(event.format) + (event.tentative ? t('（予定）', ' (provisional)') : ''),
+    eventFormat(event) + (event.tentative ? t('<span class="nowrap">（予定）</span>', ' (provisional)') : ''),
     timeControl(event),
     registration(event),
   ]));
@@ -213,7 +217,7 @@ function home(next, past) {
 function overview(event) {
   const rows = [
     [t('開催日時', 'Date and time'), dateTime(event.start)],
-    [t('対戦方式', 'Format'), copy(event.format)],
+    [t('対戦方式', 'Format'), eventFormat(event)],
     [t('持ち時間', 'Time control'), timeControl(event)],
     ...event.rules.map(([name, value]) => [copy(name), copy(value)]),
   ];
