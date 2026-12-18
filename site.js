@@ -265,21 +265,20 @@ function playerPath(player) {
 }
 
 function participantTable(players) {
-  const columns = t(['GGS ID', 'AI名', '作者', 'アピール文書', '使用マシン'],
-    ['GGS ID', 'Engine', 'Developer', 'Engine profile', 'Hardware']);
+  const columns = t(['GGS ID', 'AI名', '作者', 'アピール文書', '使用マシン', ''],
+    ['GGS ID', 'Engine', 'Developer', 'Engine profile', 'Hardware', '']);
   if (!players.length) return `<p>${t('参加者はまだ登録されていません。', 'No engines registered yet.')}</p>`;
   return listing(columns, players.map(p => {
-    const path = playerPath(p);
-    const docs = documentsFor(p);
+    const name = copy(p.name || p.ggs);
+    const latest = documentsFor(p)[0];
     const machine = p.machines?.[0];
-    const history = (section, label) =>
-      `<a class="history-link" href="#${path}/${section}">${label}</a>`;
     return [
-      p.ggs ? `<a href="#${path}">${copy(p.ggs)}</a>` : '–',
-      websiteLink(p.name, p.website) + (p.profile ? `<small>${copy(p.profile)}</small>` : ''),
-      websiteLink(p.author, p.authorWebsite),
-      docs.length ? documentLink(docs[0]) + history('documents', t('過去のアピール文書', 'Profile archive')) : '–',
-      machine ? copy(machine.spec) + history('machines', t('マシン履歴', 'Hardware history')) : '–',
+      p.ggs ? copy(p.ggs) : '–',
+      p.name ? name : '–',
+      p.author ? copy(p.author) : '–',
+      latest ? documentLink(latest) : '–',
+      machine ? copy(machine.spec) : '–',
+      `<a class="player-link" href="#${playerPath(p)}" aria-label="${t(`${name}の詳細`, `Details for ${name}`)}">${t('詳細', 'Details')}</a>`,
     ];
   }), 'participants');
 }
@@ -295,6 +294,7 @@ function playerPage(player) {
   return `<p><a href="#players">${t('参加者一覧に戻る', 'Back to participants')}</a></p>
     <table class="details"><tbody>${details.map(([key, value]) =>
       `<tr><th scope="row">${key}</th><td>${value}</td></tr>`).join('')}</tbody></table>
+    ${player.profile ? `<p>${copy(player.profile)}</p>` : ''}
     <section id="documents">
       <h2>${t('アピール文書', 'Engine profiles')}</h2>
       ${docs.length ? `<ul class="documents">${docs.map(doc => `<li>${documentLink(doc)}</li>`).join('')}</ul>`
