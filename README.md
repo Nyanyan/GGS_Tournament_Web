@@ -135,7 +135,7 @@ python tools/update.py check
 
 PlaywrightとChromeがある環境では `node tests/broadcast.cjs` で配信開始、日英切り替え、最終順位更新時のプレーヤー維持を確認できます。テストはブラウザへの応答を模擬し、外部通信も大会データの書き換えも行いません。
 
-`python -m unittest discover -s tests -v` で一時フォルダ内のサンプルを使って検証できます。サイトの表示に必要なファイルは `index.html`、`style.css`、`site.js`、`tournaments.js` と掲載するアピール文書です。更新ツールはGitへのコミット、プッシュ、外部公開を行いません。
+`python -m unittest discover -s tests -v` で一時フォルダ内のサンプルを使って検証できます。サイトの公開時は `index.html`、`style.css`、`site.js`、`tournaments.js`、`player.html` と掲載するアピール文書に加え、アイコンの `favicon.ico`、`assets/icon-192.png`、`apple-touch-icon.png` も配置します。更新ツールはGitへのコミット、プッシュ、外部公開を行いません。
 
 ## 参照資料
 
