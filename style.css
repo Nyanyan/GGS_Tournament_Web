@@ -104,11 +104,22 @@ tbody tr:nth-child(even) { background: #f8f9fa }
 .nowrap { white-space: nowrap }
 .details { width: 100% }
 .details th { width: 32% }
-.participants { width: 100%; table-layout: fixed }
-.participants thead th:last-child { width: 8.5em }
-.participants tr > :last-child { text-align: center }
+.participants th, .participants td { vertical-align: top }
+.participants td { overflow-wrap: anywhere }
 .participants small { display: block; font-weight: normal; color: #494f53; white-space: pre-line }
-.participants td[colspan] { padding-block: 1.4em; color: #494f53 }
+.history-link {
+  display: block;
+  width: fit-content;
+  margin-top: .4em;
+  border: 1px solid #9fbfb2;
+  padding: .08em .65em;
+  color: #19573e;
+  text-decoration: none;
+  font-size: .875rem;
+}
+.history-link:hover { background: #edf6f1 }
+.documents { padding-left: 1.3em }
+#machines time, .participants time { white-space: nowrap }
 .table-wrap { overflow-x: auto }
 .score { text-align: center; min-width: 65% }
 .score td, .score th { white-space: nowrap; padding-block: .15em }
@@ -155,7 +166,6 @@ figcaption { font-size: .9375rem; margin-top: .25em }
   .score { width: 100% }
   .score th, .score td { padding-inline: .35em }
   .details th { width: 37% }
-  .participants { font-size: .9375rem }
-  .participants thead th { font-size: .875rem }
-  .participants thead th:last-child { width: 7.25em }
+  .participants tbody th::before { content: "GGS ID"; margin-right: 1em; font-size: .875rem }
+  .history-link { padding-block: .25em }
 }

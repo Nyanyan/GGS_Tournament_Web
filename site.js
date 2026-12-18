@@ -10,13 +10,6 @@ const escapeHTML = value => String(value).replaceAll('&', '&amp;').replaceAll('<
 const localized = value => typeof value === 'object' ? value[language] || value.en || value.ja : value;
 const copy = value => escapeHTML(localized(value));
 
-function profileLink(player) {
-  const path = player.document && localized(player.document);
-  if (!path || !/^(https:\/\/|profiles\/)/i.test(path)) return '–';
-  const label = t(`${copy(player.name)}のアピール文書を読む`, `Read the profile for ${copy(player.name)}`);
-  return `<a href="${escapeHTML(path)}" aria-label="${label}">${t('読む', 'Read')}</a>`;
-}
-
 const siteName = () => t('GGS オセロAI大会', 'GGS Othello AI Tournament');
 const labels = () => ({
   home: t('ホーム', 'Home'), schedule: t('大会案内', 'Schedule'), results: t('大会結果', 'Results'),
@@ -104,8 +97,8 @@ function registration(event) {
 }
 
 // On narrow screens each record gets its own visible column labels.
-function listing(headings, rows) {
-  return `<table class="listing">
+function listing(headings, rows, extraClass = '') {
+  return `<table class="listing ${extraClass}">
     <thead><tr>${headings.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>
     <tbody>${rows.map(row => `<tr>${row.map((cell, i) =>
       i === 0 ? `<th scope="row">${cell}</th>`
@@ -244,26 +237,75 @@ function standings(event) {
   </table></div>`;
 }
 
-function participantTable(players) {
-  const columns = t(['AI名', '開発者', 'アピール文書'], ['Engine', 'Developer', 'Profile']);
-  const rows = players.map(p => `<tr>
-    <th scope="row">${copy(p.name)}
-      ${p.ggs && p.ggs !== localized(p.name) ? `<small>GGS: ${copy(p.ggs)}</small>` : ''}
-      ${p.profile ? `<small>${copy(p.profile)}</small>` : ''}
-    </th>
-    <td>${p.author ? copy(p.author) : '–'}</td>
-    <td>${profileLink(p)}</td>
-  </tr>`).join('');
-  return `<table class="participants">
-    <thead><tr>${columns.map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead>
-    <tbody>${rows || `<tr><td colspan="3">${t('参加者はまだ登録されていません。', 'No engines registered yet.')}</td></tr>`}</tbody>
-  </table>`;
+function websiteLink(name, url) {
+  if (!name) return '–';
+  return url ? `<a href="${copy(url)}">${copy(name)}</a>` : copy(name);
 }
 
-function playersPage() {
-  return `<p>${t('アピール文書は各AIの開発者が随時更新します。',
-    'Developers can update their engine profiles at any time.')}</p>
-    ${participantTable(window.playerDirectory)}`;
+function recordedDate(day) {
+  const display = new Date(day).toLocaleDateString(t('ja-JP', 'en-GB'), {
+    year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC',
+  });
+  return `<time datetime="${day}">${display}</time>`;
+}
+
+function documentLink(doc) {
+  return `<a href="${copy(doc.url)}">${doc.date ? recordedDate(doc.date) : t('日付不明', 'Undated')}</a>`;
+}
+
+function documentsFor(player) {
+  const docs = player.documents || [];
+  return player.document ? [...docs, {url: player.document}] : docs;
+}
+
+function playerPath(player) {
+  const name = player.name;
+  const id = player.ggs || (typeof name === 'string' ? name : name.en || name.ja);
+  return 'player/' + encodeURIComponent(id);
+}
+
+function participantTable(players) {
+  const columns = t(['GGS ID', 'AI名', '作者', 'アピール文書', '使用マシン'],
+    ['GGS ID', 'Engine', 'Developer', 'Engine profile', 'Hardware']);
+  if (!players.length) return `<p>${t('参加者はまだ登録されていません。', 'No engines registered yet.')}</p>`;
+  return listing(columns, players.map(p => {
+    const path = playerPath(p);
+    const docs = documentsFor(p);
+    const machine = p.machines?.[0];
+    const history = (section, label) =>
+      `<a class="history-link" href="#${path}/${section}">${label}</a>`;
+    return [
+      p.ggs ? `<a href="#${path}">${copy(p.ggs)}</a>` : '–',
+      websiteLink(p.name, p.website) + (p.profile ? `<small>${copy(p.profile)}</small>` : ''),
+      websiteLink(p.author, p.authorWebsite),
+      docs.length ? documentLink(docs[0]) + history('documents', t('過去のアピール文書', 'Profile archive')) : '–',
+      machine ? copy(machine.spec) + history('machines', t('マシン履歴', 'Hardware history')) : '–',
+    ];
+  }), 'participants');
+}
+
+function playerPage(player) {
+  const docs = documentsFor(player);
+  const machines = player.machines || [];
+  const details = [
+    ['GGS ID', player.ggs && copy(player.ggs)],
+    [t('AI名', 'Engine'), player.name && websiteLink(player.name, player.website)],
+    [t('作者', 'Developer'), player.author && websiteLink(player.author, player.authorWebsite)],
+  ].filter(([, value]) => value);
+  return `<p><a href="#players">${t('参加者一覧に戻る', 'Back to participants')}</a></p>
+    <table class="details"><tbody>${details.map(([key, value]) =>
+      `<tr><th scope="row">${key}</th><td>${value}</td></tr>`).join('')}</tbody></table>
+    <section id="documents">
+      <h2>${t('アピール文書', 'Engine profiles')}</h2>
+      ${docs.length ? `<ul class="documents">${docs.map(doc => `<li>${documentLink(doc)}</li>`).join('')}</ul>`
+        : `<p>${t('アピール文書はまだありません。', 'No profiles submitted yet.')}</p>`}
+    </section>
+    <section id="machines">
+      <h2>${t('使用マシンの履歴', 'Hardware history')}</h2>
+      ${machines.length ? `<table class="details"><tbody>${machines.map(m =>
+        `<tr><th scope="row">${recordedDate(m.date)}</th><td>${copy(m.spec)}</td></tr>`).join('')}</tbody></table>`
+        : `<p>${t('マシンの登録はまだありません。', 'No hardware recorded yet.')}</p>`}
+    </section>`;
 }
 
 function entryInfo(event) {
@@ -322,9 +364,12 @@ function render(keepPosition = false) {
   const next = ordered.filter(e => !past.includes(e));
   const event = ordered.find(e => ['', '/players', '/entry'].some(s => route === 'event/' + e.id + s));
   const isHome = route === 'home';
-  const title = event ? eventName(event) : labels()[route] || t('ページが見つかりません','Page not found');
+  const player = route.startsWith('player/') && window.playerDirectory.find(p =>
+    ['', '/documents', '/machines'].some(suffix => route === playerPath(p) + suffix));
+  const title = player ? copy(player.name || player.ggs)
+    : event ? eventName(event) : labels()[route] || t('ページが見つかりません','Page not found');
   document.documentElement.lang = language;
-  renderFrame(route);
+  renderFrame(player ? 'players' : route);
 
   if (isHome) main.innerHTML = home(next, past);
   else {
@@ -334,14 +379,16 @@ function render(keepPosition = false) {
     if (route === 'results') body = archive(past);
     if (route === 'entry') body = entryPage(next.filter(e => !e.external));
     if (route === 'rules') body = rulesPage();
-    if (route === 'players') body = playersPage();
+    if (route === 'players') body = participantTable(window.playerDirectory);
+    if (player) body = playerPage(player);
     main.innerHTML = `<h1>${title}</h1>${body}`;
   }
   document.title = isHome ? siteName() : main.querySelector('h1').textContent + ' | ' + siteName();
   if (!keepPosition) {
     main.focus({preventScroll: true});
-    const target = event && (route.endsWith('/players') ? document.getElementById('entrants')
-      : route.endsWith('/entry') ? document.getElementById('registration') : null);
+    const section = route.split('/')[2];
+    const target = player ? document.getElementById(section)
+      : event && document.getElementById({players: 'entrants', entry: 'registration'}[section]);
     if (target) target.scrollIntoView();
     else window.scrollTo(0,0);
   }
