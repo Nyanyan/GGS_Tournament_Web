@@ -196,13 +196,6 @@ function schedule(next) {
   )}</p>` : '');
 }
 
-function resultsPage(next, past) {
-  const notice = !past.length && next.length
-    ? `<p>${t(`${eventName(next[0])}の結果は終了後に掲載します。`,
-      `Results for the ${eventName(next[0])} will be posted after the event.`)}</p>` : '';
-  return notice + archive(past);
-}
-
 function home(next, past) {
   const ggs = '<a href="https://skatgame.net/mburo/ggs/">GGS (Generic Game Server)</a>';
   return `<h1 class="site-title">${siteName()}</h1>
@@ -211,7 +204,7 @@ function home(next, past) {
     <h2>${t('今後の大会', 'Upcoming tournaments')}</h2>
     ${schedule(next)}
     <h2>${labels().results}</h2>
-    ${resultsPage(next, past)}`;
+    ${archive(past)}`;
 }
 
 function overview(event) {
@@ -328,7 +321,7 @@ function render(keepPosition = false) {
     let body = '';
     if (event) body = eventPage(event);
     if (route === 'schedule') body = schedule(next);
-    if (route === 'results') body = resultsPage(next, past);
+    if (route === 'results') body = archive(past);
     if (route === 'entry') body = entryPage(next.filter(e => !e.external));
     if (route === 'rules') body = rulesPage();
     if (route === 'players') body = [...next,...past].filter(e => !e.external).map(e =>
