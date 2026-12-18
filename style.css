@@ -92,6 +92,7 @@ p { margin: .7em 0 }
 li { margin: .5em 0 }
 ol { padding-left: 1.65em }
 section { scroll-margin-top: 12px }
+#video iframe { display: block; width: min(100%, 800px); aspect-ratio: 16 / 9; min-height: 200px; border: 0 }
 
 table {
   border-collapse: collapse;

@@ -78,7 +78,8 @@ function status(event) {
 function eventLink(event) {
   const organizer = event.external
     ? `<br><small>${t('主催　', 'Organizer ')}${copy(event.external.organizer)}</small>` : '';
-  return `<a href="#event/${event.id}">${eventName(event)}</a>${organizer}`;
+  const video = event.youtube ? `<br><small><a href="#event/${event.id}/video">${t('配信を見る', 'Watch broadcast')}</a></small>` : '';
+  return `<a href="#event/${event.id}">${eventName(event)}</a>${organizer}${video}`;
 }
 
 function eventFormat(event) {
@@ -211,8 +212,6 @@ function overview(event) {
   if (event.external) rows.unshift([t('主催', 'Organizer'),
     `${copy(event.external.organizer)}　<a class="nowrap" href="${copy(event.external.url)}">${t('主催者の大会サイト', 'Tournament site')}</a>`]);
   if (event.ggsId) rows.push([t('GGS大会ID', 'GGS tournament ID'), copy(event.ggsId)]);
-  if (event.youtube) rows.push([t('大会配信', 'Broadcast'),
-    `<a href="${copy(event.youtube)}">${t('YouTubeで見る', 'Watch on YouTube')}</a>`]);
   const heading = !event.tentative ? t('開催要項', 'Event details')
     : ['finished', 'pending'].includes(phase(event)) ? t('告知時の開催要項', 'Originally announced details')
     : t('開催要項（予定）', 'Event details (provisional)');
@@ -320,7 +319,7 @@ function eventPage(event) {
   const state = phase(event);
   const result = state === 'finished' ? standings(event)
     : state === 'pending' ? `<p>${status(event)}</p>` : '';
-  const details = result + overview(event);
+  const details = result + '<!--broadcast-->' + overview(event);
   if (event.external) return details;
   const entry = ['finished','pending'].includes(state) ? '' :
     `<section id="registration"><h2>${labels().entry}</h2>${entryInfo(event)}
@@ -357,12 +356,37 @@ function entryPage(next) {
   return next.map(e => `<h2>${eventLink(e)}</h2>${instructions}${entryInfo(e)}`).join('');
 }
 
+// Keep the same iframe mounted when a language change or the final standings redraw the page.
+function showContent(html, event) {
+  const id = event?.youtube?.match(/^https:\/\/www\.youtube\.com\/watch\?v=([\w-]+)$/)?.[1];
+  if (!id) {
+    main.innerHTML = html;
+    return;
+  }
+  const [before, after] = html.split('<!--broadcast-->');
+  const title = eventName(event) + t('の配信', ' broadcast');
+  if (main.querySelector('#video')?.dataset.id !== id) {
+    // file:// cannot supply the HTTP Referer required by YouTube.
+    const player = location.protocol === 'file:' ? '' :
+      `<iframe title="${title}" src="https://www.youtube-nocookie.com/embed/${id}"
+        referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen"
+        loading="lazy" allowfullscreen></iframe>`;
+    main.innerHTML = `<div></div><section id="video" data-id="${id}"><h2></h2>${player}<p></p></section><div></div>`;
+  }
+  const section = main.querySelector('#video');
+  section.previousElementSibling.innerHTML = before;
+  section.nextElementSibling.innerHTML = after;
+  section.querySelector('h2').innerHTML = title;
+  section.querySelector('iframe')?.setAttribute('title', section.querySelector('h2').textContent);
+  section.querySelector('p').innerHTML = `<a href="${copy(event.youtube)}">${t('YouTubeで見る', 'Watch on YouTube')}</a>`;
+}
+
 function render(keepPosition = false) {
   const route = location.hash.slice(1) || 'home';
   const ordered = [...tournaments].sort((a,b) => (a.start || a.month).localeCompare(b.start || b.month));
   const past = ordered.filter(e => ['finished','pending'].includes(phase(e))).reverse();
   const next = ordered.filter(e => !past.includes(e));
-  const event = ordered.find(e => ['', '/players', '/entry'].some(s => route === 'event/' + e.id + s));
+  const event = ordered.find(e => ['', '/players', '/entry', '/video'].some(s => route === 'event/' + e.id + s));
   const isHome = route === 'home';
   const player = route.startsWith('player/') && window.playerDirectory.find(p =>
     ['', '/documents', '/machines'].some(suffix => route === playerPath(p) + suffix));
@@ -376,19 +400,20 @@ function render(keepPosition = false) {
     let body = '';
     if (event) body = eventPage(event);
     if (route === 'schedule') body = schedule(next);
-    if (route === 'results') body = archive(past);
+    if (route === 'results') body = archive(past) + '<!--broadcast-->';
     if (route === 'entry') body = entryPage(next.filter(e => !e.external));
     if (route === 'rules') body = rulesPage();
     if (route === 'players') body = participantTable(window.playerDirectory);
     if (player) body = playerPage(player);
-    main.innerHTML = `<h1>${title}</h1>${body}`;
+    const broadcast = route === 'results' ? [...next, ...past].find(e => e.youtube) : event;
+    showContent(`<h1>${title}</h1>${body}`, broadcast);
   }
   document.title = isHome ? siteName() : main.querySelector('h1').textContent + ' | ' + siteName();
   if (!keepPosition) {
     main.focus({preventScroll: true});
     const section = route.split('/')[2];
     const target = player ? document.getElementById(section)
-      : event && document.getElementById({players: 'entrants', entry: 'registration'}[section]);
+      : event && document.getElementById({players: 'entrants', entry: 'registration', video: 'video'}[section]);
     if (target) target.scrollIntoView();
     else window.scrollTo(0,0);
   }
@@ -414,14 +439,24 @@ function refreshPhases() {
 }
 window.addEventListener('pageshow', refreshPhases);
 document.addEventListener('visibilitychange', refreshPhases);
-// file:// cannot fetch JSON. Reload the generated script while the local preview is visible.
+// During a tournament, pick up Pages deployments without making viewers reload the player.
 let loadingFeed = false;
-function refreshLocalFeed() {
-  if (location.protocol !== 'file:' || document.hidden || loadingFeed) return;
+let lastCheck = 0;
+function refreshFeed() {
+  if (document.hidden || loadingFeed) return;
+  const now = Date.now();
+  if (location.protocol !== 'file:') {
+    const nearEvent = tournaments.some(e => {
+      const hours = (now - Date.parse(e.start)) / 3600000;
+      return !e.results?.length && hours >= -1 && hours <= 24;
+    });
+    if (!nearEvent || now - lastCheck < 30000) return;
+  }
+  lastCheck = now;
   loadingFeed = true;
   const previous = JSON.stringify([tournaments, window.playerDirectory]);
   const script = document.createElement('script');
-  script.src = 'tournaments.js?local=' + Date.now();
+  script.src = 'tournaments.js?v=' + Math.floor(now / 15000);
   script.onload = script.onerror = () => {
     loadingFeed = false;
     script.remove();
@@ -432,6 +467,6 @@ function refreshLocalFeed() {
   };
   document.head.append(script);
 }
-document.addEventListener('visibilitychange', refreshLocalFeed);
-setInterval(() => { refreshPhases(); refreshLocalFeed(); }, 15000);
+document.addEventListener('visibilitychange', refreshFeed);
+setInterval(() => { refreshPhases(); refreshFeed(); }, 15000);
 render();
