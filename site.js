@@ -272,7 +272,7 @@ function synchroFlow() {
     <p>${t('上の例の最初の2手を、各局1分、加算なし、通信遅延なしで追ってみます。各列を上から下に読むと、どの局で誰の持ち時間が減るかがわかります。',
       'Follow the first two moves with one minute per player per game, no increment and no network delay. Read down each column to see who’s on the clock in each game.')}</p>
     <table class="timing">
-      <caption>${t('青字は計時中、黒字は計時停止中の残り時間です。','The time remaining is shown in blue when the clock is running and in black when it’s stopped.')}</caption>
+      <caption>${t('計時中の残り時間を太字で表示しています。','A time in bold means that clock is running.')}</caption>
       <colgroup span="2"></colgroup><colgroup class="server"></colgroup><colgroup span="2"></colgroup>
       <thead>
         <tr><th scope="colgroup" colspan="2">${playerName('A')}</th>
