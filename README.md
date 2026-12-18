@@ -35,7 +35,6 @@ python tools/update.py check
 ```json
 {
   "notice": { "ja": "参加受付を開始しました。", "en": "Registration is open." },
-  "form": "https://forms.gle/EXAMPLE",
   "participants": [{ "name": "Example Engine" }]
 }
 ```
@@ -111,12 +110,12 @@ python tools/update.py check
 | `external` | 外部主催の大会の主催者名と大会サイト。主催欄にリンクを表示し、参加方法・参加者紹介は掲載しません。書式は [2026-12.json](data/tournaments/2026-12.json) を参照。`form` は `null` にします。 |
 | `stream` | Operation に読み込む配信用の `format` と `conditions`。公開できる文面だけを指定します。 |
 | `rules`、`notice` | 追加ルールは `[[{"ja":"開始局面","en":"Starting position"},"s8r14"]]` のように項目と内容の組で指定します。補足文は `notice` に書きます。 |
-| `form` | 募集前は `null`。受付開始時にGoogleフォームの回答者向けURLを設定します。締切か開始日時を過ぎるとリンクは消えます。フォームの受付終了はGoogle側でも設定してください。 |
+| `form` | 申込先が未設定の場合は `null`。大会一覧では申込先を設定した大会があるときだけ参加申込欄を表示します。 |
 | `participants` | この回の参加者を `[{"name":"Example Engine"}]` の形式で登録します。開発者名と文書は共通名簿を優先します。 |
 | `results` | 未発表は `null`。開始時刻を過ぎると結果待ちになります。結果を登録すると大会詳細に順位表、一覧に優勝AIが表示されます。 |
 | `ggsId`、`youtube` | GGSの数字のIDと公開配信URL。運営ツールから取り込めます。 |
 
-公開文は共通の文字列または `{"ja":"日本語","en":"English"}` で指定できます。Googleフォームの回答は自動転載しません。連絡先や編集用URLを含めず、公開する項目だけを渡してください。
+公開文は共通の文字列または `{"ja":"日本語","en":"English"}` で指定できます。連絡先や編集用URLを含めず、公開する項目だけを渡してください。
 
 手動で結果を入力する場合は確定順位順に並べます。`points` を省略すると勝数と引き分け数の半分を足した値になります。平均石差の `average` も省略できます。
 

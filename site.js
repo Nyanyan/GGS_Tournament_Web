@@ -94,7 +94,7 @@ function timeControl(event) {
 function registration(event) {
   if (event.external) return '–';
   if (phase(event) !== 'open') return status(event);
-  return `<a href="${copy(event.form)}">${t('Googleフォームで申し込む', 'Enter via Google Forms')}</a>`;
+  return `<a href="${copy(event.form)}">${t('参加を申し込む', 'Register')}</a>`;
 }
 
 // On narrow screens each record gets its own visible column labels.
@@ -110,14 +110,16 @@ function listing(headings, rows, extraClass = '') {
 
 function upcoming(events) {
   if (!events.length) return `<p>${t('次回の開催日は未定です。','The next date has yet to be announced.')}</p>`;
-  const headings = t(['大会名', '開催日時', '対戦方式', '持ち時間', '参加申込'],
-    ['Tournament', 'Date and time', 'Format', 'Time control', 'Registration']);
+  const headings = t(['大会名', '開催日時', '対戦方式', '持ち時間'],
+    ['Tournament', 'Date and time', 'Format', 'Time control']);
+  const showRegistration = events.some(event => event.form);
+  if (showRegistration) headings.push(t('参加申込', 'Registration'));
   return listing(headings, events.map(event => [
     eventLink(event),
     dateTime(event.start),
     eventFormat(event) + (event.tentative ? t('<span class="nowrap">（予定）</span>', ' (provisional)') : ''),
     timeControl(event),
-    registration(event),
+    ...(showRegistration ? [registration(event)] : []),
   ]));
 }
 
@@ -319,8 +321,8 @@ function scoring() {
 
 function schedule(next) {
   return upcoming(next) + (next.length ? `<p>${t(
-    '大会名を選ぶと開催要項を確認できます。お申し込みの手順は<a href="#entry">参加方法</a>をご覧ください。',
-    'Select a tournament for its rules and details. See <a href="#entry">how to enter</a> for registration instructions.'
+    '大会名を選ぶと開催要項を確認できます。事前の準備については<a href="#entry">参加方法</a>をご覧ください。',
+    'Select a tournament for its rules and details. See <a href="#entry">how to enter</a> to prepare your engine.'
   )}</p>` : '');
 }
 
@@ -446,11 +448,9 @@ function playerPage(player) {
 }
 
 function entryInfo(event) {
+  if (!event.form) return '';
   const deadline = event.deadline ? `<p>${t('申込締切　', 'Entry deadline　')}${dateTime(event.deadline)}</p>` : '';
-  const message = phase(event) === 'planned'
-    ? t('受付開始後、ここに参加申込用のGoogleフォームを掲載します。', 'The Google Form will appear here when registration opens.')
-    : registration(event);
-  return deadline + `<p>${message}</p>`;
+  return deadline + `<p>${registration(event)}</p>`;
 }
 
 function eventPage(event) {
@@ -461,7 +461,7 @@ function eventPage(event) {
   if (event.external) return details;
   const entry = ['finished','pending'].includes(state) ? '' :
     `<section id="registration"><h2>${labels().entry}</h2>${entryInfo(event)}
-     <p><a href="#entry">${t('参加手順', 'Entry instructions')}</a></p></section>`;
+     <p><a href="#entry">${t('大会前の準備', 'Preparing for the tournament')}</a></p></section>`;
   return details + entry + `
     <section id="entrants">
       <h2>${labels().players}</h2>
@@ -488,8 +488,8 @@ function entryPage(next) {
   const instructions = `<ol>
     <li>${t('<a href="#schedule">大会案内</a>から、参加したい大会の開催日時とルールを確認してください。',
       'Check the date and rules of your chosen event in the <a href="#schedule">schedule</a>.')}</li>
-    <li>${t('受付期間中に、このページのGoogleフォームから主催者の山名琢翔にお申し込みください。',
-      'When registration opens, use the Google Form on this page to send your entry to the organizer, Takuto Yamana.')}</li>
+    <li>${t('大会の持ち時間と並列化数の上限に合わせて、オセロAIを設定してください。',
+      'Configure your engine for the tournament’s time control and thread limit.')}</li>
     <li>${t('大会当日までに、ご自身のオセロAIを<a href="https://skatgame.net/mburo/ggs/">GGS</a>に接続し、対局できることを確認してください。',
       'Before the event, test that your engine can connect to <a href="https://skatgame.net/mburo/ggs/">GGS</a> and play a game.')}</li>
   </ol>`;
