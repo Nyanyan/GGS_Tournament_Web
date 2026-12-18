@@ -85,7 +85,6 @@ p { margin: .7em 0 }
 li { margin: .5em 0 }
 ol { padding-left: 1.65em }
 section { scroll-margin-top: 12px }
-.player p { white-space: pre-line }
 
 table {
   border-collapse: collapse;
@@ -105,6 +104,11 @@ tbody tr:nth-child(even) { background: #f8f9fa }
 .nowrap { white-space: nowrap }
 .details { width: 100% }
 .details th { width: 32% }
+.participants { width: 100%; table-layout: fixed }
+.participants thead th:last-child { width: 8.5em }
+.participants tr > :last-child { text-align: center }
+.participants small { display: block; font-weight: normal; color: #494f53; white-space: pre-line }
+.participants td[colspan] { padding-block: 1.4em; color: #494f53 }
 .table-wrap { overflow-x: auto }
 .score { text-align: center; min-width: 65% }
 .score td, .score th { white-space: nowrap; padding-block: .15em }
@@ -151,4 +155,7 @@ figcaption { font-size: .9375rem; margin-top: .25em }
   .score { width: 100% }
   .score th, .score td { padding-inline: .35em }
   .details th { width: 37% }
+  .participants { font-size: .9375rem }
+  .participants thead th { font-size: .875rem }
+  .participants thead th:last-child { width: 7.25em }
 }

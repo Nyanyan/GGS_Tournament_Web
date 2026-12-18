@@ -10,11 +10,11 @@ const escapeHTML = value => String(value).replaceAll('&', '&amp;').replaceAll('<
 const localized = value => typeof value === 'object' ? value[language] || value.en || value.ja : value;
 const copy = value => escapeHTML(localized(value));
 
-function profileLink(documentPath) {
-  if (!documentPath) return '';
-  const path = localized(documentPath);
-  if (!/^(https:\/\/|[\w.-]+\/)/i.test(path)) return '';
-  return `<a href="${escapeHTML(path)}">${t('アピール文書', 'Engine profile')}</a>`;
+function profileLink(player) {
+  const path = player.document && localized(player.document);
+  if (!path || !/^(https:\/\/|profiles\/)/i.test(path)) return '–';
+  const label = t(`${copy(player.name)}のアピール文書を読む`, `Read the profile for ${copy(player.name)}`);
+  return `<a href="${escapeHTML(path)}" aria-label="${label}">${t('読む', 'Read')}</a>`;
 }
 
 const siteName = () => t('GGS オセロAI大会', 'GGS Othello AI Tournament');
@@ -244,18 +244,26 @@ function standings(event) {
   </table></div>`;
 }
 
-function participants(event) {
-  if (!event.participants.length && event.results?.length) {
-    return `<ul>${event.results.map(row => `<li>${copy(row.name)}</li>`).join('')}</ul>`;
-  }
-  if (!event.participants.length) return `<p>${t('参加者とアピール文書は、集まり次第ここに掲載します。',
-    'The list of entrants and their engine profiles will appear here as we receive them.')}</p>`;
-  return event.participants.map(p => `<article class="player">
-    <h3>${copy(p.name)}</h3>
-    ${p.author ? `<span>${copy(p.author)}</span>` : ''}
-    ${p.profile ? `<p>${copy(p.profile)}</p>` : ''}
-    ${profileLink(p.document)}
-  </article>`).join('');
+function participantTable(players) {
+  const columns = t(['AI名', '開発者', 'アピール文書'], ['Engine', 'Developer', 'Profile']);
+  const rows = players.map(p => `<tr>
+    <th scope="row">${copy(p.name)}
+      ${p.ggs && p.ggs !== localized(p.name) ? `<small>GGS: ${copy(p.ggs)}</small>` : ''}
+      ${p.profile ? `<small>${copy(p.profile)}</small>` : ''}
+    </th>
+    <td>${p.author ? copy(p.author) : '–'}</td>
+    <td>${profileLink(p)}</td>
+  </tr>`).join('');
+  return `<table class="participants">
+    <thead><tr>${columns.map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead>
+    <tbody>${rows || `<tr><td colspan="3">${t('参加者はまだ登録されていません。', 'No engines registered yet.')}</td></tr>`}</tbody>
+  </table>`;
+}
+
+function playersPage() {
+  return `<p>${t('アピール文書は各AIの開発者が随時更新します。',
+    'Developers can update their engine profiles at any time.')}</p>
+    ${participantTable(window.playerDirectory)}`;
 }
 
 function entryInfo(event) {
@@ -277,8 +285,10 @@ function eventPage(event) {
      <p><a href="#entry">${t('参加手順', 'Entry instructions')}</a></p></section>`;
   return details + entry + `
     <section id="entrants">
-      <h2>${t('参加者・アピール文書','Participants and profiles')}</h2>
-      ${participants(event)}
+      <h2>${labels().players}</h2>
+      ${event.participants.length ? participantTable(event.participants) :
+        `<p>${t('参加者は未発表です。', 'Entrants have yet to be announced.')}</p>`}
+      <p><a href="#players">${t('参加者一覧・アピール文書', 'All participants and profiles')}</a></p>
     </section>`;
 }
 
@@ -324,8 +334,7 @@ function render(keepPosition = false) {
     if (route === 'results') body = archive(past);
     if (route === 'entry') body = entryPage(next.filter(e => !e.external));
     if (route === 'rules') body = rulesPage();
-    if (route === 'players') body = [...next,...past].filter(e => !e.external).map(e =>
-      `<h2>${eventLink(e)}</h2>${participants(e)}`).join('');
+    if (route === 'players') body = playersPage();
     main.innerHTML = `<h1>${title}</h1>${body}`;
   }
   document.title = isHome ? siteName() : main.querySelector('h1').textContent + ' | ' + siteName();
@@ -363,13 +372,13 @@ let loadingFeed = false;
 function refreshLocalFeed() {
   if (location.protocol !== 'file:' || document.hidden || loadingFeed) return;
   loadingFeed = true;
-  const previous = JSON.stringify(tournaments);
+  const previous = JSON.stringify([tournaments, window.playerDirectory]);
   const script = document.createElement('script');
   script.src = 'tournaments.js?local=' + Date.now();
   script.onload = script.onerror = () => {
     loadingFeed = false;
     script.remove();
-    if (previous !== JSON.stringify(tournaments)) {
+    if (previous !== JSON.stringify([tournaments, window.playerDirectory])) {
       phases = tournaments.map(phase);
       render(true);
     }
