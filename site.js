@@ -500,9 +500,11 @@ function showContent(html, event) {
   const [before, after] = html.split('<!--broadcast-->');
   const title = eventName(event) + t('の配信', ' broadcast');
   if (main.querySelector('#video')?.dataset.id !== id) {
-    // file:// cannot supply the HTTP Referer required by YouTube.
-    const player = location.protocol === 'file:' ? '' :
-      `<iframe title="${title}" src="https://www.youtube-nocookie.com/embed/${id}"
+    // A local file has no HTTP Referer. Let the public site host the player in that case.
+    const src = location.protocol === 'file:'
+      ? `https://othello-tournament.nyanyan.dev/player.html#${id}`
+      : `https://www.youtube-nocookie.com/embed/${id}`;
+    const player = `<iframe title="${title}" src="${src}"
         referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen"
         loading="lazy" allowfullscreen></iframe>`;
     main.innerHTML = `<div></div><section id="video" data-id="${id}"><h2></h2>${player}<p></p></section><div></div>`;

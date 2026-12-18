@@ -79,7 +79,9 @@ python tools/update.py check
 
 公開配信のURLは `youtube` に `https://www.youtube.com/watch?v=動画ID` の形で保存します。ホームの「配信を見る」から大会ページの動画に移動できます。終了後も順位表の下で同じ動画を再生できます。[大会結果](https://othello-tournament.nyanyan.dev/#results) には直近の動画を表示します。
 
-公開サイトでは開始1時間前から開始24時間後まで、結果が未登録の間は表示中のタブで約30秒ごとに変更を確認します。pushからPagesの反映までの時間もかかります。ローカルファイルを直接開いた場合はYouTubeへのリンクのみ表示します。埋め込みの確認には `python -m http.server 8000 --bind 127.0.0.1` などのHTTPサーバーを使います。
+公開サイトでは開始1時間前から開始24時間後まで、結果が未登録の間は表示中のタブで約30秒ごとに変更を確認します。pushからPagesの反映までの時間もかかります。
+
+公開サイトではYouTubeを直接埋め込みます。`file://` で開いた場合は、[YouTubeが必要とする参照元](https://developers.google.com/youtube/terms/required-minimum-functionality#embedded-player-api-client-identity-and-credentials)を送るため、公開サイトの `player.html` を経由して同じ動画を埋め込みます。ドメインを変える場合は `site.js` のプレーヤーURLも変更してください。
 
 ### 実行記録からの再取り込み
 

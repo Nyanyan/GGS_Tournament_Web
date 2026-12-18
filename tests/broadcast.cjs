@@ -2,6 +2,7 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const root = path.resolve(__dirname, '..');
 
 async function test(browser, locale, width) {
@@ -57,11 +58,40 @@ async function test(browser, locale, width) {
   await page.close();
 }
 
+async function testLocalFile(browser) {
+  const page = await browser.newPage({locale: 'ja-JP'});
+  page.setDefaultTimeout(5000);
+  const url = pathToFileURL(path.join(root, 'index.html')).href;
+  const origin = 'https://othello-tournament.nyanyan.dev';
+  const requests = [];
+  await page.route(/^https?:/, route => {
+    const request = route.request();
+    const target = new URL(request.url());
+    if (target.origin === origin && target.pathname === '/player.html') {
+      return route.fulfill({path: path.join(root, 'player.html')});
+    }
+    if (target.host === 'www.youtube-nocookie.com') {
+      requests.push([target.pathname, request.headers().referer]);
+      return route.fulfill({contentType: 'text/html', body: '<p>Test player</p>'});
+    }
+    return route.abort();
+  });
+  await page.goto(url + '#event/2026-12/video');
+  await page.frameLocator('#video iframe').frameLocator('iframe').getByText('Test player').waitFor();
+  const id = new URL(await page.locator('#video a').getAttribute('href')).searchParams.get('v');
+  await page.click('#language');
+  await page.goto(url + '#results');
+  await page.locator('#video iframe').waitFor();
+  assert.deepEqual(requests, [['/embed/' + id, origin + '/']]);
+  await page.close();
+}
+
 (async () => {
   const browser = await chromium.launch({channel: 'chrome'});
   try {
     await test(browser, 'ja-JP', 1280);
     await test(browser, 'en-US', 360);
+    await testLocalFile(browser);
     console.log('Broadcast and results OK');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

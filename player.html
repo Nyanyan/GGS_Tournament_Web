@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>GGS Othello AI Tournament – YouTube</title>
+  <style>
+    body { margin: 0; background: black }
+    iframe { display: block; border: 0; width: 100vw; height: 100vh }
+  </style>
+</head>
+<body>
+  <script>
+    const id = location.hash.slice(1);
+    if (/^[\w-]{11}$/.test(id)) {
+      const player = document.createElement('iframe');
+      player.title = document.title;
+      player.referrerPolicy = 'strict-origin-when-cross-origin';
+      player.allow = 'encrypted-media; picture-in-picture; fullscreen';
+      player.allowFullscreen = true;
+      player.src = 'https://www.youtube-nocookie.com/embed/' + id;
+      document.body.append(player);
+    }
+  </script>
+</body>
+</html>
