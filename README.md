@@ -64,16 +64,22 @@ python tools/update.py check
 
 ## GGS_Tournament_Operation から取り込む
 
-このリポジトリと `GGS_Tournament_Operation` を同じ親フォルダに置きます。更新対象はローカルの大会JSONと `tournaments.js` です。コミットや外部公開は行いません。
+このリポジトリと `GGS_Tournament_Operation` を同じ親フォルダに置きます。Operationの既定の更新先はローカルです。公開配信時に「Webに自動公開（GitHubにpush）」を選ぶと、対象大会のJSONと `tournaments.js` をOperationがコミットしてWebの `main` にpushします。更新ツール単体ではGit操作を行いません。
 
 ### 2026年12月19日の試験運用
 
 1. [index.html](index.html) を直接ブラウザで開きます。以前から開いていたページは一度再読み込みしてください。以降は表示中のタブが15秒ごとにデータの変更を確認します。
-2. Operation の `start_stream.cmd` を起動し、「ローカルWeb」で `2026-12` を選びます。開始時刻が日本時間の17時であることを確認し、Brunoさん（HCyrano）から案内されたトーナメントIDを半角数字で入力します。
+2. Operation の `start_stream.cmd` を起動し、「Web大会」で `2026-12` を選びます。開始時刻が日本時間の17時であることを確認し、Brunoさん（HCyrano）から案内されたトーナメントIDを半角数字で入力します。
 3. 「GGSに接続（Webのみ）」を押すと、GGS_Stream で実際の大会を観戦します。GGSが大会情報を返すとIDが反映されます。最終順位の反映が完了するまで起動しておきます。OBS・YouTube・BGMは使いません。
-4. YouTubeで公開配信もする場合は、手順3の代わりに Operation で本番・`public` を選び「本番の準備を開始」を押します。配信準備後に大会ID、配信開始確認後にURL、最終順位の取得後に結果を取り込みます。テスト・非公開・限定公開の配信では更新しません。
+4. YouTubeで公開配信もする場合は、手順3の代わりに Operation で本番・`public` を選びます。自動公開する場合は「Webに自動公開（GitHubにpush）」にチェックを入れてから「本番の準備を開始」を押します。配信準備後に大会ID、配信開始確認後にURL、最終順位の取得後に結果を取り込みます。テスト・非公開・限定公開の配信では更新しません。
 
 「開始日時で自動照合」は、開始日時が一致する結果未掲載の大会が1件だけある場合に使えます。開始時刻が未定の大会は大会を選択してから確定時刻を入力します。Web更新に失敗しても配信は続きます。Operation のログを確認してください。
+
+### YouTube配信と大会結果
+
+公開配信のURLは `youtube` に `https://www.youtube.com/watch?v=動画ID` の形で保存します。ホームの「配信を見る」から大会ページの動画に移動できます。終了後も順位表の下で同じ動画を再生できます。[大会結果](https://othello-tournament.nyanyan.dev/#results) には直近の動画を表示します。
+
+公開サイトでは開始1時間前から開始24時間後まで、結果が未登録の間は表示中のタブで約30秒ごとに変更を確認します。pushからPagesの反映までの時間もかかります。ローカルファイルを直接開いた場合はYouTubeへのリンクのみ表示します。埋め込みの確認には `python -m http.server 8000 --bind 127.0.0.1` などのHTTPサーバーを使います。
 
 ### 実行記録からの再取り込み
 
@@ -121,6 +127,8 @@ python tools/update.py check
 ```
 
 ## テストと公開
+
+PlaywrightとChromeがある環境では `node tests/broadcast.cjs` で配信開始、日英切り替え、最終順位更新時のプレーヤー維持を確認できます。テストはブラウザへの応答を模擬し、外部通信も大会データの書き換えも行いません。
 
 `python -m unittest discover -s tests -v` で一時フォルダ内のサンプルを使って検証できます。サイトの表示に必要なファイルは `index.html`、`style.css`、`site.js`、`tournaments.js` と掲載するアピール文書です。更新ツールはGitへのコミット、プッシュ、外部公開を行いません。
 
