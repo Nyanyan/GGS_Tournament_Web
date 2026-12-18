@@ -138,6 +138,7 @@ PlaywrightとChromeがある環境では `node tests/broadcast.cjs` で配信開
 
 ## 参照資料
 
+- トップページの[GGSB](https://github.com/Nyanyan/GGSB/releases)の観戦画面は、[公式のデモ画像](https://github.com/Nyanyan/GGSB/blob/main/docs/arena.png)を `assets/ggsb-arena.png` として配置しています。
 - [GGS公式配布ソース](https://skatgame.net/mburo/ggs/) の `GGS-12-2026.tar.gz` を参照。時計の図は `Service/GameLib/src/` の `Game.C`（192–200行で局別の時計を選択、1080–1148行で計時停止）、`GAME_Clock.C`（207–222行で消費時間を反映）、`Match.C`（454–493行で着手を保留し、同期時に次の時計を開始して通知）に基づきます。パスと空きマスの扱いは `Service/Othello/src/OthelloImpl.C`、勝ち点は `Service/TD/src/Tournament.C` の `CTDRanking::Demipoints` を参照。
 - [HCyranoの2026年大会結果](https://hcyrano.github.io/GGS-Tournaments/#/archive/2026)と[対戦記録の形式・勝点](https://github.com/HCyrano/GGS-Tournaments#readme)
 - [シンクロ戦のルールと大会例](https://qiita.com/Nyanyan_Cube/items/e104595c48e6ac67475b)

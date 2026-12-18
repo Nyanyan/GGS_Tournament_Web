@@ -326,6 +326,25 @@ function schedule(next) {
   )}</p>` : '');
 }
 
+function ggsb() {
+  return `<section id="ggsb">
+    <h2>${t('GGSBで大会を観戦する', 'Watch the tournament with GGSB')}</h2>
+    <div class="ggsb-intro">
+      <div>
+        <p>${t('GGSBは、GGSに接続してオセロの対局や観戦ができるWindows向けアプリです。シンクロ戦では、2つの盤面を並べて着手や残り時間を追えます。',
+          'GGSB is a Windows app for playing and watching Othello on GGS. In a synchro match, you can follow the moves and clocks on both boards side by side.')}</p>
+        <p>${t('GGSに接続したら、ロビーの対局一覧から見たい試合を選び、「観戦する」を押してください。未登録のアカウントでも観戦できます。',
+          'Connect to GGS, find a match in the lobby and click “Watch”. You can watch with an unregistered account.')}</p>
+        <p><a href="https://github.com/Nyanyan/GGSB/releases">${t('GGSBをダウンロード（GitHub）', 'Download GGSB from GitHub')}</a></p>
+      </div>
+      <a href="assets/ggsb-arena.png" aria-label="${t('GGSBの観戦画面を原寸で見る', 'View the GGSB screenshot at full size')}">
+        <img src="assets/ggsb-arena.png" width="1524" height="1000" loading="lazy"
+          alt="${t('GGSBでシンクロ戦の2局を並べて観戦するデモ画面', 'GGSB demo showing both boards of a synchro match side by side')}">
+      </a>
+    </div>
+  </section>`;
+}
+
 function home(next, past) {
   const ggs = '<a href="https://skatgame.net/mburo/ggs/">GGS (Generic Game Server)</a>';
   return `<h1 class="site-title">${siteName()}</h1>
@@ -334,7 +353,8 @@ function home(next, past) {
     <h2>${t('今後の大会', 'Upcoming tournaments')}</h2>
     ${schedule(next)}
     <h2>${labels().results}</h2>
-    ${archive(past)}`;
+    ${archive(past)}
+    ${ggsb()}`;
 }
 
 function overview(event) {

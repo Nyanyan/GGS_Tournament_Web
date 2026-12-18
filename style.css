@@ -91,6 +91,10 @@ h2 a { color: inherit }
 h3 { font-size: 1.125rem; margin-bottom: .3em }
 p { margin: .7em 0 }
 .about { text-align: center; text-wrap: balance; color: #494f53 }
+.ggsb-intro { display: grid; grid-template-columns: 1fr 46%; gap: 2em; align-items: start }
+.ggsb-intro p:first-child { margin-top: 0 }
+.ggsb-intro p:last-child { margin-bottom: 0 }
+.ggsb-intro img { display: block; width: 100%; height: auto; border: 1px solid #dcdcdc; cursor: zoom-in }
 li { margin: .5em 0 }
 ol { padding-left: 1.65em }
 section { scroll-margin-top: 12px }
@@ -241,6 +245,7 @@ tbody tr:nth-child(even) { background: var(--table-stripe) }
 }
 
 @media (max-width: 760px) {
+  .ggsb-intro { grid-template-columns: 1fr; gap: 1em }
   h1 { font-size: clamp(1.375rem, 7vw, 1.625rem); text-wrap: balance }
   h2 { font-size: 1.2rem; margin-block: 1.4em .7em }
   footer { text-wrap: balance }

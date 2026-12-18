@@ -28,11 +28,18 @@ async function test(browser, locale, width) {
         'window.playerDirectory=[];window.tournaments=' + JSON.stringify([event])});
     }
     const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
-    if (!['index.html', 'site.js', 'style.css'].includes(file)) return route.abort();
+    if (!['index.html', 'site.js', 'style.css', 'assets/ggsb-arena.png'].includes(file)) return route.abort();
     return route.fulfill({path: path.join(root, file)});
   });
   await page.clock.install({time: new Date('2026-12-19T07:58:00Z')});
   await page.goto('https://preview.test/');
+  const screenshot = page.locator('#ggsb img');
+  await screenshot.scrollIntoViewIfNeeded();
+  await screenshot.evaluate(image => image.decode());
+  assert.equal(await screenshot.evaluate(image => image.naturalWidth), 1524);
+  assert.equal(await page.locator('#ggsb p a').getAttribute('href'), 'https://github.com/Nyanyan/GGSB/releases');
+  assert.equal(await page.locator('.listing thead th').count(), 4);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth));
   assert.equal(await page.locator('iframe, a[href$="/video"]').count(), 0);
   event.youtube = 'https://www.youtube.com/watch?v=' + video;
   await page.clock.fastForward(31000);
