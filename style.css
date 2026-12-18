@@ -142,17 +142,31 @@ tbody tr:nth-child(even) { background: #f7fafc }
 .boards svg { display: block; width: 100%; height: auto; margin: .4em 0 }
 .boards figcaption { font-weight: bold; color: var(--deep-blue) }
 .boards code { font-weight: normal; color: #52616b }
-.colors { display: flex; justify-content: space-evenly; font-size: clamp(.8rem, 3.7vw, 1rem) }
-.colors span::before {
-  content: "";
-  display: inline-block;
-  width: .8em;
-  height: .8em;
-  margin-right: .25em;
+.colors { margin: .6em auto; width: min(100%, 12em); font-size: clamp(.8rem, 3.7vw, 1rem) }
+.colors span { display: flex; align-items: center; gap: .3em }
+.colors strong { margin-left: auto; font-variant-numeric: tabular-nums }
+.colors b {
+  width: .9em;
+  height: .9em;
   border-radius: 50%;
   border: 1px solid #191d1f;
 }
-.colors span:first-child::before { background: #191d1f }
+.colors span:first-child b { background: #191d1f }
+.move { color: var(--deep-blue); font-weight: bold }
+.replay { display: flex; justify-content: center; align-items: center; gap: .35em }
+.replay output { text-align: center; width: 7.5em; font-variant-numeric: tabular-nums; font-size: clamp(.85rem, 3.8vw, 1rem) }
+.replay button {
+  cursor: pointer;
+  border: 1px solid var(--banner);
+  background: white;
+  color: var(--deep-blue);
+  display: grid;
+  place-items: center;
+  width: clamp(40px, 12vw, 48px);
+  height: 44px;
+}
+.replay button:enabled:hover { color: white; background: var(--banner) }
+.replay button:disabled { cursor: default; color: #97a1a7; border-color: #c0cbd1 }
 
 .flow {
   --edge: 2px solid var(--banner);

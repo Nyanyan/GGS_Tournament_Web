@@ -1,0 +1,63 @@
+// Local Chrome, no remote requests, using the checked-in tournaments.
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const { pathToFileURL } = require('node:url');
+const path = require('node:path');
+
+async function test(browser, locale, width) {
+  const page = await browser.newPage({locale, viewport: {width, height: 800}});
+  page.setDefaultTimeout(4000);
+  const errors = [];
+  page.on('pageerror', e => errors.push(e));
+  await page.route(/^https?:/, route => route.abort());
+  const url = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
+  await page.goto(url + '#rules');
+  const boards = page.locator('.boards svg');
+  const button = step => page.locator(`.replay [data-step="${step}"]`);
+  const fits = async () => assert.ok(await page.evaluate(() =>
+    document.documentElement.scrollWidth === innerWidth), locale + ' at ' + width);
+  await fits();
+  assert.equal(await boards.count(), 2);
+  assert.doesNotMatch(await page.locator('main').innerText(), /総当たり|round robin/i);
+  assert.ok(await button(-1).isDisabled());
+  const counts = () => page.locator('.colors strong').allTextContents();
+  assert.deepEqual(await counts(), ['6','8','6','8']);
+  await button(1).click();
+  const first = await counts();
+  assert.deepEqual(await page.locator('.move').allTextContents(), ['● D1','● G6']);
+  await button(1).click();
+  await button(-1).click();
+  assert.deepEqual(await counts(), first);
+  await page.locator('#language').click();
+  assert.equal(await page.locator('.last-move').count(), 2);
+  await fits();
+  for (let ply = 2; ply <= 50; ply++) {
+    await button(1).evaluate(b => b.click());
+    const [a,b,c,d] = (await counts()).map(Number);
+    assert.equal(a+b, 14+ply);
+    assert.equal(c+d, 14+ply);
+  }
+  assert.deepEqual(await counts(), ['30','34','28','36']);
+  assert.ok(await button(1).isDisabled());
+  await button(-50).click();
+  assert.equal(await page.locator('.last-move').count(), 0);
+  await button(50).click();
+  assert.deepEqual(await counts(), ['30','34','28','36']);
+  for (const month of ['2026-12', '2027-01']) {
+    await page.goto(url + '#event/' + month);
+    await page.locator('.details').first().waitFor();
+    assert.match(await page.locator('.details').first().innerText(), /2局合計で最大8スレッド|8 threads per engine across both/);
+    await fits();
+  }
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
+(async () => {
+  const browser = await chromium.launch({channel: 'chrome'});
+  try {
+    await test(browser, 'ja-JP', 1080);
+    await test(browser, 'en-US', 320);
+    console.log('Rules and event details OK');
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

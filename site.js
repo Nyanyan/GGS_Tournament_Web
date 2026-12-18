@@ -134,11 +134,47 @@ function archive(events) {
 }
 
 // Example after d3 c3 b3 d2 e6 f5 f3 b2 c4 f6, not a tournament record.
-function positionExample(game, black, white) {
-  const position = [
+const examples = [
+  'D1 E3 F2 B5 G4 F4 G6 A2 A3 F1 E2 C2 G5 D6 C6 D7 E1 H5 C5 G2 H4 B4 A5 B6 H1 H6 C1 G3 C7 B1 E8 D8 A1 A7 B7 G1 C8 F7 E7 A8 H2 A4 H3 F8 A6 G7 H8 B8 G8 H7',
+  'G6 B4 D1 E3 E2 F1 C2 G4 F2 G2 H1 F4 A2 F7 H3 B5 B6 A1 E1 H7 G3 G1 G7 A6 G5 E7 C5 G8 E8 D7 B1 A7 H8 A3 A4 A5 H5 D6 C7 D8 C6 H4 H2 C1 B8 F8 H6 C8 B7 A8',
+].map(line => line.split(' '));
+const lastPly = examples[0].length;
+let demoPly = 0;
+const playerName = id => t('プレイヤー', 'Player ') + id;
+
+// Both samples have 50 legal placements and no passes.
+function replayExample(game, ply) {
+  const board = [
     '........', '.W.W....', '.BWW.B..', '..BWB...',
     '...BWW..', '....BW..', '........', '........',
-  ];
+  ].map(row => [...row]);
+  for (let i = 0; i < ply; i++) {
+    const move = examples[game][i];
+    const x = move.charCodeAt(0) - 65, y = Number(move[1]) - 1;
+    const color = i % 2 ? 'W' : 'B';
+    board[y][x] = color;
+    for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) {
+      if (!dx && !dy) continue;
+      let u = x + dx, v = y + dy;
+      const flips = [];
+      while (board[v]?.[u] === (color === 'W' ? 'B' : 'W')) {
+        flips.push([u,v]);
+        u += dx;
+        v += dy;
+      }
+      if (board[v]?.[u] === color) {
+        for (const [col, row] of flips) board[row][col] = color;
+      }
+    }
+  }
+  return board;
+}
+
+function positionExample(game, black, white) {
+  const position = replayExample(game, demoPly);
+  const last = examples[game][demoPly - 1];
+  const count = color => position.flat().filter(disc => disc === color).length;
+  const summary = t(`黒${count('B')}石、白${count('W')}石`, `${count('B')} black and ${count('W')} white discs`);
   const files = [...'ABCDEFGH'].map((file, i) =>
     `<text x="${i * 30 + 15}" y="-6">${file}</text>`).join('');
   const ranks = position.map((row, i) => {
@@ -149,7 +185,7 @@ function positionExample(game, black, white) {
   }).join('');
   return `<figure>
     <figcaption>${t(`${game + 1}局目`, `Game ${game + 1}`)} <code>.${game}</code></figcaption>
-    <svg viewBox="-22 -22 266 266" role="img" aria-label="${t('黒6石、白8石の盤面','Six black and eight white discs')}">
+    <svg viewBox="-22 -22 266 266" role="img" aria-label="${summary}">
       <defs><pattern id="square-${game}" width="30" height="30" patternUnits="userSpaceOnUse">
         <rect width="30" height="30" stroke="black" stroke-width="1.2" fill="#179359"/>
       </pattern></defs>
@@ -157,18 +193,59 @@ function positionExample(game, black, white) {
       <circle cx="60" cy="60" r="3"/><circle cx="180" cy="60" r="3"/>
       <circle cx="60" cy="180" r="3"/><circle cx="180" cy="180" r="3"/>
       <g text-anchor="middle" font-size="15">${files}${ranks}</g>
+      ${last ? `<circle class="last-move" cx="${(last.charCodeAt(0)-65)*30+15}" cy="${Number(last[1])*30-15}" r="5.5" fill="#ffbd32" stroke="#663f00"/>` : ''}
     </svg>
-    <div class="colors"><span>${t('黒', 'Black')} <b>${black}</b></span><span>${t('白', 'White')} <b>${white}</b></span></div>
+    <div class="colors">${[black,white].map((id, i) =>
+      `<span><b aria-label="${i ? t('白','White') : t('黒','Black')}"></b>${playerName(id)}
+        <strong>${count(i ? 'W' : 'B')}</strong></span>`).join('')}</div>
+    <div class="move">${last ? `${demoPly % 2 ? '●' : '○'} ${last}` : t('開始局面','Start')}</div>
   </figure>`;
 }
+
+function demoBoards() {
+  return positionExample(0, 'A', 'B') + positionExample(1, 'B', 'A');
+}
+
+function demoCounter() {
+  return t(`${demoPly} / ${lastPly} 手`, `Move ${demoPly} / ${lastPly}`);
+}
+
+function demoControls() {
+  const button = (direction, label, jump = false) => `<button type="button" data-step="${direction * (jump ? lastPly : 1)}"
+    title="${label}" aria-label="${label}" ${demoPly === (direction > 0 ? lastPly : 0) ? 'disabled' : ''}>
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+      <path transform="translate(12 12) scale(${direction} 1)" d="M -5 -8 L 3 0 L -5 8 ${jump ? 'M 7 -8 V 8' : ''}"/>
+    </svg></button>`;
+  return button(-1, t('開始局面', 'Start'), true) + button(-1, t('1手戻る', 'Previous move')) +
+    `<output>${demoCounter()}</output>` +
+    button(1, t('1手進む', 'Next move')) + button(1, t('終局', 'End'), true);
+}
+
+main.addEventListener('click', event => {
+  const button = event.target.closest('.replay button');
+  if (!button) return;
+  demoPly = Math.min(lastPly, Math.max(0, demoPly + Number(button.dataset.step)));
+  main.querySelector('.boards').innerHTML = demoBoards();
+  const controls = button.parentElement;
+  controls.querySelector('output').value = demoCounter();
+  for (const item of controls.querySelectorAll('button')) {
+    item.disabled = demoPly === (Number(item.dataset.step) > 0 ? lastPly : 0);
+  }
+  if (button.disabled) controls.querySelector(`[data-step="${demoPly ? -1 : 1}"]`).focus({preventScroll: true});
+});
 
 function synchro() {
   return `<h2>${t('シンクロ戦', 'Synchro matches')}</h2>
     <p>${t('シンクロ戦では、同じ局面から先手と後手を入れ替えて2局を同時に打ちます。下の図は、8×8の盤に14石をランダムに配置する「s8r14」の開始局面の例です。',
       'In a synchro match, two engines play two games at the same time from the same position, with colors reversed. In this s8r14 example, each 8×8 board starts with the same 14 randomly placed discs.')}</p>
-    <div class="boards">${positionExample(0, 'A', 'B')}${positionExample(1, 'B', 'A')}</div>
-    <p>${t('最初の手は、1局目でAが、2局目でBが黒番として打ちます。<strong>両者が着手を終えるまで、相手がどこに打ったかはわかりません。</strong> 両方の手がそろうと、GGSが相手の手を通知し、今度はそれぞれが白番の局で打ちます。',
-      'A plays Black in Game 1 while B plays Black in Game 2. <strong>Neither engine sees the other’s move until both have moved.</strong> GGS then reveals the moves, and each engine plays White in the other game.')}</p>`;
+    <div class="demo">
+      <div class="boards">${demoBoards()}</div>
+      <div class="replay">${demoControls()}</div>
+    </div>
+    <p>${t('矢印で2局を同時に進められます。黄色い印は直前に打った石です。',
+      'Use the arrows to step through both games together. The yellow dots mark the latest moves.')}</p>
+    <p>${t('最初の手は、1局目でプレイヤーAが、2局目でプレイヤーBが黒番として打ちます。<strong>両者が着手を終えるまで、相手がどこに打ったかはわかりません。</strong>両方の手がそろうと、GGSが相手の手を通知し、今度はそれぞれが白番の局で打ちます。',
+      'Player A plays Black in Game 1 while Player B plays Black in Game 2. <strong>Neither player sees the other’s move until both have moved.</strong> GGS then reveals the moves, and each player plays White in the other game.')}</p>`;
 }
 
 function synchroFlow() {
@@ -207,12 +284,12 @@ function scoring() {
     <p>${t('空きマスを残して終局した場合は、その局で石の多い方に空きマスの数を加えます。',
       'If a game ends with empty squares, they count towards the total of the player with more discs in that game.')}</p>
     <table class="score example-score">
-      <caption>${t('例　AとBがそれぞれ白番で勝った場合', 'Example where both engines win as White')}</caption>
+      <caption>${t('上の対局例の結果', 'Result of the example games above')}</caption>
       <thead><tr>${t(['AI', '1局目', '2局目', '合計', '勝ち点'], ['Engine','Game 1','Game 2','Total','Points'])
         .map(col => `<th scope="col">${col}</th>`).join('')}</tr></thead>
       <tbody>
-        <tr><th scope="row">A</th><td>● 30</td><td>○ 36</td><td>66</td><td>1</td></tr>
-        <tr><th scope="row">B</th><td>○ 34</td><td>● 28</td><td>62</td><td>0</td></tr>
+        <tr><th scope="row">${playerName('A')}</th><td>● 30</td><td>○ 36</td><td>66</td><td>1</td></tr>
+        <tr><th scope="row">${playerName('B')}</th><td>○ 34</td><td>● 28</td><td>62</td><td>0</td></tr>
       </tbody>
     </table>`;
 }
