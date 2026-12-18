@@ -111,15 +111,13 @@ function listing(headings, rows) {
 
 function upcoming(events) {
   if (!events.length) return `<p>${t('次回の開催日は未定です。','The next date has yet to be announced.')}</p>`;
-  const headings = t(['大会名', '開催日時', '対戦方式', '持ち時間', '参加者', '参加申込'],
-    ['Tournament', 'Date and time', 'Format', 'Time control', 'Entries', 'Registration']);
+  const headings = t(['大会名', '開催日時', '対戦方式', '持ち時間', '参加申込'],
+    ['Tournament', 'Date and time', 'Format', 'Time control', 'Registration']);
   return listing(headings, events.map(event => [
     eventLink(event),
     dateTime(event.start),
     copy(event.format) + (event.tentative ? t('（予定）', ' (provisional)') : ''),
     timeControl(event),
-    event.participants.length ? `<a href="#event/${event.id}/players">${event.participants.length}</a>`
-      : t('未発表', 'TBA'),
     registration(event),
   ]));
 }
@@ -264,9 +262,8 @@ function participants(event) {
 
 function entryInfo(event) {
   if (event.external) {
-    const { instructions, command, url } = event.external;
+    const { instructions, url } = event.external;
     return `<p>${copy(instructions)}</p>
-      ${command ? `<p><code>${copy(command)}</code></p>` : ''}
       <p><a href="${copy(url)}">${t('主催者の大会サイト', 'Organizer’s tournament site')}</a></p>`;
   }
   const deadline = event.deadline ? `<p>${t('申込締切　', 'Entry deadline　')}${dateTime(event.deadline)}</p>` : '';

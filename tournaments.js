@@ -34,14 +34,13 @@ window.tournaments = [
       "organizer": "Bruno (HCyrano)",
       "url": "https://hcyrano.github.io/GGS-Tournaments/",
       "instructions": {
-        "ja": "開発者が当日不在でも、AIだけで参加できます。事前にAIをGGSに接続し、主催者のHCyranoさんから届く大会参加コマンドを受け付け、/td に転送できるよう設定してください。",
-        "en": "Your AI can participate even if you are away. Connect it to GGS in advance and configure it to accept the join command from HCyrano and forward it to /td."
-      },
-      "command": "tell /td join <id>"
+        "ja": "開発者が当日不在でも、AIだけで参加できます。事前にAIをGGSに接続し、主催者のHCyranoさんからの参加コマンドを受け付けるように設定してください。",
+        "en": "Your AI can participate even if you are away. Connect it to GGS in advance and configure it to accept the join command from HCyrano."
+      }
     },
     "notice": {
-      "ja": "12月19日（土）の開始時刻は、パリで9時、ニューヨークで3時、東京で17時です。12月大会はBrunoさん（GGS名 HCyrano）が主催し、山名琢翔は配信を担当します。",
-      "en": "The tournament starts on Saturday, December 19 at 09:00 in Paris, 03:00 in New York and 17:00 in Tokyo. Bruno (GGS username HCyrano) organizes this event. Takuto Yamana provides the broadcast."
+      "ja": "12月大会の主催者はBrunoさん（GGS名 HCyrano）です。12月19日（土）の開始時刻は、パリで9時、ニューヨークで3時、東京で17時です。",
+      "en": "Bruno (GGS username HCyrano) is organizing the December tournament. It starts on Saturday, December 19 at 09:00 in Paris, 03:00 in New York and 17:00 in Tokyo."
     },
     "stream": {
       "format": "s8r14 (Synchro 8x8 Random 14 Discs), approximately 10 rounds",
