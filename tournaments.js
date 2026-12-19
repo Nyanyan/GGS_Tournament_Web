@@ -29,7 +29,8 @@ window.tournaments = [
     "deadline": null,
     "youtube": "https://www.youtube.com/watch?v=1mfaLHhUHTM",
     "participants": [],
-    "results": null
+    "results": null,
+    "ggsId": "1"
   },
   {
     "id": "2027-01",
