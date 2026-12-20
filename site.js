@@ -16,6 +16,13 @@ const labels = () => ({
   rules: t('ルール', 'Rules'), players: t('参加者', 'Participants'), entry: t('参加方法', 'How to enter'),
 });
 
+function markExternalLinks(root) {
+  for (const link of root.querySelectorAll('a[href^="http://"], a[href^="https://"]')) {
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+  }
+}
+
 function renderFrame(active) {
   const names = labels();
   const links = ['home', 'rules', 'players', 'entry'].map(key =>
@@ -28,6 +35,8 @@ function renderFrame(active) {
     ${t('オセロ・Othelloは株式会社メガハウスの登録商標です。<br>', '')}
     TM &amp; © Othello,Co. and MegaHouse<br>
     © <a href="https://nyanyan.dev/${language}/">Takuto Yamana</a>`;
+
+  markExternalLinks(footer);
 
   header.querySelector('#language').onclick = () => {
     language = t('en', 'ja');
@@ -808,6 +817,7 @@ function render(keepPosition = false) {
     const broadcast = route === 'results' ? past.find(e => e.youtube) : event;
     showContent(`<h1>${title}</h1>${body}`, broadcast);
   }
+  markExternalLinks(main);
   document.title = isHome ? siteName() : main.querySelector('h1').textContent + ' | ' + siteName();
   if (!keepPosition) {
     main.focus({preventScroll: true});

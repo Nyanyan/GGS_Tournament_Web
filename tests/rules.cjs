@@ -108,6 +108,10 @@ async function test(browser, locale, width) {
   await contact.waitFor();
   for (const lang of locale.startsWith('ja') ? ['en', 'ja'] : ['ja', 'en']) {
     assert.equal(await contact.getAttribute('href'), 'https://nyanyan.dev/' + lang + '/contact/');
+    assert.equal(await contact.getAttribute('target'), '_blank');
+    assert.equal(await contact.getAttribute('rel'), 'noopener noreferrer');
+    assert.equal(await page.locator('footer a[href^="https://"]').getAttribute('target'), '_blank');
+    assert.equal(await page.locator('main a[href="#schedule"]').getAttribute('target'), null);
     const entryText = await page.locator('main').innerText();
     assert.match(entryText, lang === 'ja' ? /2027年1月現在/ : /January 2027/);
     assert.match(entryText, lang === 'ja' ? /過去の大会に参加したことがある方は、連絡不要/ : /already participated.*no registration message/i);
