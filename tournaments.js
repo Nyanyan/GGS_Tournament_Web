@@ -38,6 +38,7 @@ window.tournaments = [
         "losses": 1,
         "points": 69.0,
         "average": 4.11,
+        "bf": 0.5098,
         "playerId": "virtuost"
       },
       {
@@ -48,6 +49,7 @@ window.tournaments = [
         "losses": 5,
         "points": 67.5,
         "average": 4.13,
+        "bf": 0.5104,
         "playerId": "ymatioun"
       },
       {
@@ -58,6 +60,7 @@ window.tournaments = [
         "losses": 3,
         "points": 66.0,
         "average": 3.8,
+        "bf": 0.5097,
         "playerId": "egrcd"
       },
       {
@@ -68,6 +71,7 @@ window.tournaments = [
         "losses": 7,
         "points": 65.5,
         "average": 4.31,
+        "bf": 0.5118,
         "playerId": "natsu"
       },
       {
@@ -78,6 +82,7 @@ window.tournaments = [
         "losses": 11,
         "points": 61.5,
         "average": 3.75,
+        "bf": 0.5111,
         "playerId": "kuroobi"
       },
       {
@@ -88,6 +93,7 @@ window.tournaments = [
         "losses": 11,
         "points": 60.0,
         "average": 3.69,
+        "bf": 0.5115,
         "playerId": "morgoth"
       },
       {
@@ -98,6 +104,7 @@ window.tournaments = [
         "losses": 13,
         "points": 58.0,
         "average": 3.93,
+        "bf": 0.5131,
         "playerId": "Nikque"
       },
       {
@@ -108,6 +115,7 @@ window.tournaments = [
         "losses": 14,
         "points": 58.0,
         "average": 3.83,
+        "bf": 0.5127,
         "playerId": "rho"
       },
       {
@@ -118,6 +126,7 @@ window.tournaments = [
         "losses": 21,
         "points": 54.0,
         "average": 3.84,
+        "bf": 0.5142,
         "playerId": "Kalmia"
       },
       {
@@ -128,6 +137,7 @@ window.tournaments = [
         "losses": 20,
         "points": 52.0,
         "average": 3.32,
+        "bf": 0.513,
         "playerId": "Melody"
       },
       {
@@ -138,6 +148,7 @@ window.tournaments = [
         "losses": 24,
         "points": 52.0,
         "average": 2.94,
+        "bf": 0.5115,
         "playerId": "donnager"
       },
       {
@@ -148,6 +159,7 @@ window.tournaments = [
         "losses": 37,
         "points": 41.0,
         "average": 3.26,
+        "bf": 0.5168,
         "playerId": "Rainia"
       },
       {
@@ -158,6 +170,7 @@ window.tournaments = [
         "losses": 70,
         "points": 23.5,
         "average": 2.06,
+        "bf": 0.5186,
         "playerId": "Forest"
       },
       {
@@ -168,10 +181,650 @@ window.tournaments = [
         "losses": 104,
         "points": 0.0,
         "average": -46.96,
+        "bf": 0.3358,
         "playerId": "ant"
       }
     ],
-    "ggsId": "1"
+    "ggsId": "1",
+    "matchups": [
+      {
+        "a": "virtuost",
+        "b": "ymatioun",
+        "wins": 3,
+        "draws": 5,
+        "losses": 0
+      },
+      {
+        "a": "virtuost",
+        "b": "egrcd",
+        "wins": 0,
+        "draws": 7,
+        "losses": 1
+      },
+      {
+        "a": "virtuost",
+        "b": "natsu",
+        "wins": 0,
+        "draws": 8,
+        "losses": 0
+      },
+      {
+        "a": "virtuost",
+        "b": "kuroobi",
+        "wins": 1,
+        "draws": 7,
+        "losses": 0
+      },
+      {
+        "a": "virtuost",
+        "b": "morgoth",
+        "wins": 3,
+        "draws": 5,
+        "losses": 0
+      },
+      {
+        "a": "virtuost",
+        "b": "Nikque",
+        "wins": 1,
+        "draws": 7,
+        "losses": 0
+      },
+      {
+        "a": "virtuost",
+        "b": "rho",
+        "wins": 1,
+        "draws": 7,
+        "losses": 0
+      },
+      {
+        "a": "virtuost",
+        "b": "Kalmia",
+        "wins": 1,
+        "draws": 7,
+        "losses": 0
+      },
+      {
+        "a": "virtuost",
+        "b": "Melody",
+        "wins": 1,
+        "draws": 7,
+        "losses": 0
+      },
+      {
+        "a": "virtuost",
+        "b": "donnager",
+        "wins": 4,
+        "draws": 4,
+        "losses": 0
+      },
+      {
+        "a": "virtuost",
+        "b": "Rainia",
+        "wins": 4,
+        "draws": 4,
+        "losses": 0
+      },
+      {
+        "a": "virtuost",
+        "b": "Forest",
+        "wins": 8,
+        "draws": 0,
+        "losses": 0
+      },
+      {
+        "a": "virtuost",
+        "b": "ant",
+        "wins": 8,
+        "draws": 0,
+        "losses": 0
+      },
+      {
+        "a": "ymatioun",
+        "b": "egrcd",
+        "wins": 0,
+        "draws": 8,
+        "losses": 0
+      },
+      {
+        "a": "ymatioun",
+        "b": "natsu",
+        "wins": 1,
+        "draws": 7,
+        "losses": 0
+      },
+      {
+        "a": "ymatioun",
+        "b": "kuroobi",
+        "wins": 2,
+        "draws": 6,
+        "losses": 0
+      },
+      {
+        "a": "ymatioun",
+        "b": "morgoth",
+        "wins": 3,
+        "draws": 5,
+        "losses": 0
+      },
+      {
+        "a": "ymatioun",
+        "b": "Nikque",
+        "wins": 2,
+        "draws": 6,
+        "losses": 0
+      },
+      {
+        "a": "ymatioun",
+        "b": "rho",
+        "wins": 1,
+        "draws": 6,
+        "losses": 1
+      },
+      {
+        "a": "ymatioun",
+        "b": "Kalmia",
+        "wins": 5,
+        "draws": 3,
+        "losses": 0
+      },
+      {
+        "a": "ymatioun",
+        "b": "Melody",
+        "wins": 3,
+        "draws": 5,
+        "losses": 0
+      },
+      {
+        "a": "ymatioun",
+        "b": "donnager",
+        "wins": 3,
+        "draws": 5,
+        "losses": 0
+      },
+      {
+        "a": "ymatioun",
+        "b": "Rainia",
+        "wins": 2,
+        "draws": 6,
+        "losses": 0
+      },
+      {
+        "a": "ymatioun",
+        "b": "Forest",
+        "wins": 6,
+        "draws": 1,
+        "losses": 1
+      },
+      {
+        "a": "ymatioun",
+        "b": "ant",
+        "wins": 8,
+        "draws": 0,
+        "losses": 0
+      },
+      {
+        "a": "egrcd",
+        "b": "natsu",
+        "wins": 1,
+        "draws": 6,
+        "losses": 1
+      },
+      {
+        "a": "egrcd",
+        "b": "kuroobi",
+        "wins": 3,
+        "draws": 4,
+        "losses": 1
+      },
+      {
+        "a": "egrcd",
+        "b": "morgoth",
+        "wins": 1,
+        "draws": 7,
+        "losses": 0
+      },
+      {
+        "a": "egrcd",
+        "b": "Nikque",
+        "wins": 1,
+        "draws": 7,
+        "losses": 0
+      },
+      {
+        "a": "egrcd",
+        "b": "rho",
+        "wins": 1,
+        "draws": 7,
+        "losses": 0
+      },
+      {
+        "a": "egrcd",
+        "b": "Kalmia",
+        "wins": 2,
+        "draws": 6,
+        "losses": 0
+      },
+      {
+        "a": "egrcd",
+        "b": "Melody",
+        "wins": 0,
+        "draws": 8,
+        "losses": 0
+      },
+      {
+        "a": "egrcd",
+        "b": "donnager",
+        "wins": 4,
+        "draws": 4,
+        "losses": 0
+      },
+      {
+        "a": "egrcd",
+        "b": "Rainia",
+        "wins": 2,
+        "draws": 5,
+        "losses": 1
+      },
+      {
+        "a": "egrcd",
+        "b": "Forest",
+        "wins": 7,
+        "draws": 1,
+        "losses": 0
+      },
+      {
+        "a": "egrcd",
+        "b": "ant",
+        "wins": 8,
+        "draws": 0,
+        "losses": 0
+      },
+      {
+        "a": "natsu",
+        "b": "kuroobi",
+        "wins": 1,
+        "draws": 6,
+        "losses": 1
+      },
+      {
+        "a": "natsu",
+        "b": "morgoth",
+        "wins": 1,
+        "draws": 6,
+        "losses": 1
+      },
+      {
+        "a": "natsu",
+        "b": "Nikque",
+        "wins": 1,
+        "draws": 7,
+        "losses": 0
+      },
+      {
+        "a": "natsu",
+        "b": "rho",
+        "wins": 1,
+        "draws": 7,
+        "losses": 0
+      },
+      {
+        "a": "natsu",
+        "b": "Kalmia",
+        "wins": 1,
+        "draws": 6,
+        "losses": 1
+      },
+      {
+        "a": "natsu",
+        "b": "Melody",
+        "wins": 4,
+        "draws": 3,
+        "losses": 1
+      },
+      {
+        "a": "natsu",
+        "b": "donnager",
+        "wins": 4,
+        "draws": 3,
+        "losses": 1
+      },
+      {
+        "a": "natsu",
+        "b": "Rainia",
+        "wins": 5,
+        "draws": 3,
+        "losses": 0
+      },
+      {
+        "a": "natsu",
+        "b": "Forest",
+        "wins": 7,
+        "draws": 1,
+        "losses": 0
+      },
+      {
+        "a": "natsu",
+        "b": "ant",
+        "wins": 8,
+        "draws": 0,
+        "losses": 0
+      },
+      {
+        "a": "kuroobi",
+        "b": "morgoth",
+        "wins": 0,
+        "draws": 8,
+        "losses": 0
+      },
+      {
+        "a": "kuroobi",
+        "b": "Nikque",
+        "wins": 3,
+        "draws": 5,
+        "losses": 0
+      },
+      {
+        "a": "kuroobi",
+        "b": "rho",
+        "wins": 2,
+        "draws": 4,
+        "losses": 2
+      },
+      {
+        "a": "kuroobi",
+        "b": "Kalmia",
+        "wins": 3,
+        "draws": 4,
+        "losses": 1
+      },
+      {
+        "a": "kuroobi",
+        "b": "Melody",
+        "wins": 1,
+        "draws": 6,
+        "losses": 1
+      },
+      {
+        "a": "kuroobi",
+        "b": "donnager",
+        "wins": 3,
+        "draws": 5,
+        "losses": 0
+      },
+      {
+        "a": "kuroobi",
+        "b": "Rainia",
+        "wins": 3,
+        "draws": 5,
+        "losses": 0
+      },
+      {
+        "a": "kuroobi",
+        "b": "Forest",
+        "wins": 5,
+        "draws": 3,
+        "losses": 0
+      },
+      {
+        "a": "kuroobi",
+        "b": "ant",
+        "wins": 8,
+        "draws": 0,
+        "losses": 0
+      },
+      {
+        "a": "morgoth",
+        "b": "Nikque",
+        "wins": 0,
+        "draws": 6,
+        "losses": 2
+      },
+      {
+        "a": "morgoth",
+        "b": "rho",
+        "wins": 4,
+        "draws": 4,
+        "losses": 0
+      },
+      {
+        "a": "morgoth",
+        "b": "Kalmia",
+        "wins": 1,
+        "draws": 7,
+        "losses": 0
+      },
+      {
+        "a": "morgoth",
+        "b": "Melody",
+        "wins": 2,
+        "draws": 6,
+        "losses": 0
+      },
+      {
+        "a": "morgoth",
+        "b": "donnager",
+        "wins": 1,
+        "draws": 7,
+        "losses": 0
+      },
+      {
+        "a": "morgoth",
+        "b": "Rainia",
+        "wins": 4,
+        "draws": 4,
+        "losses": 0
+      },
+      {
+        "a": "morgoth",
+        "b": "Forest",
+        "wins": 6,
+        "draws": 1,
+        "losses": 1
+      },
+      {
+        "a": "morgoth",
+        "b": "ant",
+        "wins": 8,
+        "draws": 0,
+        "losses": 0
+      },
+      {
+        "a": "Nikque",
+        "b": "rho",
+        "wins": 1,
+        "draws": 7,
+        "losses": 0
+      },
+      {
+        "a": "Nikque",
+        "b": "Kalmia",
+        "wins": 1,
+        "draws": 4,
+        "losses": 3
+      },
+      {
+        "a": "Nikque",
+        "b": "Melody",
+        "wins": 1,
+        "draws": 7,
+        "losses": 0
+      },
+      {
+        "a": "Nikque",
+        "b": "donnager",
+        "wins": 2,
+        "draws": 5,
+        "losses": 1
+      },
+      {
+        "a": "Nikque",
+        "b": "Rainia",
+        "wins": 3,
+        "draws": 4,
+        "losses": 1
+      },
+      {
+        "a": "Nikque",
+        "b": "Forest",
+        "wins": 7,
+        "draws": 1,
+        "losses": 0
+      },
+      {
+        "a": "Nikque",
+        "b": "ant",
+        "wins": 8,
+        "draws": 0,
+        "losses": 0
+      },
+      {
+        "a": "rho",
+        "b": "Kalmia",
+        "wins": 1,
+        "draws": 7,
+        "losses": 0
+      },
+      {
+        "a": "rho",
+        "b": "Melody",
+        "wins": 4,
+        "draws": 4,
+        "losses": 0
+      },
+      {
+        "a": "rho",
+        "b": "donnager",
+        "wins": 1,
+        "draws": 5,
+        "losses": 2
+      },
+      {
+        "a": "rho",
+        "b": "Rainia",
+        "wins": 3,
+        "draws": 5,
+        "losses": 0
+      },
+      {
+        "a": "rho",
+        "b": "Forest",
+        "wins": 6,
+        "draws": 1,
+        "losses": 1
+      },
+      {
+        "a": "rho",
+        "b": "ant",
+        "wins": 8,
+        "draws": 0,
+        "losses": 0
+      },
+      {
+        "a": "Kalmia",
+        "b": "Melody",
+        "wins": 2,
+        "draws": 4,
+        "losses": 2
+      },
+      {
+        "a": "Kalmia",
+        "b": "donnager",
+        "wins": 1,
+        "draws": 4,
+        "losses": 3
+      },
+      {
+        "a": "Kalmia",
+        "b": "Rainia",
+        "wins": 5,
+        "draws": 2,
+        "losses": 1
+      },
+      {
+        "a": "Kalmia",
+        "b": "Forest",
+        "wins": 4,
+        "draws": 4,
+        "losses": 0
+      },
+      {
+        "a": "Kalmia",
+        "b": "ant",
+        "wins": 8,
+        "draws": 0,
+        "losses": 0
+      },
+      {
+        "a": "Melody",
+        "b": "donnager",
+        "wins": 1,
+        "draws": 6,
+        "losses": 1
+      },
+      {
+        "a": "Melody",
+        "b": "Rainia",
+        "wins": 1,
+        "draws": 7,
+        "losses": 0
+      },
+      {
+        "a": "Melody",
+        "b": "Forest",
+        "wins": 6,
+        "draws": 1,
+        "losses": 1
+      },
+      {
+        "a": "Melody",
+        "b": "ant",
+        "wins": 8,
+        "draws": 0,
+        "losses": 0
+      },
+      {
+        "a": "donnager",
+        "b": "Rainia",
+        "wins": 4,
+        "draws": 4,
+        "losses": 0
+      },
+      {
+        "a": "donnager",
+        "b": "Forest",
+        "wins": 4,
+        "draws": 4,
+        "losses": 0
+      },
+      {
+        "a": "donnager",
+        "b": "ant",
+        "wins": 8,
+        "draws": 0,
+        "losses": 0
+      },
+      {
+        "a": "Rainia",
+        "b": "Forest",
+        "wins": 4,
+        "draws": 3,
+        "losses": 1
+      },
+      {
+        "a": "Rainia",
+        "b": "ant",
+        "wins": 8,
+        "draws": 0,
+        "losses": 0
+      },
+      {
+        "a": "Forest",
+        "b": "ant",
+        "wins": 8,
+        "draws": 0,
+        "losses": 0
+      }
+    ]
   },
   {
     "id": "2027-01",

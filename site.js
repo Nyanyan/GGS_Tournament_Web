@@ -402,17 +402,16 @@ function resultLink(row) {
   return `<a href="#${resultPath(row)}">${copy(row.name)}</a>`;
 }
 
+const points = row => row.points ?? row.wins + row.draws / 2;
+const bf = row => row.bf == null ? '–' : row.bf.toFixed(4);
+
 function standings(event) {
-  const columns = t(['順位','GGS ID','勝','分','敗','勝ち点'], ['Rank','GGS ID','W','D','L','Points']);
-  const showAverage = event.results.some(row => row.average != null);
-  if (showAverage) columns.splice(-1, 0, t('平均石差', 'Avg. disc difference'));
-  const difference = value => value == null ? '–' : (value > 0 ? '+' : '') + value.toFixed(2);
+  const columns = t(['順位','GGS ID','勝','分','敗','勝ち点','BF'], ['Rank','GGS ID','W','D','L','Points','BF']);
   return `<h2>${labels().results}</h2><div class="table-wrap"><table class="score">
     <thead><tr>${columns.map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead>
     <tbody>${event.results.map(row =>
       `<tr><td>${row.rank}</td><th scope="row">${resultLink(row)}</th><td>${row.wins}</td><td>${row.draws}</td>
-      <td>${row.losses}</td>${showAverage ? `<td>${difference(row.average)}</td>` : ''}
-      <td>${row.points ?? row.wins + row.draws / 2}</td></tr>`).join('')}</tbody>
+      <td>${row.losses}</td><td><strong>${points(row)}</strong></td><td>${bf(row)}</td></tr>`).join('')}</tbody>
   </table></div>`;
 }
 
@@ -463,15 +462,15 @@ function participantTable(players) {
 }
 
 function tournamentHistory(player, past) {
-  const columns = t(['大会名', '順位', '勝', '分', '敗', '勝ち点'],
-    ['Tournament', 'Rank', 'W', 'D', 'L', 'Points']);
+  const columns = t(['大会名', '順位', '勝', '分', '敗', '勝ち点', 'BF'],
+    ['Tournament', 'Rank', 'W', 'D', 'L', 'Points', 'BF']);
   const rows = [];
   for (const event of past) {
     const row = event.results.find(r => resultPath(r) === playerPath(player));
     if (!row) continue;
     const title = `<a href="#event/${event.id}">${eventName(event)}</a>`;
     rows.push([title + (event.start ? `<br><small>${dateTime(event.start)}</small>` : ''),
-      `${row.rank} / ${event.results.length}`, row.wins, row.draws, row.losses, row.points ?? row.wins + row.draws / 2]);
+      `${row.rank} / ${event.results.length}`, row.wins, row.draws, row.losses, points(row), bf(row)]);
   }
   return `<section id="history">
     <h2>${t('大会成績', 'Tournament results')}</h2>

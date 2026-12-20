@@ -145,9 +145,31 @@ def make_feed(events, aliases):
     return feed, [directory[key] for key in sorted(directory)]
 
 
+def validate_matchups(results, matchups):
+    require(isinstance(matchups, list) and matchups, "matchups は空でない配列です")
+    totals = {r["name"]: [r.get("byes", 0), 0, 0] for r in results}
+    seen = set()
+    for match in matchups:
+        fields(match, "a b wins draws losses")
+        a, b = match.get("a"), match.get("b")
+        require(isinstance(a, str) and isinstance(b, str) and a in totals and b in totals and a != b,
+                "対戦表のGGS IDを確認してください")
+        pair = frozenset((a, b))
+        require(pair not in seen, f"対戦表で組み合わせが重複しています {a} / {b}")
+        seen.add(pair)
+        counts = [match.get(k) for k in ("wins", "draws", "losses")]
+        require(all(type(n) is int and n >= 0 for n in counts) and sum(counts), "対戦表の勝敗を確認してください")
+        for i, count in enumerate(counts):
+            totals[a][i] += count
+            totals[b][2 - i] += count
+    for row in results:
+        require(totals[row["name"]] == [row["wins"], row["draws"], row["losses"]],
+                f"対戦表と順位表の勝敗が一致しません {row['name']}")
+
+
 def validate(event, key):
     fields(event, "id month name start format minutes tentative rules notice form deadline "
-                  "participants results ggsId youtube extraSeconds threads external stream")
+                  "participants results matchups ggsId youtube extraSeconds threads external stream")
     require(event.get("id") == key and re.fullmatch(r"[A-Za-z0-9-]+", key), "ファイル名と id を確認してください")
     month = event.get("month")
     require(isinstance(month, str) and re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month), "month は YYYY-MM です")
@@ -193,12 +215,13 @@ def validate(event, key):
     for player in event["participants"]:
         validate_player(player)
     if event.get("results") is None:
+        require("matchups" not in event, "対戦表には順位表が必要です")
         return
     require(isinstance(event["results"], list), "results は配列または null です")
     seen = set()
     last_rank = 0
     for index, row in enumerate(event["results"], 1):
-        fields(row, "rank name wins draws losses points average")
+        fields(row, "rank name wins draws losses points average bf byes")
         text(row.get("name"), "results.name")
         require(isinstance(row["name"], str) and player_key(row["name"]) not in seen, "順位表の名前を確認してください")
         seen.add(player_key(row["name"]))
@@ -209,6 +232,12 @@ def validate(event, key):
             require(type(row.get(name)) is int and row[name] >= 0, f"{name} は0以上の整数です")
         for name in ("points", "average"):
             require(name not in row or number(row[name]), f"{name} は数値です")
+        if "bf" in row:
+            require(number(row["bf"]) and 0 <= row["bf"] <= 1, "BFは0から1までの数値です")
+        if "byes" in row:
+            require(type(row["byes"]) is int and 0 <= row["byes"] <= row["wins"], "不戦勝の数を確認してください")
+    if "matchups" in event:
+        validate_matchups(event["results"], event["matchups"])
 
 
 def encode(data):
@@ -269,6 +298,35 @@ def read_results(path, ggs_id):
     return rows
 
 
+def merge_results(event, folder, ggs_id):
+    standings = read_results(folder / "results.txt", ggs_id)
+    previous = event.get("results") or []
+    if previous:
+        core = [{k: v for k, v in row.items() if k not in ("bf", "byes")} for row in previous]
+        require(core == standings, "登録済みの結果と異なります。訂正する場合は patch で results を更新してください")
+        standings = [dict(row) for row in previous]
+    event["results"] = standings
+    path = folder / "web-results.json"
+    if not path.exists():
+        return
+    details = json.loads(path.read_text(encoding="utf-8-sig"))
+    fields(details, "tournament_id bf byes matchups")
+    require(details.get("tournament_id") == ggs_id, "web-results.json の大会IDが一致しません")
+    names = {row["name"] for row in standings}
+    for key in ("bf", "byes"):
+        values = details.get(key, {})
+        require(isinstance(values, dict) and values.keys() <= names,
+                f"web-results.json の {key} のGGS IDを確認してください")
+        for row in standings:
+            if row["name"] in values:
+                value = values[row["name"]]
+                require(key not in row or row[key] == value, f"登録済みの {key} と異なります")
+                row[key] = value
+    if "matchups" in details:
+        require("matchups" not in event or event["matchups"] == details["matchups"], "登録済みの対戦表と異なります")
+        event["matchups"] = details["matchups"]
+
+
 def import_run(event, folder, *, public_video=False, require_results=False):
     session = json.loads((folder / "session.json").read_text(encoding="utf-8-sig"))
     require(isinstance(session, dict) and session.get("mode") in ("live", "web-only"),
@@ -291,10 +349,7 @@ def import_run(event, folder, *, public_video=False, require_results=False):
         updated["youtube"] = url
     results = folder / "results.txt"
     if require_results or results.exists() or session.get("results_file"):
-        standings = read_results(results, ggs_id)
-        require(not event.get("results") or event["results"] == standings,
-                "登録済みの結果と異なります。訂正する場合は patch で results を更新してください")
-        updated["results"] = standings
+        merge_results(updated, folder, ggs_id)
     return updated
 
 

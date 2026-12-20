@@ -18,6 +18,10 @@ async function test(browser, locale, width) {
   const standings = page.locator('table.score');
   const ids = await standings.locator('tbody a').allTextContents();
   assert.equal(ids.length, 14);
+  assert.deepEqual((await standings.locator('thead th').allTextContents()).slice(-2),
+    [ja ? '勝ち点' : 'Points', 'BF']);
+  assert.doesNotMatch(await standings.innerText(), /平均石差|disc difference/i);
+  assert.equal(await standings.locator('tbody tr').nth(9).locator('td').last().innerText(), '0.5130');
   await fits();
   await standings.locator('a[href="#player/egrcd"]').click();
   const history = page.locator('#history');
@@ -26,7 +30,7 @@ async function test(browser, locale, width) {
   assert.equal(await page.locator('#history + #machines').count(), 1);
   assert.match(await page.locator('#machines').innerText(), /i7-14700KF/);
   assert.equal(await history.locator('h2').innerText(), ja ? '大会成績' : 'Tournament results');
-  assert.deepEqual(await history.locator('td div').allTextContents(), ['3 / 14','31','70','3','66']);
+  assert.deepEqual(await history.locator('td div').allTextContents(), ['3 / 14','31','70','3','66','0.5097']);
   await fits();
   await history.locator('a[href="#event/2026-12"]').click();
   await standings.waitFor();

@@ -183,6 +183,42 @@ class UpdateTests(unittest.TestCase):
         self.import_run(fail=True)
         self.assertEqual(before, (self.event.read_bytes(), self.output.read_bytes()))
 
+    def test_enrich_existing_results_and_keep_details_on_legacy_retry(self):
+        (self.session / "results.txt").write_text(RESULTS, encoding="utf-8")
+        self.import_run("--require-results")
+        data = dict(tournament_id="31", bf={"PlayerA": 0.3984, "PlayerB": 0.3984, "PlayerC": 0.5781},
+                    byes={}, matchups=[
+                        dict(a="PlayerA", b="PlayerB", wins=0, draws=1, losses=0),
+                        dict(a="PlayerA", b="PlayerC", wins=1, draws=0, losses=0),
+                        dict(a="PlayerC", b="PlayerB", wins=0, draws=0, losses=1)])
+        file = self.session / "web-results.json"
+        file.write_text(json.dumps(data), encoding="utf-8")
+        self.import_run("--require-results")
+        before = self.event.read_bytes(), self.output.read_bytes()
+        self.assertEqual(self.load()["matchups"], data["matchups"])
+        self.assertEqual(self.feed()[0][0]["results"][0]["bf"], 0.3984)
+        self.import_run("--require-results")
+        file.write_text(json.dumps({**data, "bf": {"PlayerA": 0.1}}), encoding="utf-8")
+        self.import_run(fail=True)
+        file.unlink()
+        self.import_run("--require-results")
+        self.assertEqual(before, (self.event.read_bytes(), self.output.read_bytes()))
+
+    def test_validate_matchups_and_byes_before_writing(self):
+        (self.session / "results.txt").write_text(RESULTS, encoding="utf-8")
+        file = self.session / "web-results.json"
+        before = self.event.read_bytes(), self.output.read_bytes()
+        pair = dict(a="PlayerA", b="PlayerB", wins=0, draws=1, losses=0)
+        for change in [dict(tournament_id="310"), dict(bf={"Other": 0.5}), dict(bf={"PlayerA": 2}),
+                       dict(byes={"PlayerC": 1}), dict(matchups=[pair]), dict(matchups=[pair, pair]),
+                       dict(matchups=[pair, {**pair, "a": "PlayerB", "b": "PlayerA"}]),
+                       dict(matchups=[{**pair, "a": "Other"}]), dict(matchups=[{**pair, "wins": -1}]),
+                       dict(matchups=[{**pair, "a": "PlayerB"}]), dict(private="no")]:
+            with self.subTest(change=change):
+                file.write_text(json.dumps({"tournament_id": "31", **change}), encoding="utf-8")
+                self.import_run("--require-results", fail=True)
+                self.assertEqual(before, (self.event.read_bytes(), self.output.read_bytes()))
+
     def test_web_only_import_never_adds_video(self):
         self.meta["mode"] = "web-only"
         self.import_run("--public-video", fail=True)
