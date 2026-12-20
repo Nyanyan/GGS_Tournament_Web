@@ -22,6 +22,52 @@ async function test(browser, locale, width) {
     [ja ? '勝ち点' : 'Points', 'BF']);
   assert.doesNotMatch(await standings.innerText(), /平均石差|disc difference/i);
   assert.equal(await standings.locator('tbody tr').nth(9).locator('td').last().innerText(), '0.5130');
+  assert.ok(await standings.evaluate(el => el.parentElement.scrollWidth === el.parentElement.clientWidth));
+  const table = page.locator('.matchups');
+  assert.deepEqual(await table.locator('thead a').allTextContents(), ids);
+  assert.deepEqual(await table.locator('tbody a').allTextContents(), ids);
+  assert.equal(await table.locator('thead th').last().innerText(), ja ? '全体' : 'Overall');
+  const records = await table.locator('tbody tr').evaluateAll(rows => rows.map(tr =>
+    [...tr.querySelectorAll('td')].map(cell => ({
+      counts: cell.firstChild?.textContent.split('–').map(Number),
+      rate: cell.querySelector('small')?.textContent,
+      balance: cell.className,
+    }))));
+  assert.equal(records.length, 14);
+  assert.deepEqual(records[0][1], {counts:[3,5,0], rate:'68.8%', balance:'positive'});
+  assert.deepEqual(records[0][14], {counts:[35,68,1], rate:'66.3%', balance:'positive'});
+  for (const [i, row] of records.entries()) {
+    const totals = [0, 0, 0];
+    assert.equal(row.length, 15);
+    for (const [j, cell] of row.entries()) {
+      if (i === j) {
+        assert.equal(cell.balance, 'self');
+        continue;
+      }
+      const [w,d,l] = cell.counts;
+      assert.equal(cell.rate, (100 * (w + d / 2) / (w+d+l)).toFixed(1) + '%');
+      assert.equal(cell.balance, w === l ? 'even' : w > l ? 'positive' : 'negative');
+      if (j < ids.length) {
+        assert.deepEqual(records[j][i].counts, [l,d,w]);
+        cell.counts.forEach((n,k) => { totals[k] += n; });
+      }
+    }
+    assert.deepEqual(row.at(-1).counts, totals);
+  }
+  if (width < 700) {
+    const first = table.locator('tbody th').first();
+    const left = (await first.boundingBox()).x;
+    await table.evaluate(el => { el.parentElement.scrollLeft = el.scrollWidth; });
+    assert.equal((await first.boundingBox()).x, left);
+    assert.ok(await table.locator('thead th').last().evaluate(el => el.getBoundingClientRect().right <= innerWidth));
+  } else {
+    assert.ok(await table.evaluate(el => el.parentElement.scrollWidth === el.parentElement.clientWidth));
+  }
+  await standings.locator('a[href="#rules/ranking"]').click();
+  await page.locator('#ranking').waitFor();
+  assert.match(await page.locator('#ranking').innerText(), /Break Fraction/);
+  await page.goto(url + '#event/2026-12');
+  await standings.waitFor();
   await fits();
   await standings.locator('a[href="#player/egrcd"]').click();
   const history = page.locator('#history');
@@ -30,10 +76,14 @@ async function test(browser, locale, width) {
   assert.equal(await page.locator('#history + #machines').count(), 1);
   assert.match(await page.locator('#machines').innerText(), /i7-14700KF/);
   assert.equal(await history.locator('h2').innerText(), ja ? '大会成績' : 'Tournament results');
-  assert.deepEqual(await history.locator('td div').allTextContents(), ['3 / 14','31','70','3','66','0.5097']);
+  const december = history.locator('tr').filter({has: page.locator('a[href="#event/2026-12"]')});
+  assert.deepEqual(await december.locator('td div').allTextContents(), ['3 / 14','31','70','3','66','0.5097']);
   await fits();
   await history.locator('a[href="#event/2026-12"]').click();
   await standings.waitFor();
+  await table.locator('thead a').first().click();
+  await history.waitFor();
+  assert.equal(await history.locator('a[href="#event/2026-12"]').count(), 1);
   await page.goto(url + '#players');
   const people = page.locator('.participants .player-link');
   await people.first().waitFor();
@@ -41,9 +91,9 @@ async function test(browser, locale, width) {
   for (const id of ids) assert.ok(paths.includes('#player/' + id), id);
   await page.locator('.player-link[href="#player/Nikque"]').click();
   await history.waitFor();
-  assert.equal(await page.locator('h1').innerText(), 'Nikque');
-  assert.equal(await history.locator('a').first().getAttribute('href'), '#event/2026-12');
+  assert.equal(await history.locator('a[href="#event/2026-12"]').count(), 1);
   await page.evaluate(() => {
+    window.tournaments = window.tournaments.filter(event => event.id === '2026-12');
     window.tournaments.push({id: '2027-03', month: '2027-03', start: '2027-03-01T17:00:00+09:00',
       results: [{name:'nikque', playerId:'Nikque', rank:1, wins:1, draws:0, losses:0}]});
   });
@@ -59,7 +109,8 @@ async function test(browser, locale, width) {
   const browser = await chromium.launch({channel: 'chrome'});
   try {
     await test(browser, 'ja-JP', 1280);
-    await test(browser, 'en-US', 360);
+    await test(browser, 'ja-JP', 360);
+    await test(browser, 'en-US', 320);
     console.log('Results and player history OK');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

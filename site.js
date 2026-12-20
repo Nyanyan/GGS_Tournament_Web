@@ -326,7 +326,7 @@ function rankingRules() {
       'For each match, average your share of the discs and your opponent’s win rate in the tournament. Your BF is the average of these values over all your matches. If you played an opponent three times, their win rate counts three times.')}</p>
     <p>${t('勝率は（勝ち数 ＋ 引き分け数 × 0.5）÷ 試合数です。不戦勝は勝ち点に1点を加え、勝率とBFの計算からは除きます。',
       'Win rate is (wins + 0.5 × draws) ÷ matches played. A bye earns 1 point and is excluded from both win rate and BF.')}</p>
-    <p>${t('上の例でプレイヤーAが取った石は2局で128石中66石です。プレイヤーBの大会での勝率が60%なら、Aのこの試合の値は（66 ÷ 128 ＋ 0.60）÷ 2 ＝ 0.5578125 です。',
+    <p>${t('上の例でプレイヤーAが取った石は、2局合わせて128石中66石です。プレイヤーBの最終勝率が60%なら、この試合でのAの値は（66 ÷ 128 ＋ 0.60）÷ 2 ＝ 0.5578125 です。',
       'In the example above, Player A took 66 of the 128 discs across both games. If Player B finished the tournament with a 60% win rate, this match contributes (66 ÷ 128 + 0.60) ÷ 2 = 0.5578125 to A’s average.')}</p>`;
 }
 
@@ -406,13 +406,58 @@ const points = row => row.points ?? row.wins + row.draws / 2;
 const bf = row => row.bf == null ? '–' : row.bf.toFixed(4);
 
 function standings(event) {
-  const columns = t(['順位','GGS ID','勝','分','敗','勝ち点','BF'], ['Rank','GGS ID','W','D','L','Points','BF']);
+  const columns = t(['順位','GGS ID','勝','分','敗','勝ち点'], ['Rank','GGS ID','W','D','L','Points']);
+  columns.push('<a href="#rules/ranking" title="Break Fraction">BF</a>');
   return `<h2>${labels().results}</h2><div class="table-wrap"><table class="score">
     <thead><tr>${columns.map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead>
     <tbody>${event.results.map(row =>
       `<tr><td>${row.rank}</td><th scope="row">${resultLink(row)}</th><td>${row.wins}</td><td>${row.draws}</td>
       <td>${row.losses}</td><td><strong>${points(row)}</strong></td><td>${bf(row)}</td></tr>`).join('')}</tbody>
   </table></div>`;
+}
+
+function recordCell(record) {
+  if (!record) return '<td>–</td>';
+  const {wins, draws, losses} = record;
+  const played = wins + draws + losses;
+  if (!played) return '<td>–</td>';
+  const rate = (100 * (wins + draws / 2) / played).toFixed(1);
+  const balance = wins > losses ? 'positive' : wins < losses ? 'negative' : 'even';
+  return `<td class="${balance}">${wins}–${draws}–${losses}<small>${rate}%</small></td>`;
+}
+
+function matchupTable(event) {
+  if (!event.matchups?.length) return '';
+  const players = event.results;
+  const records = new Map(players.map(p => [p.name, new Map()]));
+  for (const match of event.matchups) {
+    const {a, b, wins, draws, losses} = match;
+    records.get(a).set(b, match);
+    records.get(b).set(a, {wins: losses, draws, losses: wins});
+  }
+  const byes = players.some(row => row.byes) ? t('不戦勝は含みません。', ' Byes are excluded.') : '';
+  const title = t('対戦表', 'Head-to-head results');
+  return `<section id="matchups">
+    <h2>${title}</h2>
+    <p>${t('左のAIから見た勝・分・敗と勝率です。引き分けは0.5勝として計算します。',
+      'Each row shows wins, draws, losses and win rate against the engine at the top of each column. A draw counts as half a win.')}${byes}</p>
+    <div class="key"><span class="positive">${t('勝ち越し', 'Winning record')}</span>
+      <span class="even">${t('五分', 'Even')}</span>
+      <span class="negative">${t('負け越し', 'Losing record')}</span></div>
+    <div class="table-wrap" role="region" aria-label="${title}" tabindex="0">
+      <table class="matchups">
+        <thead><tr><th scope="col">GGS ID</th>
+          ${players.map(p => `<th scope="col">${resultLink(p)}</th>`).join('')}
+          <th scope="col">${t('全体', 'Overall')}</th>
+        </tr></thead>
+        <tbody>${players.map(p => `<tr>
+          <th scope="row"><span>${p.rank}</span> ${resultLink(p)}</th>
+          ${players.map(q => p === q ? '<td class="self"></td>' : recordCell(records.get(p.name).get(q.name))).join('')}
+          ${recordCell({...p, wins: p.wins - (p.byes || 0)})}
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>
+  </section>`;
 }
 
 function websiteLink(name, url) {
@@ -451,7 +496,7 @@ function participantTable(players) {
     const latest = documentsFor(p)[0];
     const machine = p.machines?.[0];
     return [
-      p.ggs ? copy(p.ggs) : '–',
+      p.ggs ? `<a href="#${playerPath(p)}">${copy(p.ggs)}</a>` : '–',
       p.name ? name : '–',
       p.author ? copy(p.author) : '–',
       machine ? copy(machine.spec) : '–',
@@ -512,7 +557,7 @@ function entryInfo(event) {
 
 function eventPage(event) {
   const state = phase(event);
-  const result = state === 'finished' ? standings(event)
+  const result = state === 'finished' ? standings(event) + matchupTable(event)
     : state === 'ongoing' ? `<p>${status(event)}</p>` : '';
   const details = result + '<!--broadcast-->' + overview(event);
   if (event.external) return details;
@@ -536,7 +581,7 @@ function rulesPage() {
     <p>${t('上限が8スレッドなら、<strong>2局合わせて最大8スレッド</strong>です。配分は自由です。各局に4スレッドずつでも、1局目に2スレッド、2局目に6スレッドでも構いません。',
       'With an 8-thread limit, you can use <strong>up to 8 threads across both games combined</strong>. Split them however you like, for example 4 per game, or 2 in Game 1 and 6 in Game 2.')}</p>
     ${scoring()}
-    ${rankingRules()}
+    <section id="ranking">${rankingRules()}</section>
     ${synchroFlow()}
     <p><a href="#schedule">${labels().schedule}</a></p>`;
 }
@@ -585,7 +630,7 @@ function showContent(html, event) {
 }
 
 function render(keepPosition = false) {
-  const route = location.hash.slice(1) || 'home';
+  const route = location.hash === '#rules/ranking' ? 'rules' : location.hash.slice(1) || 'home';
   const ordered = [...tournaments].sort((a,b) => Date.parse(a.start || a.month) - Date.parse(b.start || b.month));
   const ongoing = [], next = [], past = [];
   for (const item of ordered) {
@@ -595,7 +640,7 @@ function render(keepPosition = false) {
     else next.push(item);
   }
   past.reverse();
-  const event = ordered.find(e => ['', '/players', '/entry', '/video'].some(s => route === 'event/' + e.id + s));
+  const event = ordered.find(e => ['', '/players', '/entry', '/video', '/matchups'].some(s => route === 'event/' + e.id + s));
   const isHome = route === 'home';
   const player = route.startsWith('player/') && window.playerDirectory.find(p =>
     ['', '/history', '/documents', '/machines'].some(suffix => route === playerPath(p) + suffix));
@@ -621,8 +666,9 @@ function render(keepPosition = false) {
   if (!keepPosition) {
     main.focus({preventScroll: true});
     const section = route.split('/')[2];
-    const target = player ? document.getElementById(section)
-      : event && document.getElementById({players: 'entrants', entry: 'registration', video: 'video'}[section]);
+    const target = location.hash === '#rules/ranking' ? document.getElementById('ranking')
+      : player ? document.getElementById(section)
+      : event && document.getElementById({players: 'entrants', entry: 'registration', video: 'video', matchups: 'matchups'}[section]);
     if (target) target.scrollIntoView();
     else window.scrollTo(0,0);
   }

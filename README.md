@@ -78,7 +78,9 @@ python tools/update.py check
 
 ### YouTube配信と大会結果
 
-公開配信のURLは `youtube` に `https://www.youtube.com/watch?v=動画ID` の形で保存します。ホームの「配信を見る」から大会ページの動画に移動できます。終了後も順位表の下で同じ動画を再生できます。[大会結果](https://othello-tournament.nyanyan.dev/#results) には直近の動画を表示します。
+公開配信のURLは `youtube` に `https://www.youtube.com/watch?v=動画ID` の形で保存します。ホームの「配信を見る」から大会ページの動画に移動できます。終了後も順位表・対戦表の下で同じ動画を再生できます。[大会結果](https://othello-tournament.nyanyan.dev/#results) には終了した大会のうち直近の動画を表示します。
+
+大会ページの「BF」から計算方法に、順位表や対戦表のGGS IDから参加者の詳細に移動できます。対戦表へ直接リンクする場合は `#event/2026-12/matchups` のように指定してください。右端の全体成績と各組の勝率は、不戦勝を除き引き分けを0.5勝として計算します。
 
 公開サイトでは開始1時間前から開始24時間後まで、結果が未登録の間は表示中のタブで約30秒ごとに変更を確認します。pushからPagesの反映までの時間もかかります。
 
