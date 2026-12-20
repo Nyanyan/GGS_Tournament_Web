@@ -356,9 +356,17 @@ tbody tr:nth-child(even) { background: var(--table-stripe) }
 .games-nav { display: flex; flex-wrap: wrap; gap: .6em 1.2em; margin: .8em 0 1em }
 .games-count { color: #494f53; margin: .4em 0 .8em }
 .outcome { display: inline-block; padding: .05em .45em; border-radius: 3px; font-size: .875rem; font-weight: bold; margin-right: .35em }
-.outcome.positive { color: #104927; background: #d7f1df }
-.outcome.negative { color: #792524; background: #fbe0df }
-.outcome.even { color: #333; background: var(--table-heading) }
+.outcome.positive { color: #104927; background: #b8e6c8 }
+.outcome.negative { color: #792524; background: #f6c4c2 }
+.outcome.even { color: #333; background: #dde4ea }
+.games-table tbody tr.positive { background: #d7f1df }
+.games-table tbody tr.positive th, .games-table tbody tr.positive td { background: #d7f1df }
+.games-table tbody tr.negative { background: #fbe0df }
+.games-table tbody tr.negative th, .games-table tbody tr.negative td { background: #fbe0df }
+.games-table tbody tr.even { background: #f4f6f8 }
+.games-table tbody tr.even th, .games-table tbody tr.even td { background: #f4f6f8 }
+.board-scores { color: #494f53; white-space: nowrap }
+.ggf-cell { display: flex; flex-wrap: wrap; gap: .35em }
 button.copy-ggf {
   font: inherit;
   font-size: .875rem;

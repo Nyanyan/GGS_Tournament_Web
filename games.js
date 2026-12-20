@@ -563,19 +563,48 @@ function updateViewerDOM() {
   }
 }
 
-function gameResultBadge(game, perspective = null) {
-  const diff = finalBlackDiff(game);
-  const scoreText = `● ${game.fb} – ${game.fw} ○`;
-  if (!perspective) {
-    if (diff > 0) return `${scoreText} <small>(${escapeHTML(game.b)} ${t('勝', 'W')})</small>`;
-    if (diff < 0) return `${scoreText} <small>(${escapeHTML(game.w)} ${t('勝', 'W')})</small>`;
-    return `${scoreText} <small>(${t('分', 'D')})</small>`;
+function groupMatches(filtered) {
+  const byId = new Map(filtered.map(g => [g.id, g]));
+  const seen = new Set();
+  const matches = [];
+  for (const g of filtered) {
+    if (seen.has(g.id)) continue;
+    seen.add(g.id);
+    const partner = g.pair ? byId.get(g.pair) : null;
+    if (partner && !seen.has(partner.id)) {
+      seen.add(partner.id);
+      const pair = [g, partner].sort((a, b) => a.mid.localeCompare(b.mid, undefined, {numeric: true}));
+      matches.push(pair);
+    } else {
+      matches.push([g]);
+    }
   }
-  const pIsBlack = game.b === perspective;
-  const pDiff = pIsBlack ? diff : -diff;
-  const outcome = pDiff > 0 ? t('勝', 'W') : pDiff < 0 ? t('敗', 'L') : t('分', 'D');
-  const cls = pDiff > 0 ? 'positive' : pDiff < 0 ? 'negative' : 'even';
-  return `<span class="outcome ${cls}">${outcome}</span> ${scoreText}`;
+  return matches;
+}
+
+function matchResultHTML(pair, p0, p1, perspective) {
+  let s0 = 0, s1 = 0, diff = 0;
+  const parts = pair.map(gm => {
+    const p0Black = gm.b === p0;
+    const g0 = p0Black ? gm.fb : gm.fw;
+    const g1 = p0Black ? gm.fw : gm.fb;
+    s0 += g0;
+    s1 += g1;
+    diff += p0Black ? finalBlackDiff(gm) : -finalBlackDiff(gm);
+    return `${p0Black ? '●' : '○'}${g0}–${g1}`;
+  });
+  const detail = pair.length === 2 ? ` <small class="board-scores">(${parts.join(' / ')})</small>` : '';
+  if (!perspective) {
+    const winner = diff > 0 ? `${escapeHTML(p0)} ${t('勝', 'W')}`
+      : diff < 0 ? `${escapeHTML(p1)} ${t('勝', 'W')}` : t('分', 'D');
+    return {rowClass: '', html: `<strong>${s0}–${s1}</strong> <small>(${winner})</small>${detail}`};
+  }
+  const rowClass = diff > 0 ? 'positive' : diff < 0 ? 'negative' : 'even';
+  const outcome = diff > 0 ? t('勝', 'W') : diff < 0 ? t('敗', 'L') : t('分', 'D');
+  return {
+    rowClass,
+    html: `<span class="outcome ${rowClass}">${outcome}</span><strong>${s0}–${s1}</strong>${detail}`,
+  };
 }
 
 function gamesListPage(event, games, playerA, playerB) {
@@ -592,20 +621,37 @@ function gamesListPage(event, games, playerA, playerB) {
     return `${back}<p>${t('該当する棋譜が見つかりませんでした。', 'No matching game records found.')}</p>`;
   }
 
-  const pairIds = new Set(filtered.filter(g => g.pair).map(g => [g.id, g.pair].sort().join('-')));
-  const summary = pairIds.size
-    ? t(`${filtered.length}局（シンクロ${pairIds.size}試合を含む）`, `${filtered.length} games (${pairIds.size} synchro matches)`)
+  const matches = groupMatches(filtered);
+  const synchroCount = matches.filter(m => m.length === 2).length;
+  const summary = synchroCount
+    ? t(`${matches.length}試合（計${filtered.length}局）`, `${matches.length} matches (${filtered.length} games)`)
     : t(`${filtered.length}局`, `${filtered.length} games`);
 
-  const headings = t(['対局（黒 vs 白）', '結果', '手数', 'GGF'], ['Game (Black vs White)', 'Result', 'Moves', 'GGF']);
-  const rows = filtered.map(g => {
-    const label = `● ${escapeHTML(g.b)} vs ○ ${escapeHTML(g.w)}`;
-    const link = `<a href="#event/${event.id}/game/${encodeURIComponent(g.id)}">${label}</a>`;
-    const copyBtn = `<button type="button" class="copy-ggf" data-event="${escapeHTML(event.id)}" data-game="${escapeHTML(g.id)}">${t('コピー', 'Copy')}</button>`;
-    return [link, gameResultBadge(g, playerA && !playerB ? playerA : null), String(g.m.length), copyBtn];
-  });
+  const perspective = playerA || null;
+  const headings = t(['対局', '結果', 'GGF'], ['Match', 'Result', 'GGF']);
+  const rowsHTML = matches.map(pair => {
+    const p0 = perspective || pair[0].b;
+    const p1 = pair[0].b === p0 ? pair[0].w : pair[0].b;
+    const label = `${escapeHTML(p0)} vs ${escapeHTML(p1)}`;
+    const link = `<a href="#event/${event.id}/game/${encodeURIComponent(pair[0].id)}">${label}</a>`;
+    const {rowClass, html: resultHTML} = matchResultHTML(pair, p0, p1, perspective);
+    const ggfHTML = pair.length === 2
+      ? `<div class="ggf-cell">${pair.map((g, idx) =>
+          `<button type="button" class="copy-ggf" data-event="${escapeHTML(event.id)}" data-game="${escapeHTML(g.id)}">${t(`盤${idx + 1}`, `Board ${idx + 1}`)}</button>`
+        ).join('')}</div>`
+      : `<button type="button" class="copy-ggf" data-event="${escapeHTML(event.id)}" data-game="${escapeHTML(pair[0].id)}">${t('コピー', 'Copy')}</button>`;
+    const cells = [link, resultHTML, ggfHTML];
+    const clsAttr = rowClass ? ` class="${rowClass}"` : '';
+    return `<tr${clsAttr}>${cells.map((cell, i) =>
+      i === 0 ? `<th scope="row">${cell}</th>`
+        : `<td><span aria-hidden="true">${headings[i]}</span><div>${cell}</div></td>`
+    ).join('')}</tr>`;
+  }).join('');
 
-  return `${back}<p class="games-count">${summary}</p>${listing(headings, rows, 'games-table')}`;
+  return `${back}<p class="games-count">${summary}</p><table class="listing games-table">
+    <thead><tr>${headings.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>
+    <tbody>${rowsHTML}</tbody>
+  </table>`;
 }
 
 function gameViewerPage(event, games, gameId) {

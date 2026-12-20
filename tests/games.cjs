@@ -33,7 +33,11 @@ async function test(browser, locale, width) {
   await page.locator('.games-table').waitFor();
   assert.equal(await page.evaluate(() => location.hash), '#event/2026-12/games/egrcd');
   const egrcdRows = await page.locator('.games-table tbody tr').count();
-  assert.ok(egrcdRows >= 100, 'Expected >= 100 games for egrcd, got ' + egrcdRows);
+  assert.ok(egrcdRows >= 80 && egrcdRows <= 110, 'Expected grouped match rows (~90-104) for egrcd, got ' + egrcdRows);
+  const posBg = await page.locator('.games-table tbody tr.positive td').first().evaluate(el => getComputedStyle(el).backgroundColor);
+  assert.equal(posBg, 'rgb(215, 241, 223)');
+  const negBg = await page.locator('.games-table tbody tr.negative td').first().evaluate(el => getComputedStyle(el).backgroundColor);
+  assert.equal(negBg, 'rgb(251, 224, 223)');
   await fits('games-list-overall');
 
   // 2. Test GGF copy from list
@@ -52,7 +56,8 @@ async function test(browser, locale, width) {
   await page.locator('.games-table').waitFor();
   assert.equal(await page.evaluate(() => location.hash), '#event/2026-12/games/egrcd/virtuost');
   const h2hRows = await page.locator('.games-table tbody tr').count();
-  assert.equal(h2hRows, 16);
+  assert.equal(h2hRows, 8);
+  assert.equal(await page.locator('.games-table tbody tr').first().locator('.copy-ggf').count(), 2);
   const allNames = await page.locator('.games-table tbody tr').allInnerTexts();
   for (const rowText of allNames) {
     assert.match(rowText, /egrcd/);
