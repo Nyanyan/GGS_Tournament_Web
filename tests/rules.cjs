@@ -27,6 +27,15 @@ async function test(browser, locale, width) {
     assert.doesNotMatch(text, /小数|decimal places/);
   };
   await checkFormulas();
+  const checkClockFormat = async () => {
+    const text = await page.locator('#clock-format').innerText();
+    assert.match(text, /持ち時間の表記方法|Clock notation/);
+    assert.match(text, /1:00\/0:20\/0:10/);
+    assert.match(text, /15:00\/\/2:00/);
+    assert.match(text, /ソフトタイムアウト|soft timeout/);
+    assert.match(text, /ハードタイムアウト|hard timeout/);
+  };
+  await checkClockFormat();
   assert.equal(await boards.count(), 2);
   const timing = page.locator('.timing');
   const games = locale.startsWith('ja') ? ['1局目','2局目'] : ['Game 1','Game 2'];
@@ -57,6 +66,7 @@ async function test(browser, locale, width) {
   assert.deepEqual(await counts(), first);
   await page.locator('#language').click();
   await checkFormulas();
+  await checkClockFormat();
   assert.equal(await page.locator('.last-move').count(), 2);
   await fits();
   for (let ply = 2; ply <= 50; ply++) {

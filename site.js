@@ -671,6 +671,39 @@ function eventPage(event) {
     </section>`;
 }
 
+function clockNotation() {
+  const rows = [
+    [
+      `<code>1:00</code><br>${t('初期持ち時間', 'Initial time')} (<code>ini</code>)`,
+      t('対局開始時の持ち時間です。この例では1分です。',
+        'Time on the clock at the start of the game (1 minute in this example).'),
+    ],
+    [
+      `<code>0:20</code><br>${t('加算時間', 'Increment')} (<code>inc</code>)`,
+      t('1手打つごとに持ち時間へ加えられる時間です。この例では20秒です。加算がない場合は <code>15:00//2:00</code> のように中央を空にして表すことがあります。',
+        'Time added to the clock after each move (20 seconds in this example). When there is no increment, the middle field may be left blank, as in <code>15:00//2:00</code>.'),
+    ],
+    [
+      `<code>0:10</code><br>${t('追加時間', 'Extension')} (<code>ext</code>)`,
+      t('初期持ち時間を使い切ったあとに与えられる追加時間です。この例では10秒です。',
+        'Extra time granted after the initial time runs out (10 seconds in this example).'),
+    ],
+  ];
+  return `<section id="clock-format">
+    <h2>${t('持ち時間の表記方法', 'Clock notation')}</h2>
+    <p>${t('GGSでは、対局の持ち時間をスラッシュで区切った <code>初期持ち時間/加算時間/追加時間</code>（各項目は <code>[[HH:]MM:]SS</code> 形式）で表します。たとえば <code>1:00/0:20/0:10</code> は次のように読みます。',
+      'On GGS, a game clock is written as <code>initial/increment/extension</code> separated by slashes, with each time in <code>[[HH:]MM:]SS</code> format. For example, <code>1:00/0:20/0:10</code> means:')}</p>
+    <table class="details"><tbody>${rows.map(([label, value]) =>
+      `<tr><th scope="row">${label}</th><td>${value}</td></tr>`).join('')}</tbody></table>
+    <p>${t('オセロでは追加時間が設定されていると、初期持ち時間を使い切っても即座に終局せず、追加時間を使って最後まで打ち続けられます（ソフトタイムアウト）。ただし、先に初期持ち時間を切らした側は盤面で勝っていても最小石差の負け扱いとなり、追加時間も使い切るとその場で最大石差の敗戦（ハードタイムアウト）になります。追加時間が0のときは、初期持ち時間切れで即座にハードタイムアウトです。',
+      'In Othello, when extension time is set, running out of initial time does not end the game immediately: the player enters extension time to finish the game (soft timeout), but the first player to time out cannot score better than a minimal loss even if ahead on the board. Running out of extension time (or having 0 extension time) causes a hard timeout and an immediate maximal loss.')}</p>
+    <p>${t('完全な書式は <code>[ini[,[N]m1]]/[inc[,[N]m2]]/[ext[,[N]m3]]</code> です。カンマの後ろに手数 <code>m</code> を付けると手数ごとの適用を指定できます（加算時間は <code>m2</code> 手ごと、省略時は1手ごと）。<code>N</code> を付けると、初期持ち時間切れを負けにしない（<code>ini</code>）、消費時間までを上限に加算するブロンスタイン方式にする（<code>inc</code>）、残り時間を引き継がず追加時間にリセットする（<code>ext</code>）動作になります。',
+      'The full syntax is <code>[ini[,[N]m1]]/[inc[,[N]m2]]/[ext[,[N]m3]]</code>. A move count <code>m</code> after a comma sets how many moves the period covers (for increment, every <code>m2</code> moves, defaulting to 1). Prefixing it with <code>N</code> disables the soft-timeout loss on initial time (<code>ini</code>), caps increment at the time spent as in a Bronstein clock (<code>inc</code>), or resets the clock to the extension time instead of adding it (<code>ext</code>).')}</p>
+    <p class="source"><a href="https://skatgame.net/mburo/ggs/">${t('GGS公開ソース（2026年12月版）', 'GGS source code (December 2026)')}</a>
+      <code>GAME_Clock::parse</code> / <code>GAME_Clock::update</code> / <code>GAME_Clock::print</code> / <code>Service/Othello/msg/clock</code></p>
+  </section>`;
+}
+
 function rulesPage() {
   return `${synchro()}
     <h2>${t('並列化数', 'Thread limit')}</h2>
@@ -681,6 +714,7 @@ function rulesPage() {
     ${scoring()}
     <section id="ranking">${rankingRules()}</section>
     ${synchroFlow()}
+    ${clockNotation()}
     <p><a href="#schedule">${labels().schedule}</a></p>`;
 }
 
