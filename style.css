@@ -128,6 +128,24 @@ tbody tr:nth-child(even) { background: var(--table-stripe) }
 .details { width: 100% }
 .details th { width: 32% }
 .participants td { overflow-wrap: anywhere }
+.player-search { margin: 1em 0 .5em }
+.player-search label { display: block; font-size: .9375rem; font-weight: bold; color: var(--deep-blue); margin-bottom: .35em }
+.search-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5em .85em }
+.player-search input {
+  flex: 1 1 18rem;
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+  padding: .45em .7em;
+  border: 1px solid #b5c3cc;
+  border-radius: 3px;
+  background: white;
+  color: inherit;
+}
+.player-search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent) }
+.player-search output { font-size: .9375rem; color: #494f53; font-variant-numeric: tabular-nums; white-space: nowrap }
+.player-search output:empty { display: none }
+.search-empty { color: #494f53; margin: 1.2em 0 }
 .documents { padding-left: 1.3em }
 #machines time { white-space: nowrap }
 #history table { width: 100% }

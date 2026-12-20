@@ -535,6 +535,74 @@ function participantTable(players) {
   }), 'participants');
 }
 
+let playerQuery = '';
+
+function fieldValues(value) {
+  if (!value) return [];
+  return typeof value === 'object' ? Object.values(value) : [value];
+}
+
+function normalizeSearch(value) {
+  return String(value).normalize('NFKC').toLowerCase();
+}
+
+function matchesPlayer(player, terms) {
+  if (!terms.length) return true;
+  const text = normalizeSearch([
+    ...fieldValues(player.ggs),
+    ...fieldValues(player.name),
+    ...fieldValues(player.author),
+    ...fieldValues(player.nationality),
+  ].join(' '));
+  return terms.every(term => text.includes(term));
+}
+
+function filterPlayers(players, query) {
+  const terms = normalizeSearch(query).trim().split(/\s+/).filter(Boolean);
+  return terms.length ? players.filter(p => matchesPlayer(p, terms)) : players;
+}
+
+function playerSearchSummary(filteredCount, totalCount, query) {
+  if (!query.trim()) return '';
+  return t(`${filteredCount} / ${totalCount}件`, `${filteredCount} of ${totalCount}`);
+}
+
+function playersResults(players, query) {
+  const filtered = filterPlayers(players, query);
+  if (!players.length) return participantTable(players);
+  if (!filtered.length) return `<p class="search-empty">${t('条件に一致する参加者はいません。', 'No matching participants found.')}</p>`;
+  return participantTable(filtered);
+}
+
+function playersPage(players) {
+  if (!players.length) return participantTable(players);
+  const filtered = filterPlayers(players, playerQuery);
+  const summary = playerSearchSummary(filtered.length, players.length, playerQuery);
+  return `<div class="player-search" role="search">
+      <label for="player-search">${t('参加者を検索', 'Search participants')}</label>
+      <div class="search-controls">
+        <input id="player-search" type="search" value="${escapeHTML(playerQuery)}"
+          placeholder="${t('GGS ID・AI名・作者・国籍で検索', 'Search by GGS ID, engine, developer, or nationality')}"
+          autocomplete="off">
+        <output for="player-search" aria-live="polite">${summary}</output>
+      </div>
+    </div>
+    <div id="player-results">${playersResults(players, playerQuery)}</div>`;
+}
+
+main.addEventListener('input', event => {
+  const input = event.target.closest('#player-search');
+  if (!input) return;
+  playerQuery = input.value;
+  const results = main.querySelector('#player-results');
+  if (results) results.innerHTML = playersResults(window.playerDirectory, playerQuery);
+  const output = main.querySelector('.player-search output');
+  if (output) {
+    const filtered = filterPlayers(window.playerDirectory, playerQuery);
+    output.textContent = playerSearchSummary(filtered.length, window.playerDirectory.length, playerQuery);
+  }
+});
+
 function tournamentHistory(player, past) {
   const rows = [];
   for (const event of past) {
@@ -674,6 +742,7 @@ function render(keepPosition = false) {
   const isHome = route === 'home';
   const player = route.startsWith('player/') && window.playerDirectory.find(p =>
     ['', '/history', '/documents', '/machines'].some(suffix => route === playerPath(p) + suffix));
+  if (!keepPosition && route !== 'players' && !player) playerQuery = '';
   const title = player ? copy(player.name || player.ggs)
     : event ? eventName(event) : labels()[route] || t('ページが見つかりません','Page not found');
   document.documentElement.lang = language;
@@ -687,7 +756,7 @@ function render(keepPosition = false) {
     if (route === 'results') body = archive(past) + '<!--broadcast-->';
     if (route === 'entry') body = entryPage();
     if (route === 'rules') body = rulesPage();
-    if (route === 'players') body = participantTable(window.playerDirectory);
+    if (route === 'players') body = playersPage(window.playerDirectory);
     if (player) body = playerPage(player, past);
     const broadcast = route === 'results' ? past.find(e => e.youtube) : event;
     showContent(`<h1>${title}</h1>${body}`, broadcast);
