@@ -15,30 +15,37 @@ async function test(browser, locale, width) {
   const fits = async () => assert.ok(await page.evaluate(() =>
     document.documentElement.scrollWidth === innerWidth), locale + ' at ' + width);
   await page.goto(url + '#event/2026-12');
-  const standings = page.locator('table.score');
-  const ids = await standings.locator('tbody a').allTextContents();
+  const table = page.locator('table.matchups');
+  assert.equal(await page.locator('table.matchups, table.score').count(), 1);
+  const ids = await table.locator('tbody a').allTextContents();
   assert.equal(ids.length, 14);
-  assert.deepEqual((await standings.locator('thead th').allTextContents()).slice(-2),
-    [ja ? '勝ち点' : 'Points', 'BF']);
-  assert.doesNotMatch(await standings.innerText(), /平均石差|disc difference/i);
-  assert.equal(await standings.locator('tbody tr').nth(9).locator('td').last().innerText(), '0.5130');
-  assert.ok(await standings.evaluate(el => el.parentElement.scrollWidth === el.parentElement.clientWidth));
-  const table = page.locator('.matchups');
-  assert.deepEqual(await table.locator('thead a').allTextContents(), ids);
-  assert.deepEqual(await table.locator('tbody a').allTextContents(), ids);
-  assert.equal(await table.locator('thead th').last().innerText(), ja ? '全体' : 'Overall');
+  assert.deepEqual(await table.locator('thead th').allTextContents(),
+    [ja ? '順位　GGS ID' : 'Rank　GGS ID', ja ? '全体' : 'Overall', 'BF', ...ids]);
+  const headingColor = await page.locator('.details th').first().evaluate(el => getComputedStyle(el).backgroundColor);
+  for (const selector of ['thead th', 'tbody th', 'td.even']) {
+    assert.equal(await table.locator(selector).first().evaluate(el => getComputedStyle(el).backgroundColor),
+      headingColor);
+  }
+  assert.doesNotMatch(await table.innerText(), /平均石差|disc difference/i);
+  assert.deepEqual(await table.locator('tbody th span').allTextContents(), ids.map((_,i) => String(i+1)));
+  assert.equal(await table.locator('tbody tr').nth(9).locator('td').nth(1).innerText(), '0.5130');
+  const overall = await table.locator('tbody td:nth-child(2)').evaluateAll(cells => cells.map(cell => ({
+    counts: cell.firstChild.textContent.split('–').map(Number),
+    points: parseFloat(cell.querySelector('strong').textContent),
+    rate: cell.querySelector('small').textContent.split(' / ')[1],
+  })));
+  assert.deepEqual(overall[0], {counts:[35,68,1], points:69, rate:'66.3%'});
   const records = await table.locator('tbody tr').evaluateAll(rows => rows.map(tr =>
-    [...tr.querySelectorAll('td')].map(cell => ({
+    [...tr.querySelectorAll('td:nth-child(n+4)')].map(cell => ({
       counts: cell.firstChild?.textContent.split('–').map(Number),
       rate: cell.querySelector('small')?.textContent,
       balance: cell.className,
     }))));
   assert.equal(records.length, 14);
   assert.deepEqual(records[0][1], {counts:[3,5,0], rate:'68.8%', balance:'positive'});
-  assert.deepEqual(records[0][14], {counts:[35,68,1], rate:'66.3%', balance:'positive'});
   for (const [i, row] of records.entries()) {
     const totals = [0, 0, 0];
-    assert.equal(row.length, 15);
+    assert.equal(row.length, 14);
     for (const [j, cell] of row.entries()) {
       if (i === j) {
         assert.equal(cell.balance, 'self');
@@ -47,29 +54,36 @@ async function test(browser, locale, width) {
       const [w,d,l] = cell.counts;
       assert.equal(cell.rate, (100 * (w + d / 2) / (w+d+l)).toFixed(1) + '%');
       assert.equal(cell.balance, w === l ? 'even' : w > l ? 'positive' : 'negative');
-      if (j < ids.length) {
-        assert.deepEqual(records[j][i].counts, [l,d,w]);
-        cell.counts.forEach((n,k) => { totals[k] += n; });
-      }
+      assert.deepEqual(records[j][i].counts, [l,d,w]);
+      cell.counts.forEach((n,k) => { totals[k] += n; });
     }
-    assert.deepEqual(row.at(-1).counts, totals);
+    assert.deepEqual(overall[i].counts, totals);
+    assert.equal(overall[i].points, totals[0] + totals[1] / 2);
+    assert.equal(overall[i].rate, (100 * overall[i].points / 104).toFixed(1) + '%');
   }
   if (width < 700) {
     const first = table.locator('tbody th').first();
     const left = (await first.boundingBox()).x;
     await table.evaluate(el => { el.parentElement.scrollLeft = el.scrollWidth; });
     assert.equal((await first.boundingBox()).x, left);
+    for (const selector of ['thead th','tbody tr:first-child > *']) {
+      for (const index of [1,2]) {
+        const cell = await table.locator(selector).nth(index).boundingBox();
+        assert.ok(cell.x + cell.width <= left, 'Overall and BF must scroll away');
+      }
+    }
     assert.ok(await table.locator('thead th').last().evaluate(el => el.getBoundingClientRect().right <= innerWidth));
+    await table.evaluate(el => { el.parentElement.scrollLeft = 0; });
   } else {
     assert.ok(await table.evaluate(el => el.parentElement.scrollWidth === el.parentElement.clientWidth));
   }
-  await standings.locator('a[href="#rules/ranking"]').click();
+  await table.locator('a[href="#rules/ranking"]').click();
   await page.locator('#ranking').waitFor();
   assert.match(await page.locator('#ranking').innerText(), /Break Fraction/);
   await page.goto(url + '#event/2026-12');
-  await standings.waitFor();
+  await table.waitFor();
   await fits();
-  await standings.locator('a[href="#player/egrcd"]').click();
+  await table.locator('tbody a[href="#player/egrcd"]').click();
   const history = page.locator('#history');
   await history.waitFor();
   assert.equal(await page.locator('h1').innerText(), 'Egaroucid');
@@ -82,8 +96,8 @@ async function test(browser, locale, width) {
     ja ? ['2026年12月大会','3位'] : ['December 2026 Tournament','3']);
   await fits();
   await history.locator('a[href="#event/2026-12"]').click();
-  await standings.waitFor();
-  await table.locator('thead a').first().click();
+  await table.waitFor();
+  await table.locator('thead a[href^="#player/"]').first().click();
   await history.waitFor();
   assert.equal(await history.locator('a[href="#event/2026-12"]').count(), 1);
   await page.goto(url + '#players');

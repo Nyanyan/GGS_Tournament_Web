@@ -144,6 +144,14 @@ tbody tr:nth-child(even) { background: var(--table-stripe) }
   text-wrap: pretty;
 }
 .formulas strong { color: var(--deep-blue) }
+@media (max-width: 480px) {
+  .formulas {
+    font-size: clamp(.8125rem, 3.85vw, 1rem);
+    padding: .6em;
+    word-break: keep-all;
+    overflow-wrap: normal;
+  }
+}
 .table-wrap { overflow-x: auto }
 .score { text-align: center; min-width: 65% }
 .score td, .score th { white-space: nowrap; padding-block: .15em }
@@ -153,8 +161,8 @@ tbody tr:nth-child(even) { background: var(--table-stripe) }
 #matchups .key span { padding: .12em .75em }
 #matchups .positive { color: #104927; background: #d7f1df }
 #matchups .negative { color: #792524; background: #fbe0df }
-#matchups .even { color: #343b40; background: #f2f4f5 }
-#matchups .self { background: #c8cfd3 }
+#matchups .even { color: #333; background: var(--table-heading) }
+#matchups .self { background: var(--table-line) }
 #matchups .table-wrap { max-height: 85vh; border: 1px solid var(--table-line) }
 #matchups .table-wrap:focus-visible { outline: 2px solid var(--accent) }
 .matchups {
@@ -168,24 +176,32 @@ tbody tr:nth-child(even) { background: var(--table-stripe) }
   border-spacing: 0;
 }
 .matchups th, .matchups td {
-  padding: .36em .28em;
+  padding: .36em .2em;
   border-right: 1px solid white;
   border-bottom: 1px solid white;
 }
-.matchups th { position: sticky; z-index: 1; background: #e8eff5 }
-.matchups thead th { top: 0; padding-block: .8em; font-size: .75rem }
-.matchups th:first-child { left: 0; text-align: left; padding-inline: .5em; border-right-color: #a5b7c3 }
+.matchups th { background: var(--table-heading) }
+.matchups thead th { position: sticky; z-index: 1; top: 0; padding-block: .8em; font-size: .75rem }
+.matchups th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  text-align: left;
+  padding-inline: .5em;
+  border-right-color: var(--table-line);
+}
 .matchups thead th:first-child { z-index: 2 }
-.matchups th span { display: inline-block; width: 1.45em; text-align: right; color: #546675; font-weight: normal }
-.matchups tr > :last-child { border-left: 1px solid #a5b7c3; border-right: 0; padding-inline: .6em; font-weight: bold }
-.matchups td { min-width: 4.25em; background: white }
+.matchups th span { display: inline-block; width: 1.55em; text-align: right; margin-right: .35em }
+.matchups td { min-width: 3.9em; background: white }
+.matchups td:nth-child(2) { padding-inline: .45em; font-weight: bold }
+.matchups tr > :nth-child(3) { border-right-color: var(--table-line) }
+.matchups td:nth-child(3) { background: var(--table-stripe) }
+.matchups tr > :last-child { border-right: 0 }
 .matchups small { display: block; font-size: .9em }
-.matchups tbody tr:hover th { background: #d5e5f1 }
+.matchups td:nth-child(2) small { font-weight: normal }
+.matchups tbody tr:hover th { background: #e6e6e6 }
 .matchups td:not(.self):hover { outline: 2px solid var(--deep-blue); outline-offset: -2px }
 @media (max-width: 400px) {
-  .table-wrap .score { font-size: clamp(.8125rem, 4.15vw, 1rem) }
-  .table-wrap .score thead th { font-size: .95em }
-  .table-wrap .score :is(th, td) { padding-inline: .25em }
   #matchups .key span { padding-inline: .5em }
   .matchups td { min-width: 4.55em }
 }

@@ -323,7 +323,7 @@ function rankingRules() {
     <p>${t('勝ち点の多い順に順位を決めます。同点なら、BF（Break Fraction）が高い方が上位です。',
       'Engines are ranked by points. The higher BF (Break Fraction) breaks a tie.')}</p>
     <div class="formulas">
-      <strong>${t('BF ＝（自分の獲得石率 ＋ 対戦相手の平均勝率）÷ 2',
+      <strong>${t('BF ＝（獲得石率 ＋ 相手の平均勝率）÷ 2',
         'BF = (your disc share + average opponent win rate) ÷ 2')}</strong>
       <div>${t('獲得石率 ＝ 総獲得石数 ÷（128 × 試合数）',
         'Disc share = total discs won ÷ (128 × matches played)')}</div>
@@ -409,55 +409,48 @@ function resultLink(row) {
 const points = row => row.points ?? row.wins + row.draws / 2;
 const bf = row => row.bf == null ? '–' : row.bf.toFixed(4);
 
-function standings(event) {
-  const columns = t(['順位','GGS ID','勝','分','敗','勝ち点'], ['Rank','GGS ID','W','D','L','Points']);
-  columns.push('<a href="#rules/ranking" title="Break Fraction">BF</a>');
-  return `<h2>${labels().results}</h2><div class="table-wrap"><table class="score">
-    <thead><tr>${columns.map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead>
-    <tbody>${event.results.map(row =>
-      `<tr><td>${row.rank}</td><th scope="row">${resultLink(row)}</th><td>${row.wins}</td><td>${row.draws}</td>
-      <td>${row.losses}</td><td><strong>${points(row)}</strong></td><td>${bf(row)}</td></tr>`).join('')}</tbody>
-  </table></div>`;
-}
-
-function recordCell(record) {
+function recordCell(record, overall = false) {
   if (!record) return '<td>–</td>';
-  const {wins, draws, losses} = record;
-  const played = wins + draws + losses;
-  if (!played) return '<td>–</td>';
-  const rate = (100 * (wins + draws / 2) / played).toFixed(1);
-  const balance = wins > losses ? 'positive' : wins < losses ? 'negative' : 'even';
-  return `<td class="${balance}">${wins}–${draws}–${losses}<small>${rate}%</small></td>`;
+  const {wins, draws, losses, byes = 0} = record;
+  const playedWins = wins - byes;
+  const played = playedWins + draws + losses;
+  const rate = played ? (100 * (playedWins + draws / 2) / played).toFixed(1) + '%' : '–';
+  const balance = playedWins > losses ? 'positive' : playedWins < losses ? 'negative' : 'even';
+  const score = overall ? `<strong>${points(record)}${t('点', ' pts')}</strong> / ` : '';
+  return `<td class="${balance}">${wins}–${draws}–${losses}<small>${score}${rate}</small></td>`;
 }
 
-function matchupTable(event) {
-  if (!event.matchups?.length) return '';
+function standings(event) {
   const players = event.results;
+  const opponents = event.matchups?.length ? players : [];
   const records = new Map(players.map(p => [p.name, new Map()]));
-  for (const match of event.matchups) {
+  for (const match of event.matchups || []) {
     const {a, b, wins, draws, losses} = match;
     records.get(a).set(b, match);
     records.get(b).set(a, {wins: losses, draws, losses: wins});
   }
-  const byes = players.some(row => row.byes) ? t('不戦勝は含みません。', ' Byes are excluded.') : '';
-  const title = t('対戦表', 'Head-to-head results');
+  const byes = players.some(row => row.byes) ? t('不戦勝は全体の勝数と勝ち点に含め、勝率からは除きます。',
+    ' Byes count towards wins and points, but are excluded from win rates.') : '';
+  const title = labels().results;
   return `<section id="matchups">
     <h2>${title}</h2>
-    <p>${t('左のAIから見た勝・分・敗と勝率です。引き分けは0.5勝として計算します。',
-      'Each row shows wins, draws, losses and win rate against the engine at the top of each column. A draw counts as half a win.')}${byes}</p>
+    <p>${t('上段は左のAIから見た勝・分・敗、下段は勝率です。全体の欄には勝ち点も表示します。',
+      'Each row shows wins, draws and losses above the win rate. The overall column also shows points.')}${byes}</p>
     <div class="key"><span class="positive">${t('勝ち越し', 'Winning record')}</span>
       <span class="even">${t('五分', 'Even')}</span>
       <span class="negative">${t('負け越し', 'Losing record')}</span></div>
     <div class="table-wrap" role="region" aria-label="${title}" tabindex="0">
       <table class="matchups">
-        <thead><tr><th scope="col">GGS ID</th>
-          ${players.map(p => `<th scope="col">${resultLink(p)}</th>`).join('')}
+        <thead><tr><th scope="col">${t('順位', 'Rank')}　GGS ID</th>
           <th scope="col">${t('全体', 'Overall')}</th>
+          <th scope="col"><a href="#rules/ranking" title="Break Fraction">BF</a></th>
+          ${opponents.map(p => `<th scope="col">${resultLink(p)}</th>`).join('')}
         </tr></thead>
         <tbody>${players.map(p => `<tr>
           <th scope="row"><span>${p.rank}</span> ${resultLink(p)}</th>
-          ${players.map(q => p === q ? '<td class="self"></td>' : recordCell(records.get(p.name).get(q.name))).join('')}
-          ${recordCell({...p, wins: p.wins - (p.byes || 0)})}
+          ${recordCell(p, true)}
+          <td>${bf(p)}</td>
+          ${opponents.map(q => p === q ? '<td class="self"></td>' : recordCell(records.get(p.name).get(q.name))).join('')}
         </tr>`).join('')}</tbody>
       </table>
     </div>
@@ -561,7 +554,7 @@ function entryInfo(event) {
 
 function eventPage(event) {
   const state = phase(event);
-  const result = state === 'finished' ? standings(event) + matchupTable(event)
+  const result = state === 'finished' ? standings(event)
     : state === 'ongoing' ? `<p>${status(event)}</p>` : '';
   const details = result + '<!--broadcast-->' + overview(event);
   if (event.external) return details;

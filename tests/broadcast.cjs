@@ -64,7 +64,9 @@ async function test(browser, locale, width) {
   await page.clock.fastForward(120000);
   event.results = [{rank: 1, name: 'AI-1', wins: 2, draws: 0, losses: 0}];
   await page.clock.fastForward(31000);
-  await page.waitForSelector('table.score');
+  await page.waitForSelector('table.matchups');
+  assert.equal(await page.locator('.matchups thead th').count(), 3);
+  assert.match(await page.locator('.matchups tbody').innerText(), /100\.0%/);
   assert.equal(await page.locator('iframe').count(), 1);
   assert.equal(requests, 1, 'An update must not interrupt playback');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth));
