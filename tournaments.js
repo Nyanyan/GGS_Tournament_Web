@@ -946,7 +946,20 @@ window.playerDirectory = [
     ]
   },
   {
-    "ggs": "virtuost"
+    "ggs": "virtuost",
+    "name": "virtuosite",
+    "author": "Kuramitsu",
+    "nationality": {
+      "ja": "日本",
+      "en": "Japan"
+    },
+    "documents": [],
+    "machines": [
+      {
+        "date": "2026-12-20",
+        "spec": "Ryzen9 9950X3D"
+      }
+    ]
   },
   {
     "ggs": "ymatioun"
