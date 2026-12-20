@@ -7,7 +7,7 @@ const url = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
 
 async function test(browser, locale, width) {
   const ja = locale.startsWith('ja');
-  const page = await browser.newPage({locale, viewport: {width, height: 850}});
+  const page = await browser.newPage({locale, viewport: {width, height: 540}});
   page.setDefaultTimeout(4000);
   const errors = [];
   page.on('pageerror', e => errors.push(e));
@@ -16,6 +16,8 @@ async function test(browser, locale, width) {
     document.documentElement.scrollWidth === innerWidth), locale + ' at ' + width);
   await page.goto(url + '#event/2026-12');
   const table = page.locator('table.matchups');
+  assert.ok(await table.evaluate(el => el.parentElement.scrollHeight === el.parentElement.clientHeight),
+    'All rows must fit in the table wrapper even on short screens');
   assert.equal(await page.locator('table.matchups, table.score').count(), 1);
   const ids = await table.locator('tbody a').allTextContents();
   assert.equal(ids.length, 14);
