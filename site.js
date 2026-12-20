@@ -320,14 +320,18 @@ function scoring() {
 
 function rankingRules() {
   return `<h2>${t('順位の決め方', 'Ranking and tiebreaks')}</h2>
-    <p>${t('勝ち点が多い順に並べます。同点なら、<strong>BF（Break Fraction）</strong>が大きい方が上位です。順位表のBFは小数第4位までですが、GGSは丸める前の値で比べます。',
-      'Engines are ranked by total points. If two engines have the same score, the higher <strong>BF (Break Fraction)</strong> wins the tie. The table shows four decimal places, but GGS compares the unrounded values.')}</p>
-    <p>${t('各試合で、自分が取った石の割合と、対戦相手の大会での勝率を足して2で割ります。これを全試合で平均した値がBFです。同じ相手と3試合したら、その相手の勝率を3回使います。',
-      'For each match, average your share of the discs and your opponent’s win rate in the tournament. Your BF is the average of these values over all your matches. If you played an opponent three times, their win rate counts three times.')}</p>
-    <p>${t('勝率は（勝ち数 ＋ 引き分け数 × 0.5）÷ 試合数です。不戦勝は勝ち点に1点を加え、勝率とBFの計算からは除きます。',
-      'Win rate is (wins + 0.5 × draws) ÷ matches played. A bye earns 1 point and is excluded from both win rate and BF.')}</p>
-    <p>${t('上の例でプレイヤーAが取った石は、2局合わせて128石中66石です。プレイヤーBの最終勝率が60%なら、この試合でのAの値は（66 ÷ 128 ＋ 0.60）÷ 2 ＝ 0.5578125 です。',
-      'In the example above, Player A took 66 of the 128 discs across both games. If Player B finished the tournament with a 60% win rate, this match contributes (66 ÷ 128 + 0.60) ÷ 2 = 0.5578125 to A’s average.')}</p>`;
+    <p>${t('勝ち点の多い順に順位を決めます。同点なら、BF（Break Fraction）が高い方が上位です。',
+      'Engines are ranked by points. The higher BF (Break Fraction) breaks a tie.')}</p>
+    <div class="formulas">
+      <strong>${t('BF ＝（自分の獲得石率 ＋ 対戦相手の平均勝率）÷ 2',
+        'BF = (your disc share + average opponent win rate) ÷ 2')}</strong>
+      <div>${t('獲得石率 ＝ 総獲得石数 ÷（128 × 試合数）',
+        'Disc share = total discs won ÷ (128 × matches played)')}</div>
+      <div>${t('勝率 ＝（勝数 ＋ 引き分け数 × 0.5）÷ 試合数',
+        'Win rate = (wins + draws × 0.5) ÷ matches played')}</div>
+    </div>
+    <p>${t('1試合は2局で計128石です。対戦相手の最終勝率は、同じ相手でも対戦した回数分だけ平均に含めます。不戦勝は勝ち点に1点を加え、BFと勝率の計算からは除きます。',
+      'Each match has 128 discs across two games. Count each opponent’s final win rate once per match against them. A bye earns one point and is excluded from BF and win rate.')}</p>`;
 }
 
 function schedule(next) {
@@ -507,19 +511,19 @@ function participantTable(players) {
 }
 
 function tournamentHistory(player, past) {
-  const columns = t(['大会名', '順位', '勝', '分', '敗', '勝ち点', 'BF'],
-    ['Tournament', 'Rank', 'W', 'D', 'L', 'Points', 'BF']);
   const rows = [];
   for (const event of past) {
     const row = event.results.find(r => resultPath(r) === playerPath(player));
     if (!row) continue;
-    const title = `<a href="#event/${event.id}">${eventName(event)}</a>`;
-    rows.push([title + (event.start ? `<br><small>${dateTime(event.start)}</small>` : ''),
-      `${row.rank} / ${event.results.length}`, row.wins, row.draws, row.losses, points(row), bf(row)]);
+    rows.push(`<tr><th scope="row"><a href="#event/${event.id}">${eventName(event)}</a></th>
+      <td>${row.rank}${t('位', '')}</td></tr>`);
   }
   return `<section id="history">
     <h2>${t('大会成績', 'Tournament results')}</h2>
-    ${rows.length ? listing(columns, rows) : `<p>${t('大会成績はまだありません。', 'No results yet.')}</p>`}
+    ${rows.length ? `<table>
+      <thead><tr><th scope="col">${t('大会名', 'Tournament')}</th><th scope="col">${t('順位', 'Rank')}</th></tr></thead>
+      <tbody>${rows.join('')}</tbody></table>`
+      : `<p>${t('大会成績はまだありません。', 'No results yet.')}</p>`}
   </section>`;
 }
 

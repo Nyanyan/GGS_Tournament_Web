@@ -19,7 +19,14 @@ async function test(browser, locale, width) {
   await fits();
   assert.equal(await page.locator('h1').innerText(), locale.startsWith('ja') ? 'ルール' : 'Rules');
   assert.match(await page.locator('main').innerText(), /BF.*Break Fraction/);
-  assert.match(await page.locator('main').innerText(), /66 ÷ 128.*0\.5578125/);
+  const checkFormulas = async () => {
+    const text = await page.locator('#ranking').innerText();
+    assert.match(text, /BF [＝=].*(平均勝率|average opponent win rate).*÷ 2/);
+    assert.match(text, /128 × (試合数|matches played)/);
+    assert.match(text, /(引き分け数|draws) × 0\.5/);
+    assert.doesNotMatch(text, /小数|decimal places/);
+  };
+  await checkFormulas();
   assert.equal(await boards.count(), 2);
   const timing = page.locator('.timing');
   const games = locale.startsWith('ja') ? ['1局目','2局目'] : ['Game 1','Game 2'];
@@ -49,7 +56,7 @@ async function test(browser, locale, width) {
   await button(-1).click();
   assert.deepEqual(await counts(), first);
   await page.locator('#language').click();
-  assert.match(await page.locator('main').innerText(), /66 ÷ 128.*0\.5578125/);
+  await checkFormulas();
   assert.equal(await page.locator('.last-move').count(), 2);
   await fits();
   for (let ply = 2; ply <= 50; ply++) {

@@ -77,7 +77,9 @@ async function test(browser, locale, width) {
   assert.match(await page.locator('#machines').innerText(), /i7-14700KF/);
   assert.equal(await history.locator('h2').innerText(), ja ? '大会成績' : 'Tournament results');
   const december = history.locator('tr').filter({has: page.locator('a[href="#event/2026-12"]')});
-  assert.deepEqual(await december.locator('td div').allTextContents(), ['3 / 14','31','70','3','66','0.5097']);
+  assert.deepEqual(await history.locator('thead th').allTextContents(), ja ? ['大会名','順位'] : ['Tournament','Rank']);
+  assert.deepEqual(await december.locator('th, td').allTextContents(),
+    ja ? ['2026年12月大会','3位'] : ['December 2026 Tournament','3']);
   await fits();
   await history.locator('a[href="#event/2026-12"]').click();
   await standings.waitFor();

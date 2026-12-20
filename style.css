@@ -134,6 +134,16 @@ tbody tr:nth-child(even) { background: var(--table-stripe) }
 .player-link:hover { background: #e6e6e6; border-color: currentColor }
 .documents { padding-left: 1.3em }
 #machines time, .participants time { white-space: nowrap }
+#history table { width: 100% }
+#history tr > :last-child { width: 25%; text-align: center; white-space: nowrap }
+.formulas {
+  background: #f3f7fa;
+  border-left: 3px solid var(--accent);
+  padding: .7em 1em;
+  line-height: 1.9;
+  text-wrap: pretty;
+}
+.formulas strong { color: var(--deep-blue) }
 .table-wrap { overflow-x: auto }
 .score { text-align: center; min-width: 65% }
 .score td, .score th { white-space: nowrap; padding-block: .15em }
