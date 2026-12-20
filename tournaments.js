@@ -29,7 +29,134 @@ window.tournaments = [
     "deadline": null,
     "youtube": "https://www.youtube.com/watch?v=1mfaLHhUHTM",
     "participants": [],
-    "results": null,
+    "results": [
+      {
+        "rank": 1,
+        "name": "virtuost",
+        "wins": 35,
+        "draws": 68,
+        "losses": 1,
+        "points": 69.0,
+        "average": 4.11
+      },
+      {
+        "rank": 2,
+        "name": "ymatioun",
+        "wins": 36,
+        "draws": 63,
+        "losses": 5,
+        "points": 67.5,
+        "average": 4.13
+      },
+      {
+        "rank": 3,
+        "name": "egrcd",
+        "wins": 31,
+        "draws": 70,
+        "losses": 3,
+        "points": 66.0,
+        "average": 3.8
+      },
+      {
+        "rank": 4,
+        "name": "natsu",
+        "wins": 34,
+        "draws": 63,
+        "losses": 7,
+        "points": 65.5,
+        "average": 4.31
+      },
+      {
+        "rank": 5,
+        "name": "kuroobi",
+        "wins": 30,
+        "draws": 63,
+        "losses": 11,
+        "points": 61.5,
+        "average": 3.75
+      },
+      {
+        "rank": 6,
+        "name": "morgoth",
+        "wins": 27,
+        "draws": 66,
+        "losses": 11,
+        "points": 60.0,
+        "average": 3.69
+      },
+      {
+        "rank": 7,
+        "name": "Nikque",
+        "wins": 25,
+        "draws": 66,
+        "losses": 13,
+        "points": 58.0,
+        "average": 3.93
+      },
+      {
+        "rank": 8,
+        "name": "rho",
+        "wins": 26,
+        "draws": 64,
+        "losses": 14,
+        "points": 58.0,
+        "average": 3.83
+      },
+      {
+        "rank": 9,
+        "name": "Kalmia",
+        "wins": 25,
+        "draws": 58,
+        "losses": 21,
+        "points": 54.0,
+        "average": 3.84
+      },
+      {
+        "rank": 10,
+        "name": "Melody",
+        "wins": 20,
+        "draws": 64,
+        "losses": 20,
+        "points": 52.0,
+        "average": 3.32
+      },
+      {
+        "rank": 11,
+        "name": "donnager",
+        "wins": 24,
+        "draws": 56,
+        "losses": 24,
+        "points": 52.0,
+        "average": 2.94
+      },
+      {
+        "rank": 12,
+        "name": "Rainia",
+        "wins": 15,
+        "draws": 52,
+        "losses": 37,
+        "points": 41.0,
+        "average": 3.26
+      },
+      {
+        "rank": 13,
+        "name": "Forest",
+        "wins": 13,
+        "draws": 21,
+        "losses": 70,
+        "points": 23.5,
+        "average": 2.06
+      },
+      {
+        "rank": 14,
+        "name": "ant",
+        "wins": 0,
+        "draws": 0,
+        "losses": 104,
+        "points": 0.0,
+        "average": -46.96
+      }
+    ],
     "ggsId": "1"
   },
   {
