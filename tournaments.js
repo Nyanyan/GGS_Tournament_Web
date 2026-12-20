@@ -962,6 +962,21 @@ window.playerDirectory = [
     ]
   },
   {
-    "ggs": "ymatioun"
+    "ggs": "ymatioun",
+    "name": "ymatioun",
+    "author": "Youri Matiounine",
+    "nationality": {
+      "ja": "アメリカ",
+      "en": "USA"
+    },
+    "website": "https://github.com/ymatioun/reversi",
+    "authorWebsite": "https://www.linkedin.com/in/youri-matiounine-7040675/",
+    "documents": [],
+    "machines": [
+      {
+        "date": "2026-12-20",
+        "spec": "AMD Ryzen 9 5950X"
+      }
+    ]
   }
 ];
