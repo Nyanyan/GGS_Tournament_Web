@@ -518,20 +518,20 @@ function playerPath(player) {
 }
 
 function participantTable(players) {
-  const columns = t(['GGS ID', 'AI名', '作者', '使用マシン', 'アピール文書', ''],
-    ['GGS ID', 'Engine', 'Developer', 'Hardware', 'Engine profile', '']);
+  const columns = t(['GGS ID', 'AI名', '作者', '使用マシン', 'アピール文書'],
+    ['GGS ID', 'Engine', 'Developer', 'Hardware', 'Engine profile']);
   if (!players.length) return `<p>${t('参加者はまだ登録されていません。', 'No engines registered yet.')}</p>`;
   return listing(columns, players.map(p => {
-    const name = copy(p.name || p.ggs);
+    const name = p.name ? copy(p.name) : '–';
+    const link = `<a href="#${playerPath(p)}">${p.ggs ? copy(p.ggs) : name}</a>`;
     const latest = documentsFor(p)[0];
     const machine = p.machines?.[0];
     return [
-      p.ggs ? `<a href="#${playerPath(p)}">${copy(p.ggs)}</a>` : '–',
-      p.name ? name : '–',
+      p.ggs ? link : '–',
+      p.ggs ? name : link,
       p.author ? copy(p.author) : '–',
       machine ? copy(machine.spec) : '–',
       latest ? documentLink(latest) : '–',
-      `<a class="player-link" href="#${playerPath(p)}" aria-label="${t(`${name}の詳細`, `Details for ${name}`)}">${t('詳細', 'Details')}</a>`,
     ];
   }), 'participants');
 }

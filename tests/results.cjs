@@ -103,11 +103,15 @@ async function test(browser, locale, width) {
   await history.waitFor();
   assert.equal(await history.locator('a[href="#event/2026-12"]').count(), 1);
   await page.goto(url + '#players');
-  const people = page.locator('.participants .player-link');
+  const people = page.locator('.participants tbody th a');
   await people.first().waitFor();
+  assert.equal(await page.locator('.participants thead th').count(), 5);
+  assert.ok(await page.locator('.participants tbody tr').evaluateAll(rows =>
+    rows.every(row => row.cells.length === 5 && row.querySelectorAll('a[href^="#player/"]').length === 1)));
+  await fits();
   const paths = await people.evaluateAll(links => links.map(link => link.hash));
   for (const id of ids) assert.ok(paths.includes('#player/' + id), id);
-  await page.locator('.player-link[href="#player/Nikque"]').click();
+  await people.getByText('Nikque', {exact: true}).click();
   await history.waitFor();
   assert.equal(await history.locator('a[href="#event/2026-12"]').count(), 1);
   await page.evaluate(() => {
@@ -118,6 +122,11 @@ async function test(browser, locale, width) {
   await page.locator('#language').click();
   assert.deepEqual(await history.locator('a').evaluateAll(links => links.map(a => a.hash)),
     ['#event/2027-03', '#event/2026-12']);
+  await page.evaluate(() => window.playerDirectory.push({name: 'Example Engine'}));
+  await page.goto(url + '#players');
+  await page.locator('.participants td a[href="#player/Example%20Engine"]').click();
+  await history.waitFor();
+  assert.equal(await page.locator('h1').innerText(), 'Example Engine');
   await fits();
   assert.deepEqual(errors, []);
   await page.close();
