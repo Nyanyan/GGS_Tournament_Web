@@ -83,6 +83,18 @@ class UpdateTests(unittest.TestCase):
         self.assertTrue(all(e["participants"][0] == profile for e in events))
         self.assertEqual(before, self.event.read_bytes())
 
+    def test_nationality_by_id_survives_results_import(self):
+        profile = dict(ggs="playera", nationality={"ja": "日本", "en": "Japan"})
+        self.players.write_text(json.dumps([profile]), encoding="utf-8")
+        self.cli("patch", "2027-01", "-", patch={"participants": [{"name": "PlayerA"}]})
+        (self.session / "results.txt").write_text(RESULTS, encoding="utf-8")
+        self.import_run("--require-results")
+        events, people = self.feed()
+        self.assertEqual(people[0], profile)
+        self.assertEqual(events[0]["participants"][0], profile)
+        self.assertEqual(events[0]["results"][0]["playerId"], "playera")
+        self.cli("check")
+
     def test_archive_keeps_old_files_and_sorts_both_histories(self):
         self.players.write_text('[{"name":"Alpha","ggs":"a1"}]', encoding="utf-8")
         source = self.root / "AI profile.txt"
@@ -106,6 +118,8 @@ class UpdateTests(unittest.TestCase):
         for players in [[dict(name="A", email="private")], [dict(name="A", document="javascript:alert(1)")],
                         [dict(name="A", ggs="Bot"), dict(name="bot")], [dict(name="A"), dict(name="a")],
                         [dict(name="A", website="javascript:alert(1)")],
+                        [dict(ggs="A", nationality="")], [dict(nationality="Japan")],
+                        [dict(name="A", nationality={"ja": 42})],
                         [dict(name="A", documents=[dict(date="2027-01-01", url="profiles/a/missing.pdf")])],
                         [dict(name="A", machines=[dict(date="2027-02-29", spec="CPU")])],
                         [dict(name="A", documents=[dict(date=d, url="https://example.org/shared")

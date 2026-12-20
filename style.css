@@ -129,7 +129,7 @@ tbody tr:nth-child(even) { background: var(--table-stripe) }
 .details th { width: 32% }
 .participants td { overflow-wrap: anywhere }
 .documents { padding-left: 1.3em }
-#machines time, .participants time { white-space: nowrap }
+#machines time { white-space: nowrap }
 #history table { width: 100% }
 #history tr > :last-child { width: 25%; text-align: center; white-space: nowrap }
 .formulas {

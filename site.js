@@ -518,20 +518,19 @@ function playerPath(player) {
 }
 
 function participantTable(players) {
-  const columns = t(['GGS ID', 'AI名', '作者', '使用マシン', 'アピール文書'],
-    ['GGS ID', 'Engine', 'Developer', 'Hardware', 'Engine profile']);
+  const columns = t(['GGS ID', 'AI名', '作者', '国籍', '使用マシン'],
+    ['GGS ID', 'Engine', 'Developer', 'Nationality', 'Hardware']);
   if (!players.length) return `<p>${t('参加者はまだ登録されていません。', 'No engines registered yet.')}</p>`;
   return listing(columns, players.map(p => {
     const name = p.name ? copy(p.name) : '–';
     const link = `<a href="#${playerPath(p)}">${p.ggs ? copy(p.ggs) : name}</a>`;
-    const latest = documentsFor(p)[0];
     const machine = p.machines?.[0];
     return [
       p.ggs ? link : '–',
       p.ggs ? name : link,
       p.author ? copy(p.author) : '–',
+      p.nationality ? copy(p.nationality) : '–',
       machine ? copy(machine.spec) : '–',
-      latest ? documentLink(latest) : '–',
     ];
   }), 'participants');
 }
@@ -560,6 +559,7 @@ function playerPage(player, past) {
     ['GGS ID', player.ggs && copy(player.ggs)],
     [t('AI名', 'Engine'), player.name && websiteLink(player.name, player.website)],
     [t('作者', 'Developer'), player.author && websiteLink(player.author, player.authorWebsite)],
+    [t('国籍', 'Nationality'), player.nationality ? copy(player.nationality) : '–'],
   ].filter(([, value]) => value);
   return `<p><a href="#players">${t('参加者一覧に戻る', 'Back to participants')}</a></p>
     <table class="details"><tbody>${details.map(([key, value]) =>
@@ -599,7 +599,7 @@ function eventPage(event) {
       <h2>${labels().players}</h2>
       ${event.participants.length ? participantTable(event.participants) :
         `<p>${t('参加者は未発表です。', 'Entrants have yet to be announced.')}</p>`}
-      <p><a href="#players">${t('参加者一覧・アピール文書', 'All participants and profiles')}</a></p>
+      <p><a href="#players">${t('参加者一覧', 'All participants')}</a></p>
     </section>`;
 }
 

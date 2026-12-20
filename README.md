@@ -43,6 +43,8 @@ python tools/update.py check
 
 [data/players.json](data/players.json) にAIごとに1件登録します。GGSのID（`ggs`）とAI名（`name`）は別項目です。作者名は `author`、AIと作者のサイトはそれぞれ `website` と `authorWebsite` に設定します。サイトはHTTPSのみで、日英別のURLも使えます。Egaroucidの登録例を参照してください。
 
+国籍は `nationality` に登録します。例えば `{"ggs":"exampleAI","nationality":{"ja":"日本","en":"Japan"}}` のように、AI名が未登録のIDにも設定できます。省略すると一覧と詳細の両方で「–」を表示します。
+
 各大会の `participants` にはその回のAI名だけを登録します。共通名簿に載せただけで特定の大会にエントリーされることはありません。
 
 結果の取り込み時に、外部主催の大会も含めてGGS IDを大文字・小文字を区別せず名簿と照合します。初参加のIDにも自動で詳細ページができ、各ページの「大会成績」に新しい順で結果が並びます。名簿への追記は不要です。AI名や作者、マシンを補足する場合は同じIDを `players.json` に登録してください。
@@ -60,7 +62,7 @@ python tools/update.py check
 - `add-document` はPDF・TXT・MDを `profiles/<GGS ID>/` に日付入りのファイル名でコピーします。同日中の追加は連番で保存し、旧版は残します。元ファイルの変更は自動では取り込みません。改訂版を受け取るたびに実行してください。
 - `add-machine` は使用マシンの記録を追加します。記録日はその構成を確認した日です。
 - どちらも共通名簿と `tournaments.js` を更新します。名簿の直接編集後は `python tools/update.py build` を実行します。文書ファイルも忘れずにコミットしてください。
-- 一覧には最新の文書とマシンを表示します。`index.html#player/exampleAI` から全履歴を新しい順に確認できます。文書の年月日が各版へのリンクです。
+- 一覧には最新のマシンを表示します。アピール文書は参加者の詳細ページ `index.html#player/exampleAI` に掲載し、マシンと文書の全履歴を新しい順に確認できます。文書の年月日が各版へのリンクです。
 - 版ごとに異なる固定URLがある場合は `documents` 配列に `{"date":"2027-01-15","url":"https://example.org/2027-01-15.pdf"}` を追加できます。日英別のURLも使えます。外部文書を長期保存する場合は、手元に保存したファイルを `add-document` で登録してください。
 
 ## GGS_Tournament_Operation から取り込む

@@ -105,7 +105,8 @@ async function test(browser, locale, width) {
   await page.goto(url + '#players');
   const people = page.locator('.participants tbody th a');
   await people.first().waitFor();
-  assert.equal(await page.locator('.participants thead th').count(), 5);
+  assert.deepEqual(await page.locator('.participants thead th').allTextContents(),
+    ja ? ['GGS ID','AI名','作者','国籍','使用マシン'] : ['GGS ID','Engine','Developer','Nationality','Hardware']);
   assert.ok(await page.locator('.participants tbody tr').evaluateAll(rows =>
     rows.every(row => row.cells.length === 5 && row.querySelectorAll('a[href^="#player/"]').length === 1)));
   await fits();
@@ -122,11 +123,27 @@ async function test(browser, locale, width) {
   await page.locator('#language').click();
   assert.deepEqual(await history.locator('a').evaluateAll(links => links.map(a => a.hash)),
     ['#event/2027-03', '#event/2026-12']);
-  await page.evaluate(() => window.playerDirectory.push({name: 'Example Engine'}));
+  await page.evaluate(() => window.playerDirectory.push(
+    {name: 'Example Engine', nationality: {ja: '日本', en: 'Japan'},
+      documents: [{date: '2027-01-01', url: 'https://example.org/profile.pdf'}]},
+    {ggs: 'NoData'}));
   await page.goto(url + '#players');
+  const example = page.locator('.participants tr').filter({hasText: 'Example Engine'});
+  assert.equal(await example.locator('td:nth-child(4) div').innerText(), ja ? 'Japan' : '日本');
+  assert.equal(await page.locator('.participants a[href$="profile.pdf"]').count(), 0);
+  assert.equal(await page.locator('.participants tr').filter({hasText: 'NoData'})
+    .locator('td:nth-child(4) div').innerText(), '–');
   await page.locator('.participants td a[href="#player/Example%20Engine"]').click();
   await history.waitFor();
   assert.equal(await page.locator('h1').innerText(), 'Example Engine');
+  const nationality = page.locator('.details tr').filter({hasText: /国籍|Nationality/});
+  assert.equal(await nationality.locator('td').innerText(), ja ? 'Japan' : '日本');
+  assert.equal(await page.locator('#documents a').getAttribute('href'), 'https://example.org/profile.pdf');
+  await page.locator('#language').click();
+  assert.equal(await nationality.locator('td').innerText(), ja ? '日本' : 'Japan');
+  await page.goto(url + '#player/NoData');
+  await page.locator('h1').getByText('NoData', {exact: true}).waitFor();
+  assert.equal(await nationality.locator('td').innerText(), '–');
   await fits();
   assert.deepEqual(errors, []);
   await page.close();

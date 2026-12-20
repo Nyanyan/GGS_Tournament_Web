@@ -75,10 +75,11 @@ def validate_history(player, key, root):
 
 def validate_player(player, *, root=None):
     extra = " ggs website authorWebsite documents machines" if root else ""
-    fields(player, "name author profile document" + extra)
-    for name in ("name", "author", "profile"):
-        if name == "name" or name in player:
-            text(player.get(name), name)
+    fields(player, "name author nationality profile document" + extra)
+    require("name" in player or "ggs" in player, "AI名またはGGS IDを指定してください")
+    for name in ("name", "author", "nationality", "profile"):
+        if name in player:
+            text(player[name], name)
     if "ggs" in player:
         require(isinstance(player["ggs"], str) and re.fullmatch(r"\S+", player["ggs"]),
                 "GGS名を確認してください")
@@ -105,7 +106,7 @@ def load_players(path):
     aliases = {}
     for player in records:
         validate_player(player, root=path.parent.parent)
-        for alias in {player_key(player["name"]), player_key(player.get("ggs", player["name"]))}:
+        for alias in {player_key(player[key]) for key in ("name", "ggs") if key in player}:
             require(alias not in aliases, f"players.json でAI名またはGGS名が重複しています {alias}")
             aliases[alias] = player
     return records, aliases
@@ -113,7 +114,7 @@ def load_players(path):
 
 def make_feed(events, aliases):
     """Resolve event rosters against shared profiles without rewriting the event files."""
-    directory = {player_key(p["name"]): p for p in aliases.values()}
+    directory = {player_key(p.get("name") or p["ggs"]): p for p in aliases.values()}
     feed = []
     for event in events:
         roster = {}
@@ -125,7 +126,7 @@ def make_feed(events, aliases):
                 # Retain profile fields from older event records when only a name is supplied.
                 player = directory.setdefault(alias, {})
                 player.update(entry)
-            roster[player_key(player["name"])] = player
+            roster[player_key(player.get("name") or player["ggs"])] = player
         public = dict(event)
         if event.get("results"):
             public["results"] = []
