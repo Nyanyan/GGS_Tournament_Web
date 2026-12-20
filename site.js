@@ -318,6 +318,18 @@ function scoring() {
     </table>`;
 }
 
+function rankingRules() {
+  return `<h2>${t('順位の決め方', 'Ranking and tiebreaks')}</h2>
+    <p>${t('勝ち点が多い順に並べます。同点なら、<strong>BF（Break Fraction）</strong>が大きい方が上位です。順位表のBFは小数第4位までですが、GGSは丸める前の値で比べます。',
+      'Engines are ranked by total points. If two engines have the same score, the higher <strong>BF (Break Fraction)</strong> wins the tie. The table shows four decimal places, but GGS compares the unrounded values.')}</p>
+    <p>${t('各試合で、自分が取った石の割合と、対戦相手の大会での勝率を足して2で割ります。これを全試合で平均した値がBFです。同じ相手と3試合したら、その相手の勝率を3回使います。',
+      'For each match, average your share of the discs and your opponent’s win rate in the tournament. Your BF is the average of these values over all your matches. If you played an opponent three times, their win rate counts three times.')}</p>
+    <p>${t('勝率は（勝ち数 ＋ 引き分け数 × 0.5）÷ 試合数です。不戦勝は勝ち点に1点を加え、勝率とBFの計算からは除きます。',
+      'Win rate is (wins + 0.5 × draws) ÷ matches played. A bye earns 1 point and is excluded from both win rate and BF.')}</p>
+    <p>${t('上の例でプレイヤーAが取った石は2局で128石中66石です。プレイヤーBの大会での勝率が60%なら、Aのこの試合の値は（66 ÷ 128 ＋ 0.60）÷ 2 ＝ 0.5578125 です。',
+      'In the example above, Player A took 66 of the 128 discs across both games. If Player B finished the tournament with a 60% win rate, this match contributes (66 ÷ 128 + 0.60) ÷ 2 = 0.5578125 to A’s average.')}</p>`;
+}
+
 function schedule(next) {
   return eventList(next) + (next.length ? `<p>${t(
     '大会名を選ぶと開催要項を確認できます。申し込みと事前の準備については<a href="#entry">参加方法</a>をご覧ください。',
@@ -499,6 +511,7 @@ function rulesPage() {
     <p>${t('上限が8スレッドなら、<strong>2局合わせて最大8スレッド</strong>です。配分は自由です。各局に4スレッドずつでも、1局目に2スレッド、2局目に6スレッドでも構いません。',
       'With an 8-thread limit, you can use <strong>up to 8 threads across both games combined</strong>. Split them however you like, for example 4 per game, or 2 in Game 1 and 6 in Game 2.')}</p>
     ${scoring()}
+    ${rankingRules()}
     ${synchroFlow()}
     <p><a href="#schedule">${labels().schedule}</a></p>`;
 }

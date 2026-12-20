@@ -140,6 +140,7 @@ PlaywrightとChromeがある環境では `node tests/broadcast.cjs` で配信開
 
 - トップページの[GGSB](https://github.com/Nyanyan/GGSB/releases)の観戦画面は、[公式のデモ画像](https://github.com/Nyanyan/GGSB/blob/main/docs/arena.png)を `assets/ggsb-arena.png` として配置しています。
 - [GGS公式配布ソース](https://skatgame.net/mburo/ggs/) の `GGS-12-2026.tar.gz` を参照。時計の図は `Service/GameLib/src/` の `Game.C`（192–200行で局別の時計を選択、1080–1148行で計時停止）、`GAME_Clock.C`（207–222行で消費時間を反映）、`Match.C`（454–493行で着手を保留し、同期時に次の時計を開始して通知）に基づきます。パスと空きマスの扱いは `Service/Othello/src/OthelloImpl.C`、勝ち点は `Service/TD/src/Tournament.C` の `CTDRanking::Demipoints` を参照。
+- 順位とBF（Break Fraction）は同ソースの `Service/TD/src/odkstream.C`（360–377行、`rules tiebreak`）、`Tournament.C`（92–122行、916–945行、1214–1303行）を参照。GGSは勝ち点、内部の `bq` の順に比較し、`bq / 4` を小数第4位まで表示します。シンクロ戦の試合結果は2局の石差の平均（`Service/GameLib/src/Match.C`）、8×8の最大石差は64（`Service/GDK/src/OsObjects.C`）。通常の終局なら、各試合の `(1 + 試合結果 / 64) / 2` は2局で取った石数を128で割った値と同じです。
 - [HCyranoの2026年大会結果](https://hcyrano.github.io/GGS-Tournaments/#/archive/2026)と[対戦記録の形式・勝点](https://github.com/HCyrano/GGS-Tournaments#readme)
 - [シンクロ戦のルールと大会例](https://qiita.com/Nyanyan_Cube/items/e104595c48e6ac67475b)
 - [Egaroucid](https://www.egaroucid.nyanyan.dev/ja/) のヘッダーとフッター

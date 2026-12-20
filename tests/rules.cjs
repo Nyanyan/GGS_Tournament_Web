@@ -17,6 +17,9 @@ async function test(browser, locale, width) {
   const fits = async () => assert.ok(await page.evaluate(() =>
     document.documentElement.scrollWidth === innerWidth), locale + ' at ' + width);
   await fits();
+  assert.equal(await page.locator('h1').innerText(), locale.startsWith('ja') ? 'ルール' : 'Rules');
+  assert.match(await page.locator('main').innerText(), /BF.*Break Fraction/);
+  assert.match(await page.locator('main').innerText(), /66 ÷ 128.*0\.5578125/);
   assert.equal(await boards.count(), 2);
   const timing = page.locator('.timing');
   const games = locale.startsWith('ja') ? ['1局目','2局目'] : ['Game 1','Game 2'];
@@ -46,6 +49,7 @@ async function test(browser, locale, width) {
   await button(-1).click();
   assert.deepEqual(await counts(), first);
   await page.locator('#language').click();
+  assert.match(await page.locator('main').innerText(), /66 ÷ 128.*0\.5578125/);
   assert.equal(await page.locator('.last-move').count(), 2);
   await fits();
   for (let ply = 2; ply <= 50; ply++) {
