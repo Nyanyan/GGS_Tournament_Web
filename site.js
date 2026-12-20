@@ -130,7 +130,7 @@ function archive(events) {
   const headings = t(['大会名','開催日時','参加数','優勝'], ['Tournament','Date and time','Engines','Winner']);
   return listing(headings, events.map(event => [
     eventLink(event), dateTime(event.start), event.results.length,
-    event.results.filter(r => r.rank === 1).map(r => copy(r.name)).join(' / '),
+    event.results.filter(r => r.rank === 1).map(resultLink).join(' / '),
   ])) + previous;
 }
 
@@ -394,17 +394,25 @@ function overview(event) {
     <p><a href="#rules">${labels().rules}</a></p>`;
 }
 
+function resultPath(row) {
+  return 'player/' + encodeURIComponent(row.playerId || row.name);
+}
+
+function resultLink(row) {
+  return `<a href="#${resultPath(row)}">${copy(row.name)}</a>`;
+}
+
 function standings(event) {
-  const columns = t(['順位','AI名','勝','分','敗','勝点'], ['Rank','Engine','W','D','L','Points']);
+  const columns = t(['順位','GGS ID','勝','分','敗','勝ち点'], ['Rank','GGS ID','W','D','L','Points']);
   const showAverage = event.results.some(row => row.average != null);
   if (showAverage) columns.splice(-1, 0, t('平均石差', 'Avg. disc difference'));
   const difference = value => value == null ? '–' : (value > 0 ? '+' : '') + value.toFixed(2);
   return `<h2>${labels().results}</h2><div class="table-wrap"><table class="score">
     <thead><tr>${columns.map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead>
-    <tbody>${event.results.map(({rank, name, wins, draws, losses, points, average}) =>
-      `<tr><td>${rank}</td><th scope="row">${copy(name)}</th><td>${wins}</td><td>${draws}</td>
-      <td>${losses}</td>${showAverage ? `<td>${difference(average)}</td>` : ''}
-      <td>${points ?? wins + draws / 2}</td></tr>`).join('')}</tbody>
+    <tbody>${event.results.map(row =>
+      `<tr><td>${row.rank}</td><th scope="row">${resultLink(row)}</th><td>${row.wins}</td><td>${row.draws}</td>
+      <td>${row.losses}</td>${showAverage ? `<td>${difference(row.average)}</td>` : ''}
+      <td>${row.points ?? row.wins + row.draws / 2}</td></tr>`).join('')}</tbody>
   </table></div>`;
 }
 
@@ -454,7 +462,24 @@ function participantTable(players) {
   }), 'participants');
 }
 
-function playerPage(player) {
+function tournamentHistory(player, past) {
+  const columns = t(['大会名', '順位', '勝', '分', '敗', '勝ち点'],
+    ['Tournament', 'Rank', 'W', 'D', 'L', 'Points']);
+  const rows = [];
+  for (const event of past) {
+    const row = event.results.find(r => resultPath(r) === playerPath(player));
+    if (!row) continue;
+    const title = `<a href="#event/${event.id}">${eventName(event)}</a>`;
+    rows.push([title + (event.start ? `<br><small>${dateTime(event.start)}</small>` : ''),
+      `${row.rank} / ${event.results.length}`, row.wins, row.draws, row.losses, row.points ?? row.wins + row.draws / 2]);
+  }
+  return `<section id="history">
+    <h2>${t('大会成績', 'Tournament results')}</h2>
+    ${rows.length ? listing(columns, rows) : `<p>${t('大会成績はまだありません。', 'No results yet.')}</p>`}
+  </section>`;
+}
+
+function playerPage(player, past) {
   const docs = documentsFor(player);
   const machines = player.machines || [];
   const details = [
@@ -466,6 +491,7 @@ function playerPage(player) {
     <table class="details"><tbody>${details.map(([key, value]) =>
       `<tr><th scope="row">${key}</th><td>${value}</td></tr>`).join('')}</tbody></table>
     ${player.profile ? `<p>${copy(player.profile)}</p>` : ''}
+    ${tournamentHistory(player, past)}
     <section id="machines">
       <h2>${t('使用マシンの履歴', 'Hardware history')}</h2>
       ${machines.length ? `<table class="details"><tbody>${machines.map(m =>
@@ -561,7 +587,7 @@ function showContent(html, event) {
 
 function render(keepPosition = false) {
   const route = location.hash.slice(1) || 'home';
-  const ordered = [...tournaments].sort((a,b) => (a.start || a.month).localeCompare(b.start || b.month));
+  const ordered = [...tournaments].sort((a,b) => Date.parse(a.start || a.month) - Date.parse(b.start || b.month));
   const ongoing = [], next = [], past = [];
   for (const item of ordered) {
     const state = phase(item);
@@ -573,7 +599,7 @@ function render(keepPosition = false) {
   const event = ordered.find(e => ['', '/players', '/entry', '/video'].some(s => route === 'event/' + e.id + s));
   const isHome = route === 'home';
   const player = route.startsWith('player/') && window.playerDirectory.find(p =>
-    ['', '/documents', '/machines'].some(suffix => route === playerPath(p) + suffix));
+    ['', '/history', '/documents', '/machines'].some(suffix => route === playerPath(p) + suffix));
   const title = player ? copy(player.name || player.ggs)
     : event ? eventName(event) : labels()[route] || t('ページが見つかりません','Page not found');
   document.documentElement.lang = language;
@@ -588,7 +614,7 @@ function render(keepPosition = false) {
     if (route === 'entry') body = entryPage();
     if (route === 'rules') body = rulesPage();
     if (route === 'players') body = participantTable(window.playerDirectory);
-    if (player) body = playerPage(player);
+    if (player) body = playerPage(player, past);
     const broadcast = route === 'results' ? past.find(e => e.youtube) : event;
     showContent(`<h1>${title}</h1>${body}`, broadcast);
   }

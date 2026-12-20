@@ -91,10 +91,12 @@ def validate_player(player, *, root=None):
         validate_history(player, key, root)
 
 
+def player_id(name):
+    return (name.get("en") or name["ja"]) if isinstance(name, dict) else name
+
+
 def player_key(name):
-    if isinstance(name, dict):
-        name = name.get("en") or name["ja"]
-    return name.strip().casefold()
+    return player_id(name).strip().casefold()
 
 
 def load_players(path):
@@ -114,21 +116,32 @@ def make_feed(events, aliases):
     directory = {player_key(p["name"]): p for p in aliases.values()}
     feed = []
     for event in events:
-        if event.get("external"):
-            feed.append(event)
-            continue
         roster = {}
-        results = [{"ggs": row["name"]} for row in event.get("results") or []]
-        for entry in event["participants"] + results:
-            alias = player_key(entry.get("ggs") or entry["name"])
-            if alias in aliases:
-                player = aliases[alias]
-            else:
+        entrants = [] if event.get("external") else event["participants"]
+        for entry in entrants:
+            alias = player_key(entry["name"])
+            player = aliases.get(alias)
+            if player is None:
                 # Retain profile fields from older event records when only a name is supplied.
                 player = directory.setdefault(alias, {})
                 player.update(entry)
-            roster[player_key(player.get("name") or player["ggs"])] = player
-        feed.append({**event, "participants": list(roster.values())})
+            roster[player_key(player["name"])] = player
+        public = dict(event)
+        if event.get("results"):
+            public["results"] = []
+            for row in event["results"]:
+                alias = player_key(row["name"])
+                player = aliases.get(alias)
+                if player is None:
+                    player = directory.setdefault(alias, {})
+                    player.setdefault("ggs", row["name"])
+                roster[player_key(player.get("name") or player["ggs"])] = player
+                # Link to the same profile even if the server sends a different spelling.
+                identifier = player.get("ggs") or player_id(player["name"])
+                public["results"].append({**row, "playerId": identifier})
+        if not event.get("external"):
+            public["participants"] = list(roster.values())
+        feed.append(public)
     return feed, [directory[key] for key in sorted(directory)]
 
 
@@ -187,8 +200,8 @@ def validate(event, key):
     for index, row in enumerate(event["results"], 1):
         fields(row, "rank name wins draws losses points average")
         text(row.get("name"), "results.name")
-        require(isinstance(row["name"], str) and row["name"] not in seen, "順位表の名前を確認してください")
-        seen.add(row["name"])
+        require(isinstance(row["name"], str) and player_key(row["name"]) not in seen, "順位表の名前を確認してください")
+        seen.add(player_key(row["name"]))
         rank = row.get("rank")
         require(type(rank) is int and 1 <= rank <= index and rank >= last_rank, "順位順に並べてください")
         last_rank = rank

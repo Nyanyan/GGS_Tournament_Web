@@ -37,7 +37,8 @@ window.tournaments = [
         "draws": 68,
         "losses": 1,
         "points": 69.0,
-        "average": 4.11
+        "average": 4.11,
+        "playerId": "virtuost"
       },
       {
         "rank": 2,
@@ -46,7 +47,8 @@ window.tournaments = [
         "draws": 63,
         "losses": 5,
         "points": 67.5,
-        "average": 4.13
+        "average": 4.13,
+        "playerId": "ymatioun"
       },
       {
         "rank": 3,
@@ -55,7 +57,8 @@ window.tournaments = [
         "draws": 70,
         "losses": 3,
         "points": 66.0,
-        "average": 3.8
+        "average": 3.8,
+        "playerId": "egrcd"
       },
       {
         "rank": 4,
@@ -64,7 +67,8 @@ window.tournaments = [
         "draws": 63,
         "losses": 7,
         "points": 65.5,
-        "average": 4.31
+        "average": 4.31,
+        "playerId": "natsu"
       },
       {
         "rank": 5,
@@ -73,7 +77,8 @@ window.tournaments = [
         "draws": 63,
         "losses": 11,
         "points": 61.5,
-        "average": 3.75
+        "average": 3.75,
+        "playerId": "kuroobi"
       },
       {
         "rank": 6,
@@ -82,7 +87,8 @@ window.tournaments = [
         "draws": 66,
         "losses": 11,
         "points": 60.0,
-        "average": 3.69
+        "average": 3.69,
+        "playerId": "morgoth"
       },
       {
         "rank": 7,
@@ -91,7 +97,8 @@ window.tournaments = [
         "draws": 66,
         "losses": 13,
         "points": 58.0,
-        "average": 3.93
+        "average": 3.93,
+        "playerId": "Nikque"
       },
       {
         "rank": 8,
@@ -100,7 +107,8 @@ window.tournaments = [
         "draws": 64,
         "losses": 14,
         "points": 58.0,
-        "average": 3.83
+        "average": 3.83,
+        "playerId": "rho"
       },
       {
         "rank": 9,
@@ -109,7 +117,8 @@ window.tournaments = [
         "draws": 58,
         "losses": 21,
         "points": 54.0,
-        "average": 3.84
+        "average": 3.84,
+        "playerId": "Kalmia"
       },
       {
         "rank": 10,
@@ -118,7 +127,8 @@ window.tournaments = [
         "draws": 64,
         "losses": 20,
         "points": 52.0,
-        "average": 3.32
+        "average": 3.32,
+        "playerId": "Melody"
       },
       {
         "rank": 11,
@@ -127,7 +137,8 @@ window.tournaments = [
         "draws": 56,
         "losses": 24,
         "points": 52.0,
-        "average": 2.94
+        "average": 2.94,
+        "playerId": "donnager"
       },
       {
         "rank": 12,
@@ -136,7 +147,8 @@ window.tournaments = [
         "draws": 52,
         "losses": 37,
         "points": 41.0,
-        "average": 3.26
+        "average": 3.26,
+        "playerId": "Rainia"
       },
       {
         "rank": 13,
@@ -145,7 +157,8 @@ window.tournaments = [
         "draws": 21,
         "losses": 70,
         "points": 23.5,
-        "average": 2.06
+        "average": 2.06,
+        "playerId": "Forest"
       },
       {
         "rank": 14,
@@ -154,7 +167,8 @@ window.tournaments = [
         "draws": 0,
         "losses": 104,
         "points": 0.0,
-        "average": -46.96
+        "average": -46.96,
+        "playerId": "ant"
       }
     ],
     "ggsId": "1"
@@ -183,6 +197,12 @@ window.tournaments = [
 ];
 window.playerDirectory = [
   {
+    "ggs": "ant"
+  },
+  {
+    "ggs": "donnager"
+  },
+  {
     "ggs": "egrcd",
     "name": "Egaroucid",
     "author": {
@@ -204,5 +224,38 @@ window.playerDirectory = [
         "spec": "Core i7-14700KF"
       }
     ]
+  },
+  {
+    "ggs": "Forest"
+  },
+  {
+    "ggs": "Kalmia"
+  },
+  {
+    "ggs": "kuroobi"
+  },
+  {
+    "ggs": "Melody"
+  },
+  {
+    "ggs": "morgoth"
+  },
+  {
+    "ggs": "natsu"
+  },
+  {
+    "ggs": "Nikque"
+  },
+  {
+    "ggs": "Rainia"
+  },
+  {
+    "ggs": "rho"
+  },
+  {
+    "ggs": "virtuost"
+  },
+  {
+    "ggs": "ymatioun"
   }
 ];
