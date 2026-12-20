@@ -859,6 +859,10 @@ window.playerDirectory = [
       "ja": "山名琢翔 (Nyanyan)",
       "en": "Takuto Yamana (Nyanyan)"
     },
+    "nationality": {
+      "ja": "日本",
+      "en": "Japan"
+    },
     "website": {
       "ja": "https://www.egaroucid.nyanyan.dev/ja/",
       "en": "https://www.egaroucid.nyanyan.dev/en/"
@@ -870,6 +874,10 @@ window.playerDirectory = [
     "documents": [],
     "machines": [
       {
+        "date": "2026-12-20",
+        "spec": "Intel Core i9-13900K"
+      },
+      {
         "date": "2026-12-18",
         "spec": "Core i7-14700KF"
       }
@@ -877,6 +885,27 @@ window.playerDirectory = [
   },
   {
     "ggs": "Forest"
+  },
+  {
+    "ggs": "Nikque",
+    "name": {
+      "ja": "ヒース",
+      "en": "Heath"
+    },
+    "author": "Wanryu",
+    "nationality": {
+      "ja": "日本",
+      "en": "Japan"
+    },
+    "website": "https://github.com/Nikque/Heath",
+    "authorWebsite": "https://x.com/funifuninikque2",
+    "documents": [],
+    "machines": [
+      {
+        "date": "2026-12-20",
+        "spec": "AMD Ryzen 9 9950X"
+      }
+    ]
   },
   {
     "ggs": "Kalmia"
@@ -892,9 +921,6 @@ window.playerDirectory = [
   },
   {
     "ggs": "natsu"
-  },
-  {
-    "ggs": "Nikque"
   },
   {
     "ggs": "Rainia"
