@@ -855,8 +855,8 @@ window.playerDirectory = [
     "ggs": "egrcd",
     "name": "Egaroucid",
     "author": {
-      "ja": "山名琢翔",
-      "en": "Takuto Yamana"
+      "ja": "山名琢翔 (Nyanyan)",
+      "en": "Takuto Yamana (Nyanyan)"
     },
     "website": {
       "ja": "https://www.egaroucid.nyanyan.dev/ja/",
