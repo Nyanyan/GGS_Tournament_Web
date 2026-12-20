@@ -825,18 +825,19 @@ window.tournaments = [
   {
     "id": "2027-01",
     "month": "2027-01",
-    "start": null,
+    "start": "2027-01-23T17:00:00+09:00",
     "format": {
       "ja": "s8r14 総当たり戦30ラウンド",
       "en": "s8r14 round robin, 30 rounds"
     },
     "minutes": 1,
+    "extraSeconds": 20,
     "threads": 8,
     "tentative": true,
     "rules": [],
     "stream": {
       "format": "s8r14 (Synchro 8x8 Random 14 Discs), round robin, 30 rounds (provisional)",
-      "conditions": "1 minute per player. Each engine may use up to 8 threads across both synchro games combined."
+      "conditions": "1:00/0:00/0:20 (1 minute per game, 20 seconds extra time). Each engine may use up to 8 threads across both synchro games combined."
     },
     "form": null,
     "deadline": null,

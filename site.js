@@ -119,9 +119,21 @@ function eventFormat(event) {
   return copy(event.format).replace(/\d+(?:ラウンド| rounds?\b)/g, '<span class="nowrap">$&</span>');
 }
 
+function formatClockPart(totalSeconds) {
+  const secs = Math.round(totalSeconds);
+  const h = Math.floor(secs / 3600);
+  const m = Math.floor((secs % 3600) / 60);
+  const s = secs % 60;
+  const mm = h ? String(m).padStart(2, '0') : String(m);
+  const ss = String(s).padStart(2, '0');
+  return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
 function timeControl(event) {
-  const base = t(`各${event.minutes}分`, `${event.minutes} min per player`);
-  return base + (event.extraSeconds ? t(`＋追加時間${event.extraSeconds}秒`, ` + ${event.extraSeconds} sec extra time`) : '');
+  const ini = formatClockPart(event.minutes * 60);
+  const inc = formatClockPart(event.incrementSeconds || 0);
+  const ext = formatClockPart(event.extraSeconds || 0);
+  return `<a class="nowrap" href="#rules/clock-format">${ini}/${inc}/${ext}</a>`;
 }
 
 function registration(event) {
@@ -762,7 +774,8 @@ function showContent(html, event) {
 }
 
 function render(keepPosition = false) {
-  const route = location.hash === '#rules/ranking' ? 'rules' : location.hash.slice(1) || 'home';
+  const rulesAnchor = location.hash.match(/^#rules\/(ranking|clock-format)$/)?.[1];
+  const route = rulesAnchor ? 'rules' : location.hash.slice(1) || 'home';
   const ordered = [...tournaments].sort((a,b) => Date.parse(a.start || a.month) - Date.parse(b.start || b.month));
   const ongoing = [], next = [], past = [];
   for (const item of ordered) {
@@ -799,7 +812,7 @@ function render(keepPosition = false) {
   if (!keepPosition) {
     main.focus({preventScroll: true});
     const section = route.split('/')[2];
-    const target = location.hash === '#rules/ranking' ? document.getElementById('ranking')
+    const target = rulesAnchor ? document.getElementById(rulesAnchor)
       : player ? document.getElementById(section)
       : event && document.getElementById({players: 'entrants', entry: 'registration', video: 'video', matchups: 'matchups'}[section]);
     if (target) target.scrollIntoView();

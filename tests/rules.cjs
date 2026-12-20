@@ -81,12 +81,23 @@ async function test(browser, locale, width) {
   assert.equal(await page.locator('.last-move').count(), 0);
   await button(50).click();
   assert.deepEqual(await counts(), ['30','34','28','36']);
-  for (const month of ['2026-12', '2027-01']) {
+  for (const [month, clock] of [['2026-12', '3:00/0:00/0:20'], ['2027-01', '1:00/0:00/0:20']]) {
     await page.goto(url + '#event/' + month);
-    await page.locator('.details').first().waitFor();
-    assert.match(await page.locator('.details').first().innerText(), /2局合計で最大8スレッド|8 threads per engine across both/);
+    const details = page.locator('.details').first();
+    await details.waitFor();
+    const detailsText = await details.innerText();
+    assert.match(detailsText, /2局合計で最大8スレッド|8 threads per engine across both/);
+    assert.equal(await details.locator('a[href="#rules/clock-format"]').innerText(), clock);
+    if (month === '2027-01') {
+      for (const stamp of ['2027-01-23 08:00 UTC', '2027-01-23 17:00 JST', '2027-01-23 09:00 CET', '2027-01-23 03:00 EST']) {
+        assert.ok(detailsText.includes(stamp), 'Missing timestamp: ' + stamp);
+      }
+    }
     await fits();
   }
+  await page.locator('.details a[href="#rules/clock-format"]').click();
+  await page.locator('#clock-format').waitFor();
+  assert.match(await page.locator('#clock-format').innerText(), /1:00\/0:20\/0:10/);
   await page.goto(url + '#entry');
   const contact = page.locator('main a[href$="/contact/"]');
   await contact.waitFor();
