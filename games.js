@@ -193,6 +193,7 @@ function buildGameStates(game) {
 }
 
 function finalBlackDiff(game) {
+  if (game.re != null) return game.re;
   const empty = 64 - game.fb - game.fw;
   if (game.fb > game.fw) return (game.fb + empty) - game.fw;
   if (game.fw > game.fb) return game.fb - (game.fw + empty);
@@ -632,15 +633,17 @@ function gamesListPage(event, games, playerA, playerB) {
   const rowsHTML = matches.map(pair => {
     const p0 = perspective || pair[0].b;
     const p1 = pair[0].b === p0 ? pair[0].w : pair[0].b;
+    const href = `#event/${event.id}/game/${encodeURIComponent(pair[0].id)}`;
     const label = `${escapeHTML(p0)} vs ${escapeHTML(p1)}`;
-    const link = `<a href="#event/${event.id}/game/${encodeURIComponent(pair[0].id)}">${label}</a>`;
+    const link = `<a href="${href}">${label}</a>`;
     const {rowClass, html: resultHTML} = matchResultHTML(pair, p0, p1, perspective);
+    const resultLink = `<a class="result-link" href="${href}">${resultHTML}</a>`;
     const ggfHTML = pair.length === 2
       ? `<div class="ggf-cell">${pair.map((g, idx) =>
           `<button type="button" class="copy-ggf" data-event="${escapeHTML(event.id)}" data-game="${escapeHTML(g.id)}">${t(`盤${idx + 1}`, `Board ${idx + 1}`)}</button>`
         ).join('')}</div>`
       : `<button type="button" class="copy-ggf" data-event="${escapeHTML(event.id)}" data-game="${escapeHTML(pair[0].id)}">${t('コピー', 'Copy')}</button>`;
-    const cells = [link, resultHTML, ggfHTML];
+    const cells = [link, resultLink, ggfHTML];
     const clsAttr = rowClass ? ` class="${rowClass}"` : '';
     return `<tr${clsAttr}>${cells.map((cell, i) =>
       i === 0 ? `<th scope="row">${cell}</th>`

@@ -367,6 +367,8 @@ tbody tr:nth-child(even) { background: var(--table-stripe) }
 .games-table tbody tr.even th, .games-table tbody tr.even td { background: #f4f6f8 }
 .board-scores { color: #494f53; white-space: nowrap }
 .ggf-cell { display: flex; flex-wrap: wrap; gap: .35em }
+.games-table a.result-link { color: inherit; text-decoration: none; display: inline-block }
+.games-table a.result-link:hover strong, .games-table a.result-link:focus-visible strong { text-decoration: underline }
 button.copy-ggf {
   font: inherit;
   font-size: .875rem;

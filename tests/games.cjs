@@ -33,7 +33,7 @@ async function test(browser, locale, width) {
   await page.locator('.games-table').waitFor();
   assert.equal(await page.evaluate(() => location.hash), '#event/2026-12/games/egrcd');
   const egrcdRows = await page.locator('.games-table tbody tr').count();
-  assert.ok(egrcdRows >= 80 && egrcdRows <= 110, 'Expected grouped match rows (~90-104) for egrcd, got ' + egrcdRows);
+  assert.equal(egrcdRows, 104);
   const posBg = await page.locator('.games-table tbody tr.positive td').first().evaluate(el => getComputedStyle(el).backgroundColor);
   assert.equal(posBg, 'rgb(215, 241, 223)');
   const negBg = await page.locator('.games-table tbody tr.negative td').first().evaluate(el => getComputedStyle(el).backgroundColor);
@@ -66,7 +66,7 @@ async function test(browser, locale, width) {
   await fits('games-list-h2h');
 
   // 4. Open a synchro game viewer from the list
-  await page.locator('.games-table tbody tr a[href^="#event/2026-12/game/"]').first().click();
+  await page.locator('.games-table tbody tr a.result-link').first().click();
   await page.locator('.game-viewer').waitFor();
   assert.equal(await page.locator('.game-viewer .boards figure').count(), 2);
   await fits('game-viewer-initial');
