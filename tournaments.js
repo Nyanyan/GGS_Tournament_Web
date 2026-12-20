@@ -930,7 +930,20 @@ window.playerDirectory = [
     "ggs": "Rainia"
   },
   {
-    "ggs": "rho"
+    "ggs": "rho",
+    "name": "revimhello",
+    "author": "Oliver Lehm",
+    "nationality": {
+      "ja": "ドイツ",
+      "en": "Germany"
+    },
+    "documents": [],
+    "machines": [
+      {
+        "date": "2026-12-20",
+        "spec": "Ryzen 9 5950X"
+      }
+    ]
   },
   {
     "ggs": "virtuost"
