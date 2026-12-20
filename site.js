@@ -13,7 +13,7 @@ const copy = value => escapeHTML(localized(value));
 const siteName = () => t('GGS オセロAI大会', 'GGS Othello AI Tournament');
 const labels = () => ({
   home: t('ホーム', 'Home'), schedule: t('大会案内', 'Schedule'), results: t('大会結果', 'Results'),
-  rules: t('基本ルール', 'Rules'), players: t('参加者', 'Participants'), entry: t('参加方法', 'How to enter'),
+  rules: t('ルール', 'Rules'), players: t('参加者', 'Participants'), entry: t('参加方法', 'How to enter'),
 });
 
 function renderFrame(active) {
@@ -62,14 +62,14 @@ function dateTime(iso) {
 
 function phase(event) {
   if (event.results?.length) return 'finished';
-  if (Date.parse(event.start) <= Date.now()) return 'pending';
+  if (Date.parse(event.start) <= Date.now()) return 'ongoing';
   if (Date.parse(event.deadline) <= Date.now()) return 'closed';
   return event.form ? 'open' : 'planned';
 }
 function status(event) {
   return {
     finished: t('開催終了', 'Finished'),
-    pending: t('結果待ち', 'Results pending'),
+    ongoing: t('開催中', 'In progress'),
     closed: t('受付終了', 'Entries closed'),
     open: t('参加受付中', 'Entries open'),
     planned: t('受付前', 'Not yet open'),
@@ -108,11 +108,11 @@ function listing(headings, rows, extraClass = '') {
   </table>`;
 }
 
-function upcoming(events) {
+function eventList(events) {
   if (!events.length) return `<p>${t('次回の開催日は未定です。','The next date has yet to be announced.')}</p>`;
   const headings = t(['大会名', '開催日時', '対戦方式', '持ち時間'],
     ['Tournament', 'Date and time', 'Format', 'Time control']);
-  const showRegistration = events.some(event => event.form);
+  const showRegistration = events.some(event => event.form && phase(event) !== 'ongoing');
   if (showRegistration) headings.push(t('参加申込', 'Registration'));
   return listing(headings, events.map(event => [
     eventLink(event),
@@ -129,9 +129,8 @@ function archive(events) {
   if (!events.length) return previous;
   const headings = t(['大会名','開催日時','参加数','優勝'], ['Tournament','Date and time','Engines','Winner']);
   return listing(headings, events.map(event => [
-    eventLink(event), dateTime(event.start), event.results?.length || event.participants.length || '–',
-    phase(event) === 'pending' ? status(event)
-      : event.results.filter(r => r.rank === 1).map(r => copy(r.name)).join(' / '),
+    eventLink(event), dateTime(event.start), event.results.length,
+    event.results.filter(r => r.rank === 1).map(r => copy(r.name)).join(' / '),
   ])) + previous;
 }
 
@@ -320,7 +319,7 @@ function scoring() {
 }
 
 function schedule(next) {
-  return upcoming(next) + (next.length ? `<p>${t(
+  return eventList(next) + (next.length ? `<p>${t(
     '大会名を選ぶと開催要項を確認できます。申し込みと事前の準備については<a href="#entry">参加方法</a>をご覧ください。',
     'Select a tournament for its rules and details. See <a href="#entry">how to enter</a> for contact details and setup instructions.'
   )}</p>` : '');
@@ -345,11 +344,12 @@ function ggsb() {
   </section>`;
 }
 
-function home(next, past) {
+function home(ongoing, next, past) {
   const ggs = '<a href="https://skatgame.net/mburo/ggs/">GGS (Generic Game Server)</a>';
   return `<h1 class="site-title">${siteName()}</h1>
     <p class="about">${t(`${ggs} で開催するオセロAIのオンライン大会です。`,
       `An online tournament for Othello engines on ${ggs}.`)}</p>
+    ${ongoing.length ? `<h2>${t('開催中', 'In progress')}</h2>${eventList(ongoing)}` : ''}
     <h2>${t('今後の大会', 'Upcoming tournaments')}</h2>
     ${schedule(next)}
     <h2>${labels().results}</h2>
@@ -373,13 +373,13 @@ function overview(event) {
   ];
   if (event.ggsId) rows.push([t('GGS大会ID', 'GGS tournament ID'), copy(event.ggsId)]);
   const heading = !event.tentative ? t('開催要項', 'Event details')
-    : ['finished', 'pending'].includes(phase(event)) ? t('告知時の開催要項', 'Originally announced details')
+    : ['finished', 'ongoing'].includes(phase(event)) ? t('告知時の開催要項', 'Originally announced details')
     : t('開催要項（予定）', 'Event details (provisional)');
   return `<h2>${heading}</h2>
     <table class="details"><tbody>${rows.map(([label, value]) =>
       `<tr><th scope="row">${label}</th><td>${value}</td></tr>`).join('')}</tbody></table>
     ${event.notice ? `<p>${copy(event.notice)}</p>` : ''}
-    <p><a href="#rules">${t('基本ルール', 'General rules')}</a></p>`;
+    <p><a href="#rules">${labels().rules}</a></p>`;
 }
 
 function standings(event) {
@@ -476,10 +476,10 @@ function entryInfo(event) {
 function eventPage(event) {
   const state = phase(event);
   const result = state === 'finished' ? standings(event)
-    : state === 'pending' ? `<p>${status(event)}</p>` : '';
+    : state === 'ongoing' ? `<p>${status(event)}</p>` : '';
   const details = result + '<!--broadcast-->' + overview(event);
   if (event.external) return details;
-  const entry = ['finished','pending'].includes(state) ? '' :
+  const entry = ['finished','ongoing'].includes(state) ? '' :
     `<section id="registration"><h2>${labels().entry}</h2>${entryInfo(event)}
      <p><a href="#entry">${t('申し込み先と大会前の準備', 'Contact details and setup instructions')}</a></p></section>`;
   return details + entry + `
@@ -549,8 +549,14 @@ function showContent(html, event) {
 function render(keepPosition = false) {
   const route = location.hash.slice(1) || 'home';
   const ordered = [...tournaments].sort((a,b) => (a.start || a.month).localeCompare(b.start || b.month));
-  const past = ordered.filter(e => ['finished','pending'].includes(phase(e))).reverse();
-  const next = ordered.filter(e => !past.includes(e));
+  const ongoing = [], next = [], past = [];
+  for (const item of ordered) {
+    const state = phase(item);
+    if (state === 'finished') past.push(item);
+    else if (state === 'ongoing') ongoing.push(item);
+    else next.push(item);
+  }
+  past.reverse();
   const event = ordered.find(e => ['', '/players', '/entry', '/video'].some(s => route === 'event/' + e.id + s));
   const isHome = route === 'home';
   const player = route.startsWith('player/') && window.playerDirectory.find(p =>
@@ -560,7 +566,7 @@ function render(keepPosition = false) {
   document.documentElement.lang = language;
   renderFrame(player ? 'players' : route);
 
-  if (isHome) main.innerHTML = home(next, past);
+  if (isHome) main.innerHTML = home(ongoing, next, past);
   else {
     let body = '';
     if (event) body = eventPage(event);
@@ -570,7 +576,7 @@ function render(keepPosition = false) {
     if (route === 'rules') body = rulesPage();
     if (route === 'players') body = participantTable(window.playerDirectory);
     if (player) body = playerPage(player);
-    const broadcast = route === 'results' ? [...next, ...past].find(e => e.youtube) : event;
+    const broadcast = route === 'results' ? past.find(e => e.youtube) : event;
     showContent(`<h1>${title}</h1>${body}`, broadcast);
   }
   document.title = isHome ? siteName() : main.querySelector('h1').textContent + ' | ' + siteName();

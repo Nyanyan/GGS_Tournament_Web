@@ -33,6 +33,12 @@ async function test(browser, locale, width) {
   });
   await page.clock.install({time: new Date('2026-12-19T07:58:00Z')});
   await page.goto('https://preview.test/');
+  const headings = page.locator('main > h2');
+  const ja = locale.startsWith('ja');
+  const upcoming = ja ? '今後の大会' : 'Upcoming tournaments';
+  const results = ja ? '大会結果' : 'Results';
+  assert.deepEqual(await headings.allTextContents(), [upcoming, results]);
+  assert.equal(await page.locator('header a[href="#rules"]').textContent(), ja ? 'ルール' : 'Rules');
   const screenshot = page.locator('#ggsb img');
   await screenshot.scrollIntoViewIfNeeded();
   await screenshot.evaluate(image => image.decode());
@@ -43,6 +49,11 @@ async function test(browser, locale, width) {
   assert.equal(await page.locator('iframe, a[href$="/video"]').count(), 0);
   event.youtube = 'https://www.youtube.com/watch?v=' + video;
   await page.clock.fastForward(31000);
+  await page.waitForSelector('a[href="#event/2026-12/video"]');
+  await page.clock.fastForward(100000);
+  assert.deepEqual(await headings.allTextContents(), [ja ? '開催中' : 'In progress', upcoming, results]);
+  assert.equal(await page.locator('main > h2:first-of-type + table a[href="#event/2026-12"]').count(), 1);
+  assert.equal(await page.locator('a[href="#event/2026-12"]').count(), 1);
   await page.click('a[href="#event/2026-12/video"]');
   const frame = page.locator('#video iframe');
   await frame.waitFor();
@@ -61,6 +72,9 @@ async function test(browser, locale, width) {
   await page.waitForSelector('.listing');
   await frame.waitFor();
   assert.match(await page.locator('main').innerText(), /AI-1/);
+  await page.goto('https://preview.test/#home');
+  await page.locator('#ggsb').waitFor();
+  assert.deepEqual(await headings.allTextContents(), ja ? ['Upcoming tournaments', 'Results'] : ['今後の大会', '大会結果']);
   assert.deepEqual(errors, []);
   await page.close();
 }
