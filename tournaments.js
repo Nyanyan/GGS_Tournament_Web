@@ -893,7 +893,10 @@ window.playerDirectory = [
       "ja": "ヒース",
       "en": "Heath"
     },
-    "author": "Wanryu",
+    "author": {
+      "ja": "わんりゅー",
+      "en": "Wanryu"
+    },
     "nationality": {
       "ja": "日本",
       "en": "Japan"
