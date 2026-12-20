@@ -50,14 +50,47 @@ function eventName(event) {
     month.toLocaleDateString('en-GB', {year: 'numeric', month: 'long', timeZone: 'UTC'}) + ' Tournament');
 }
 
-function dateTime(iso) {
+// Use each city's offset at the instant of the event, including DST transitions.
+const startZones = [
+  ['UTC', '協定世界時', 'Coordinated Universal Time', 'UTC'],
+  ['Asia/Tokyo', '日本時間', 'Japan Standard Time', 'JST'],
+  ['Europe/Paris', 'パリ時間', 'Paris', {'GMT+1': 'CET', 'GMT+2': 'CEST'}],
+  ['America/New_York', 'ニューヨーク時間', 'New York', {'GMT-5': 'EST', 'GMT-4': 'EDT'}],
+].map(([timeZone, ja, en, label]) => ({
+  ja, en, label,
+  formatter: new Intl.DateTimeFormat('en-US', {
+    timeZone, timeZoneName: 'shortOffset', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }),
+}));
+
+function startTimes(iso) {
   if (!iso) return t('未定', 'TBA');
+  const date = new Date(iso);
+  const times = startZones.map(({ja, en, label, formatter}) => {
+    const parts = Object.fromEntries(formatter.formatToParts(date).map(({type, value}) => [type, value]));
+    const {year, month, day, hour, minute, timeZoneName} = parts;
+    const zone = typeof label === 'string' ? label : label[timeZoneName] || timeZoneName;
+    const display = `${year}-${month}-${day} ${hour}:${minute} ${zone}`;
+    const time = `<time datetime="${escapeHTML(iso)}" title="${t(ja, en)}">${display}</time>`;
+    return language === 'ja' && zone === 'JST' ? `<strong>${time}</strong>` : time;
+  });
+  return `<div class="start-times">${times.join('')}</div>`;
+}
+
+function dateTime(iso) {
   const date = new Date(iso);
   const display = date.toLocaleString(t('ja-JP','en-GB'), {
     timeZone: t('Asia/Tokyo', 'UTC'), month: 'short', day: 'numeric', year: 'numeric',
     hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
   });
   return `<time datetime="${escapeHTML(iso)}">${display} ${t('JST','UTC')}</time>`;
+}
+
+function homeStart(iso) {
+  if (!iso) return t('未定', 'TBA');
+  const time = dateTime(iso);
+  return language === 'ja' ? `<strong>${time}</strong>` : time;
 }
 
 function phase(event) {
@@ -108,7 +141,7 @@ function listing(headings, rows, extraClass = '') {
   </table>`;
 }
 
-function eventList(events) {
+function eventList(events, formatStart = startTimes) {
   if (!events.length) return `<p>${t('次回の開催日は未定です。','The next date has yet to be announced.')}</p>`;
   const headings = t(['大会名', '開催日時', '対戦方式', '持ち時間'],
     ['Tournament', 'Date and time', 'Format', 'Time control']);
@@ -116,20 +149,20 @@ function eventList(events) {
   if (showRegistration) headings.push(t('参加申込', 'Registration'));
   return listing(headings, events.map(event => [
     eventLink(event),
-    dateTime(event.start),
+    formatStart(event.start),
     eventFormat(event) + (event.tentative ? t('<span class="nowrap">（予定）</span>', ' (provisional)') : ''),
     timeControl(event),
     ...(showRegistration ? [registration(event)] : []),
   ]));
 }
 
-function archive(events) {
+function archive(events, formatStart = startTimes) {
   const previous = `<p><a href="https://hcyrano.github.io/GGS-Tournaments/#/archive/2026">${t(
     '2026年の大会結果', '2026 results')}</a>${t('（HCyranoさんのサイト）',' on HCyrano’s GGS Tournaments site')}</p>`;
   if (!events.length) return previous;
   const headings = t(['大会名','開催日時','参加数','優勝'], ['Tournament','Date and time','Engines','Winner']);
   return listing(headings, events.map(event => [
-    eventLink(event), dateTime(event.start), event.results.length,
+    eventLink(event), formatStart(event.start), event.results.length,
     event.results.filter(r => r.rank === 1).map(resultLink).join(' / '),
   ])) + previous;
 }
@@ -334,8 +367,8 @@ function rankingRules() {
       'Each match has 128 discs across two games. Count each opponent’s final win rate once per match against them. A bye earns one point and is excluded from BF and win rate.')}</p>`;
 }
 
-function schedule(next) {
-  return eventList(next) + (next.length ? `<p>${t(
+function schedule(next, formatStart) {
+  return eventList(next, formatStart) + (next.length ? `<p>${t(
     '大会名を選ぶと開催要項を確認できます。申し込みと事前の準備については<a href="#entry">参加方法</a>をご覧ください。',
     'Select a tournament for its rules and details. See <a href="#entry">how to enter</a> for contact details and setup instructions.'
   )}</p>` : '');
@@ -365,11 +398,11 @@ function home(ongoing, next, past) {
   return `<h1 class="site-title">${siteName()}</h1>
     <p class="about">${t(`${ggs} で開催するオセロAIのオンライン大会です。`,
       `An online tournament for Othello engines on ${ggs}.`)}</p>
-    ${ongoing.length ? `<h2>${t('開催中', 'In progress')}</h2>${eventList(ongoing)}` : ''}
+    ${ongoing.length ? `<h2>${t('開催中', 'In progress')}</h2>${eventList(ongoing, homeStart)}` : ''}
     <h2>${t('今後の大会', 'Upcoming tournaments')}</h2>
-    ${schedule(next)}
+    ${schedule(next, homeStart)}
     <h2>${labels().results}</h2>
-    ${archive(past)}
+    ${archive(past, homeStart)}
     ${ggsb()}`;
 }
 
@@ -379,7 +412,7 @@ function overview(event) {
     [t('主催', 'Organizer'), event.external
       ? `${copy(event.external.organizer)}　<a class="nowrap" href="${copy(event.external.url)}">${t('主催者の大会サイト', 'Tournament site')}</a>`
       : t('山名琢翔', 'Takuto Yamana')],
-    [t('開催日時', 'Date and time'), dateTime(event.start)],
+    [t('開催日時', 'Date and time'), startTimes(event.start)],
     [t('対戦方式', 'Format'), eventFormat(event)],
     [t('持ち時間', 'Time control'), timeControl(event)],
     [t('並列化数', 'Thread limit'), t(

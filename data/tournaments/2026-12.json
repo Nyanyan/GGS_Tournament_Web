@@ -15,10 +15,6 @@
     "organizer": "Bruno (HCyrano)",
     "url": "https://hcyrano.github.io/GGS-Tournaments/"
   },
-  "notice": {
-    "ja": "12月19日（土）の開始時刻は、パリで9時、ニューヨークで3時、東京で17時です。",
-    "en": "The tournament starts on Saturday, December 19 at 09:00 in Paris, 03:00 in New York and 17:00 in Tokyo."
-  },
   "stream": {
     "format": "s8r14 (Synchro 8x8 Random 14 Discs), round robin, 10 rounds",
     "conditions": "3 minutes per game, 20 seconds extra time. Each engine may use up to 8 threads across both synchro games combined. Organized by Bruno (HCyrano)."

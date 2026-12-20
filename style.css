@@ -119,6 +119,12 @@ tbody tr:nth-child(even) { background: var(--table-stripe) }
 .listing td { overflow-wrap: break-word }
 .listing td > span { display: none }
 .nowrap { white-space: nowrap }
+.start-times time {
+  display: block;
+  white-space: nowrap;
+  font-size: clamp(.8125rem, 4vw, 1rem);
+  line-height: 1.6;
+}
 .details { width: 100% }
 .details th { width: 32% }
 .participants td { overflow-wrap: anywhere }

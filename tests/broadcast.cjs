@@ -5,6 +5,22 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const root = path.resolve(__dirname, '..');
 
+async function checkHomeStart(page, japanese) {
+  const time = page.locator('main .listing time');
+  assert.equal(await time.count(), 1);
+  assert.match(await time.innerText(), japanese ? /17:00 JST$/ : /08:00 UTC$/);
+  assert.equal(await time.evaluate(el => getComputedStyle(el).fontWeight), japanese ? '700' : '400');
+}
+
+async function checkStartTimes(page, japanese, expected) {
+  const times = page.locator('.start-times time');
+  await times.first().waitFor();
+  assert.deepEqual(await times.allTextContents(), expected);
+  assert.deepEqual(await times.evaluateAll(els => els.map(el => getComputedStyle(el).fontWeight)),
+    expected.map(value => japanese && value.endsWith(' JST') ? '700' : '400'));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth));
+}
+
 async function test(browser, locale, width) {
   const page = await browser.newPage({locale, viewport: {width, height: 800}});
   page.setDefaultTimeout(4000);
@@ -35,6 +51,8 @@ async function test(browser, locale, width) {
   await page.goto('https://preview.test/');
   const headings = page.locator('main > h2');
   const ja = locale.startsWith('ja');
+  const winter = ['2026-12-19 08:00 UTC', '2026-12-19 17:00 JST', '2026-12-19 09:00 CET', '2026-12-19 03:00 EST'];
+  await checkHomeStart(page, ja);
   const upcoming = ja ? '今後の大会' : 'Upcoming tournaments';
   const results = ja ? '大会結果' : 'Results';
   assert.deepEqual(await headings.allTextContents(), [upcoming, results]);
@@ -52,15 +70,18 @@ async function test(browser, locale, width) {
   await page.waitForSelector('a[href="#event/2026-12/video"]');
   await page.clock.fastForward(100000);
   assert.deepEqual(await headings.allTextContents(), [ja ? '開催中' : 'In progress', upcoming, results]);
+  await checkHomeStart(page, ja);
   assert.equal(await page.locator('main > h2:first-of-type + table a[href="#event/2026-12"]').count(), 1);
   assert.equal(await page.locator('a[href="#event/2026-12"]').count(), 1);
   await page.click('a[href="#event/2026-12/video"]');
   const frame = page.locator('#video iframe');
   await frame.waitFor();
+  await checkStartTimes(page, ja, winter);
   await page.frameLocator('iframe').getByText('Test player').waitFor();
   assert.equal(await page.locator('#video a').getAttribute('href'), event.youtube);
   assert.equal(await frame.getAttribute('referrerpolicy'), 'strict-origin-when-cross-origin');
   await page.click('#language');
+  await checkStartTimes(page, !ja, winter);
   await page.clock.fastForward(120000);
   event.results = [{rank: 1, name: 'AI-1', wins: 2, draws: 0, losses: 0}];
   await page.clock.fastForward(31000);
@@ -72,11 +93,28 @@ async function test(browser, locale, width) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth));
   await page.goto('https://preview.test/#results');
   await page.waitForSelector('.listing');
+  await checkStartTimes(page, !ja, winter);
   await frame.waitFor();
   assert.match(await page.locator('main').innerText(), /AI-1/);
   await page.goto('https://preview.test/#home');
   await page.locator('#ggsb').waitFor();
+  await checkHomeStart(page, !ja);
   assert.deepEqual(await headings.allTextContents(), ja ? ['Upcoming tournaments', 'Results'] : ['今後の大会', '大会結果']);
+  // The US and Europe change clocks on different dates. Check both date boundaries too.
+  await page.evaluate(() => {
+    const future = {...window.tournaments[0], results: null, youtube: null};
+    window.tournaments = [
+      {...future, id: '2027-03', month: '2027-03', start: '2027-03-20T22:15:00Z'},
+      {...future, id: '2027-07', month: '2027-07', start: '2027-07-01T01:30:00Z'},
+      {...future, id: '2027-08', month: '2027-08', start: null},
+    ];
+  });
+  await page.goto('https://preview.test/#schedule');
+  await checkStartTimes(page, !ja, [
+    '2027-03-20 22:15 UTC', '2027-03-21 07:15 JST', '2027-03-20 23:15 CET', '2027-03-20 18:15 EDT',
+    '2027-07-01 01:30 UTC', '2027-07-01 10:30 JST', '2027-07-01 03:30 CEST', '2027-06-30 21:30 EDT',
+  ]);
+  assert.match(await page.locator('.listing tbody tr').last().innerText(), ja ? /TBA/ : /未定/);
   assert.deepEqual(errors, []);
   await page.close();
 }
