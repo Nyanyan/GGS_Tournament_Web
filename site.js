@@ -463,7 +463,7 @@ function resultLink(row) {
 const points = row => row.points ?? row.wins + row.draws / 2;
 const bf = row => row.bf == null ? '–' : row.bf.toFixed(4);
 
-function recordCell(record, overall = false) {
+function recordCell(record, overall = false, href = null) {
   if (!record) return '<td>–</td>';
   const {wins, draws, losses, byes = 0} = record;
   const playedWins = wins - byes;
@@ -471,7 +471,9 @@ function recordCell(record, overall = false) {
   const rate = played ? (100 * (playedWins + draws / 2) / played).toFixed(1) + '%' : '–';
   const balance = playedWins > losses ? 'positive' : playedWins < losses ? 'negative' : 'even';
   const score = overall ? `<strong>${points(record)}${t('点', ' pts')}</strong> / ` : '';
-  return `<td class="${balance}">${wins}–${draws}–${losses}<small>${score}${rate}</small></td>`;
+  const summary = `${wins}–${draws}–${losses}`;
+  const head = href ? `<a class="cell-link" href="${href}">${summary}</a>` : summary;
+  return `<td class="${balance}">${head}<small>${score}${rate}</small></td>`;
 }
 
 function standings(event) {
@@ -485,11 +487,14 @@ function standings(event) {
   }
   const byes = players.some(row => row.byes) ? t('不戦勝は全体の勝数と勝ち点に含め、勝率からは除きます。',
     ' Byes count towards wins and points, but are excluded from win rates.') : '';
+  const hasGames = Boolean(event.gamesFile);
+  const gamesHint = hasGames ? t('全体や対戦成績のマスを選ぶと棋譜一覧を表示します。',
+    ' Select an overall or head-to-head cell to browse game records.') : '';
   const title = labels().results;
   return `<section id="matchups">
     <h2>${title}</h2>
     <p>${t('上段は左のAIから見た勝・分・敗、下段は勝率です。全体の欄には勝ち点も表示します。',
-      'Each row shows wins, draws and losses above the win rate. The overall column also shows points.')}${byes}</p>
+      'Each row shows wins, draws and losses above the win rate. The overall column also shows points.')}${byes}${gamesHint}</p>
     <div class="key"><span class="positive">${t('勝ち越し', 'Winning record')}</span>
       <span class="even">${t('五分', 'Even')}</span>
       <span class="negative">${t('負け越し', 'Losing record')}</span></div>
@@ -502,9 +507,14 @@ function standings(event) {
         </tr></thead>
         <tbody>${players.map(p => `<tr>
           <th scope="row"><span>${p.rank}</span> ${resultLink(p)}</th>
-          ${recordCell(p, true)}
+          ${recordCell(p, true, hasGames ? `#event/${event.id}/games/${encodeURIComponent(p.name)}` : null)}
           <td>${bf(p)}</td>
-          ${opponents.map(q => p === q ? '<td class="self"></td>' : recordCell(records.get(p.name).get(q.name))).join('')}
+          ${opponents.map(q => {
+            if (p === q) return '<td class="self"></td>';
+            const rec = records.get(p.name).get(q.name);
+            const href = hasGames && rec ? `#event/${event.id}/games/${encodeURIComponent(p.name)}/${encodeURIComponent(q.name)}` : null;
+            return recordCell(rec, false, href);
+          }).join('')}
         </tr>`).join('')}</tbody>
       </table>
     </div>
@@ -794,19 +804,44 @@ function render(keepPosition = false) {
     else next.push(item);
   }
   past.reverse();
+  const gamesMatch = route.match(/^event\/([A-Za-z0-9-]+)\/games(?:\/([^/]+)(?:\/([^/]+))?)?$/);
+  const gameViewMatch = route.match(/^event\/([A-Za-z0-9-]+)\/game\/([^/]+)$/);
+  const gamesEvent = (gamesMatch || gameViewMatch) && ordered.find(e => e.id === (gamesMatch || gameViewMatch)[1]);
   const event = ordered.find(e => ['', '/players', '/entry', '/video', '/matchups'].some(s => route === 'event/' + e.id + s));
+  if (!gameViewMatch && typeof stopViewerPlayback === 'function') stopViewerPlayback();
   const isHome = route === 'home';
   const player = route.startsWith('player/') && window.playerDirectory.find(p =>
     ['', '/history', '/documents', '/machines'].some(suffix => route === playerPath(p) + suffix));
   if (!keepPosition && route !== 'players' && !player) playerQuery = '';
-  const title = player ? copy(player.name || player.ggs)
-    : event ? eventName(event) : labels()[route] || t('ページが見つかりません','Page not found');
+  const gamesP1 = gamesMatch?.[2] ? decodeURIComponent(gamesMatch[2]) : null;
+  const gamesP2 = gamesMatch?.[3] ? decodeURIComponent(gamesMatch[3]) : null;
+  const gameViewId = gameViewMatch?.[2] ? decodeURIComponent(gameViewMatch[2]) : null;
+  const gamesTitle = gamesEvent && gamesMatch
+    ? (gamesP1 && gamesP2 ? `${eventName(gamesEvent)} — ${escapeHTML(gamesP1)} vs ${escapeHTML(gamesP2)}`
+      : gamesP1 ? `${eventName(gamesEvent)} — ${escapeHTML(gamesP1)}`
+      : `${eventName(gamesEvent)} — ${t('棋譜一覧', 'Game records')}`)
+    : gamesEvent && gameViewMatch
+      ? `${eventName(gamesEvent)} — ${t('棋譜', 'Game record')}`
+      : null;
+  const title = gamesTitle || (player ? copy(player.name || player.ggs)
+    : event ? eventName(event) : labels()[route] || t('ページが見つかりません','Page not found'));
   document.documentElement.lang = language;
   renderFrame(player ? 'players' : route);
 
   if (isHome) main.innerHTML = home(ongoing, next, past);
   else {
     let body = '';
+    if (gamesEvent && (gamesMatch || gameViewMatch)) {
+      const loaded = window.tournamentGames?.[gamesEvent.id];
+      if (!loaded && gamesEvent.gamesFile) {
+        body = `<p>${t('棋譜を読み込んでいます…', 'Loading game records…')}</p>`;
+        loadEventGames(gamesEvent, () => render(true));
+      } else if (gamesMatch) {
+        body = gamesListPage(gamesEvent, loaded || [], gamesP1, gamesP2);
+      } else {
+        body = gameViewerPage(gamesEvent, loaded || [], gameViewId);
+      }
+    }
     if (event) body = eventPage(event);
     if (route === 'schedule') body = schedule(next);
     if (route === 'results') body = archive(past) + '<!--broadcast-->';

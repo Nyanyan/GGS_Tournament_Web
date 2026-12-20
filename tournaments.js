@@ -820,7 +820,8 @@ window.tournaments = [
         "draws": 0,
         "losses": 0
       }
-    ]
+    ],
+    "gamesFile": "data/games/2026-12.js"
   },
   {
     "id": "2027-01",

@@ -19,7 +19,7 @@ async function test(browser, locale, width) {
   assert.ok(await table.evaluate(el => el.parentElement.scrollHeight === el.parentElement.clientHeight),
     'All rows must fit in the table wrapper even on short screens');
   assert.equal(await page.locator('table.matchups, table.score').count(), 1);
-  const ids = await table.locator('tbody a').allTextContents();
+  const ids = await table.locator('tbody th a').allTextContents();
   assert.equal(ids.length, 14);
   assert.deepEqual(await table.locator('thead th').allTextContents(),
     [ja ? '順位　GGS ID' : 'Rank　GGS ID', ja ? '全体' : 'Overall', 'BF', ...ids]);

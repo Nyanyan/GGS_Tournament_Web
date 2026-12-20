@@ -170,7 +170,7 @@ def validate_matchups(results, matchups):
 
 def validate(event, key):
     fields(event, "id month name start format minutes tentative rules notice form deadline "
-                  "participants results matchups ggsId youtube extraSeconds threads external stream")
+                  "participants results matchups ggsId youtube extraSeconds threads external stream gamesFile")
     require(event.get("id") == key and re.fullmatch(r"[A-Za-z0-9-]+", key), "ファイル名と id を確認してください")
     month = event.get("month")
     require(isinstance(month, str) and re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month), "month は YYYY-MM です")
@@ -204,6 +204,10 @@ def validate(event, key):
     require(type(event.get("tentative")) is bool, "tentative は true または false です")
     if event.get("form") is not None:
         text(event["form"], "form", r"https://(?:forms\.gle/[\w-]+|docs\.google\.com/forms/d/(?:e/)?[\w-]+/viewform)(?:\?[^\s]*)?")
+    if "gamesFile" in event:
+        require(isinstance(event["gamesFile"], str) and re.fullmatch(r"data/games/[A-Za-z0-9-]+\.js", event["gamesFile"]),
+                "gamesFile のパスを確認してください")
+        require((ROOT / event["gamesFile"]).is_file(), f"棋譜ファイルが見つかりません {event['gamesFile']}")
     if event.get("youtube") is not None:
         require(isinstance(event["youtube"], str) and
                 re.fullmatch(r"https://www\.youtube\.com/watch\?v=[\w-]+", event["youtube"]), "YouTube URL が不正です")
