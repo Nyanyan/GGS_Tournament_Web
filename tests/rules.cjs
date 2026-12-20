@@ -88,6 +88,11 @@ async function test(browser, locale, width) {
     const detailsText = await details.innerText();
     assert.match(detailsText, /2局合計で最大8スレッド|8 threads per engine across both/);
     assert.equal(await details.locator('a[href="#rules/clock-format"]').innerText(), clock);
+    const headings = await details.locator('th').allTextContents();
+    const lang = await page.evaluate(() => document.documentElement.lang);
+    const organizerIndex = headings.indexOf(lang === 'ja' ? '主催' : 'Organizer');
+    const threadsIndex = headings.indexOf(lang === 'ja' ? '並列化数' : 'Thread limit');
+    assert.ok(threadsIndex >= 0 && organizerIndex === threadsIndex + 1);
     if (month === '2027-01') {
       for (const stamp of ['2027-01-23 08:00 UTC', '2027-01-23 17:00 JST', '2027-01-23 09:00 CET', '2027-01-23 03:00 EST']) {
         assert.ok(detailsText.includes(stamp), 'Missing timestamp: ' + stamp);
