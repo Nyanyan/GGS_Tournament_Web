@@ -732,8 +732,8 @@ function rulesPage() {
 
 function entryPage() {
   return `<h2>${t('参加の申し込み', 'Registration')}</h2>
-  <p>${t('参加をご希望の方は、山名琢翔までメールなどでご連絡ください。（2027年1月現在）',
-    'To enter, contact Takuto Yamana by email or use another option on his contact page. (As of January 2027)')}</p>
+  <p>${t('初めて大会に参加される方は、山名琢翔までメールでご連絡ください。（2027年1月現在）すでに過去の大会に参加したことがある方は、連絡不要です。',
+    'If you are entering for the first time, please contact Takuto Yamana by email. (As of January 2027) If you have already participated in a previous tournament, no registration message is required.')}</p>
   <p><a href="https://nyanyan.dev/${language}/contact/">${t('山名琢翔の連絡先', 'Contact Takuto Yamana')}</a></p>
   <h2>${t('大会前の準備', 'Preparing for the tournament')}</h2>
   <ol>
@@ -741,8 +741,8 @@ function entryPage() {
       'Check the date and rules of your chosen event in the <a href="#schedule">schedule</a>.')}</li>
     <li>${t('大会の持ち時間と並列化数の上限に合わせて、オセロAIを設定してください。',
       'Configure your engine for the tournament’s time control and thread limit.')}</li>
-    <li>${t('大会当日までに、ご自身のオセロAIを<a href="https://skatgame.net/mburo/ggs/">GGS</a>に接続し、対局できることを確認してください。',
-      'Before the event, test that your engine can connect to <a href="https://skatgame.net/mburo/ggs/">GGS</a> and play a game.')}</li>
+    <li>${t('大会当日までに、GGSに登録されたアカウントでご自身のオセロAIを<a href="https://skatgame.net/mburo/ggs/">GGS</a>に接続し、対局できることを確認してください。対戦にはGGSに登録されたアカウントが必要です。新規参加者の方には、申し込み後に山名から登録方法をご案内します。',
+      'Before the event, test that your engine can connect to <a href="https://skatgame.net/mburo/ggs/">GGS</a> and play a game using a registered GGS account. A registered account is required to play matches; for new participants, Takuto Yamana will send instructions on how to register after you get in touch.')}</li>
   </ol>`;
 }
 
