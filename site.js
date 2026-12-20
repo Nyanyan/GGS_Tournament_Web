@@ -621,7 +621,7 @@ function tournamentHistory(player, past) {
     const row = event.results.find(r => resultPath(r) === playerPath(player));
     if (!row) continue;
     rows.push(`<tr><th scope="row"><a href="#event/${event.id}">${eventName(event)}</a></th>
-      <td>${row.rank}${t('位', '')}</td></tr>`);
+      <td>${t(`${row.rank}位/${event.results.length}人`, `${row.rank} / ${event.results.length}`)}</td></tr>`);
   }
   return `<section id="history">
     <h2>${t('大会成績', 'Tournament results')}</h2>

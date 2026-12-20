@@ -95,7 +95,7 @@ async function test(browser, locale, width) {
   const december = history.locator('tr').filter({has: page.locator('a[href="#event/2026-12"]')});
   assert.deepEqual(await history.locator('thead th').allTextContents(), ja ? ['大会名','順位'] : ['Tournament','Rank']);
   assert.deepEqual(await december.locator('th, td').allTextContents(),
-    ja ? ['2026年12月大会','3位'] : ['December 2026 Tournament','3']);
+    ja ? ['2026年12月大会','3位/14人'] : ['December 2026 Tournament','3 / 14']);
   await fits();
   await history.locator('a[href="#event/2026-12"]').click();
   await table.waitFor();
