@@ -885,7 +885,26 @@ window.playerDirectory = [
     ]
   },
   {
-    "ggs": "Forest"
+    "ggs": "Forest",
+    "name": "Forest",
+    "author": "Olivier Casile",
+    "nationality": {
+      "ja": "フランス",
+      "en": "France"
+    },
+    "website": "https://lapagedolivier.fr/forest.htm",
+    "documents": [
+      {
+        "date": "2026-12-21",
+        "url": "profiles/Forest/2026-12-21.pdf"
+      }
+    ],
+    "machines": [
+      {
+        "date": "2026-12-21",
+        "spec": "AMD Ryzen 9950"
+      }
+    ]
   },
   {
     "ggs": "Nikque",
@@ -927,7 +946,25 @@ window.playerDirectory = [
     "ggs": "natsu"
   },
   {
-    "ggs": "Rainia"
+    "ggs": "Rainia",
+    "name": "Rainia",
+    "author": "Kanta Sugiyama",
+    "nationality": {
+      "ja": "日本",
+      "en": "Japan"
+    },
+    "documents": [
+      {
+        "date": "2026-12-21",
+        "url": "profiles/Rainia/2026-12-21.pdf"
+      }
+    ],
+    "machines": [
+      {
+        "date": "2026-12-21",
+        "spec": "AMD EPYC 9R45"
+      }
+    ]
   },
   {
     "ggs": "rho",
