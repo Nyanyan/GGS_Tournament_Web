@@ -563,7 +563,7 @@ function participantTable(players) {
     ['GGS ID', 'Engine', 'Developer', 'Nationality', 'Hardware']);
   if (!players.length) return `<p>${t('参加者はまだ登録されていません。', 'No engines registered yet.')}</p>`;
   return listing(columns, players.map(p => {
-    const name = p.name ? (p.ggs && p.website && p.websiteText ? websiteLink(p.name, p.website, p.websiteText) : copy(p.name)) : '–';
+    const name = p.name ? copy(p.name) : '–';
     const link = `<a href="#${playerPath(p)}">${p.ggs ? copy(p.ggs) : name}</a>`;
     const machine = p.machines?.[0];
     return [
@@ -636,7 +636,7 @@ main.addEventListener('input', event => {
   if (!input) return;
   playerQuery = input.value;
   const results = main.querySelector('#player-results');
-  if (results) { results.innerHTML = playersResults(window.playerDirectory, playerQuery); markExternalLinks(results); }
+  if (results) results.innerHTML = playersResults(window.playerDirectory, playerQuery);
   const output = main.querySelector('.player-search output');
   if (output) {
     const filtered = filterPlayers(window.playerDirectory, playerQuery);
