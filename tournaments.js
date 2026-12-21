@@ -848,7 +848,12 @@ window.tournaments = [
 ];
 window.playerDirectory = [
   {
-    "ggs": "ant"
+    "ggs": "ant",
+    "name": "1-ply LOGISTELLO",
+    "website": "https://skatgame.net/mburo/log.html",
+    "websiteText": "LOGISTELLO",
+    "documents": [],
+    "machines": []
   },
   {
     "ggs": "donnager"

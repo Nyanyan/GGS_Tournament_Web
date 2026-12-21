@@ -521,9 +521,19 @@ function standings(event) {
   </section>`;
 }
 
-function websiteLink(name, url) {
+function websiteLink(name, url, linkText) {
   if (!name) return '–';
-  return url ? `<a href="${copy(url)}">${copy(name)}</a>` : copy(name);
+  const label = copy(name);
+  if (!url) return label;
+  const href = copy(url);
+  if (linkText) {
+    const part = copy(linkText);
+    const index = label.indexOf(part);
+    if (index !== -1) {
+      return `${label.slice(0, index)}<a href="${href}">${part}</a>${label.slice(index + part.length)}`;
+    }
+  }
+  return `<a href="${href}">${label}</a>`;
 }
 
 function recordedDate(day) {
@@ -553,7 +563,7 @@ function participantTable(players) {
     ['GGS ID', 'Engine', 'Developer', 'Nationality', 'Hardware']);
   if (!players.length) return `<p>${t('参加者はまだ登録されていません。', 'No engines registered yet.')}</p>`;
   return listing(columns, players.map(p => {
-    const name = p.name ? copy(p.name) : '–';
+    const name = p.name ? (p.ggs && p.website && p.websiteText ? websiteLink(p.name, p.website, p.websiteText) : copy(p.name)) : '–';
     const link = `<a href="#${playerPath(p)}">${p.ggs ? copy(p.ggs) : name}</a>`;
     const machine = p.machines?.[0];
     return [
@@ -626,7 +636,7 @@ main.addEventListener('input', event => {
   if (!input) return;
   playerQuery = input.value;
   const results = main.querySelector('#player-results');
-  if (results) results.innerHTML = playersResults(window.playerDirectory, playerQuery);
+  if (results) { results.innerHTML = playersResults(window.playerDirectory, playerQuery); markExternalLinks(results); }
   const output = main.querySelector('.player-search output');
   if (output) {
     const filtered = filterPlayers(window.playerDirectory, playerQuery);
@@ -656,7 +666,7 @@ function playerPage(player, past) {
   const machines = player.machines || [];
   const details = [
     ['GGS ID', player.ggs && copy(player.ggs)],
-    [t('AI名', 'Engine'), player.name && websiteLink(player.name, player.website)],
+    [t('AI名', 'Engine'), player.name && websiteLink(player.name, player.website, player.websiteText)],
     [t('作者', 'Developer'), player.author && websiteLink(player.author, player.authorWebsite)],
     [t('国籍', 'Nationality'), player.nationality ? copy(player.nationality) : '–'],
   ].filter(([, value]) => value);

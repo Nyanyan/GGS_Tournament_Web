@@ -74,7 +74,7 @@ def validate_history(player, key, root):
 
 
 def validate_player(player, *, root=None):
-    extra = " ggs website authorWebsite documents machines" if root else ""
+    extra = " ggs website websiteText authorWebsite documents machines" if root else ""
     fields(player, "name author nationality profile document" + extra)
     require("name" in player or "ggs" in player, "AI名またはGGS IDを指定してください")
     for name in ("name", "author", "nationality", "profile"):
@@ -88,6 +88,9 @@ def validate_player(player, *, root=None):
     for key in ("website", "authorWebsite"):
         if key in player:
             text(player[key], key, r"https://[^\s]+")
+    if "websiteText" in player:
+        require("website" in player, "websiteText を指定する場合は website も指定してください")
+        text(player["websiteText"], "websiteText")
     for key in ("documents", "machines"):
         validate_history(player, key, root)
 
