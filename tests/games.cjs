@@ -72,6 +72,19 @@ async function test(browser, locale, width) {
   await fits('game-viewer-initial');
 
   // 5. Verify replay controls & keyboard navigation (opens at final position)
+  const replayBtnBoxes = await page.locator('.game-replay button').evaluateAll(els =>
+    els.map(el => { const r = el.getBoundingClientRect(); return {y: r.top, bottom: r.bottom}; }));
+  assert.equal(replayBtnBoxes.length, 5);
+  for (const box of replayBtnBoxes) {
+    assert.ok(Math.abs(box.y - replayBtnBoxes[0].y) < 2, `Replay buttons wrapped at width ${width}`);
+  }
+  const outputBox = await page.locator('.game-replay output').boundingBox();
+  if (width <= 560) {
+    assert.ok(outputBox.y >= replayBtnBoxes[0].bottom - 1, `Counter should sit cleanly below buttons at width ${width}`);
+  } else {
+    assert.ok(Math.abs(outputBox.y + outputBox.height / 2 - (replayBtnBoxes[0].y + (replayBtnBoxes[0].bottom - replayBtnBoxes[0].y) / 2)) < 4,
+      `Counter should stay inline with buttons at width ${width}`);
+  }
   const counter = page.locator('.game-replay output');
   const readPlaced = async () => {
     const txt = await counter.innerText();

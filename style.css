@@ -386,8 +386,12 @@ button.copy-ggf:hover { background: var(--banner); color: white }
 .game-viewer .colors .cname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
 .game-viewer .move-meta { font-weight: normal; font-size: .85rem; color: #52616b }
 .game-replay { flex-wrap: wrap }
-.game-replay output { width: auto; min-width: 10.5em; padding-inline: .35em }
+.game-replay output { width: auto; min-width: 10.5em; padding-inline: .35em; white-space: nowrap }
 .game-replay .play-toggle { font-size: 1rem; font-weight: bold }
+@media (max-width: 560px) {
+  .game-replay { row-gap: .45em }
+  .game-replay output { order: 1; flex-basis: 100%; min-width: 0; padding-inline: 0 }
+}
 .eval-graph {
   border: 1px solid var(--table-line);
   border-radius: 4px;
