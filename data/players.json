@@ -172,5 +172,12 @@
         "spec": "Intel Core Ultra 7 270K Plus"
       }
     ]
+  },
+  {
+    "ggs": "donnager",
+    "name": "donnager",
+    "author": "Jacob Marshall",
+    "documents": [],
+    "machines": []
   }
 ]

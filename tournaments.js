@@ -856,7 +856,11 @@ window.playerDirectory = [
     "machines": []
   },
   {
-    "ggs": "donnager"
+    "ggs": "donnager",
+    "name": "donnager",
+    "author": "Jacob Marshall",
+    "documents": [],
+    "machines": []
   },
   {
     "ggs": "egrcd",
