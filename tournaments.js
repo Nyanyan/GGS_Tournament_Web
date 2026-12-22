@@ -890,6 +890,24 @@ window.playerDirectory = [
     ]
   },
   {
+    "ggs": "flipmind",
+    "name": "FlipMind",
+    "author": "Taejoon Jung",
+    "nationality": {
+      "ja": "韓国",
+      "en": "South Korea"
+    },
+    "website": "https://othelloclub.com/en/flipsight/lab",
+    "authorWebsite": "https://othelloclub.com/en/flipsight",
+    "documents": [],
+    "machines": [
+      {
+        "date": "2026-12-22",
+        "spec": "Intel Core Ultra 7 270K Plus"
+      }
+    ]
+  },
+  {
     "ggs": "Forest",
     "name": "Forest",
     "author": "Olivier Casile",
