@@ -964,7 +964,20 @@ window.playerDirectory = [
     "ggs": "kuroobi"
   },
   {
-    "ggs": "Melody"
+    "ggs": "Melody",
+    "name": "Melody",
+    "author": "Bruno Causse (HCyrano)",
+    "nationality": {
+      "ja": "フランス",
+      "en": "France"
+    },
+    "documents": [],
+    "machines": [
+      {
+        "date": "2026-12-22",
+        "spec": "Apple-M4"
+      }
+    ]
   },
   {
     "ggs": "morgoth"
