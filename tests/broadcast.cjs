@@ -54,8 +54,11 @@ async function test(browser, locale, width) {
   const winter = ['2026-12-19 08:00 UTC', '2026-12-19 17:00 JST', '2026-12-19 09:00 CET', '2026-12-19 03:00 EST'];
   await checkHomeStart(page, ja);
   const upcoming = ja ? '今後の大会' : 'Upcoming tournaments';
-  const results = ja ? '大会結果' : 'Results';
+  const results = ja ? '最新の大会結果' : 'Latest results';
   assert.deepEqual(await headings.allTextContents(), [upcoming, results]);
+  assert.deepEqual(await page.locator('header nav a').evaluateAll(els => els.map(a => a.getAttribute('href'))),
+    ['#home', '#results', '#rules', '#players', '#entry']);
+  assert.equal(await page.locator('header a[href="#results"]').textContent(), ja ? '大会結果' : 'Results');
   assert.equal(await page.locator('header a[href="#rules"]').textContent(), ja ? 'ルール' : 'Rules');
   const screenshot = page.locator('#ggsb img');
   await screenshot.scrollIntoViewIfNeeded();
@@ -99,7 +102,23 @@ async function test(browser, locale, width) {
   await page.goto('https://preview.test/#home');
   await page.locator('#ggsb').waitFor();
   await checkHomeStart(page, !ja);
-  assert.deepEqual(await headings.allTextContents(), ja ? ['Upcoming tournaments', 'Results'] : ['今後の大会', '大会結果']);
+  assert.deepEqual(await headings.allTextContents(), ja ? ['Upcoming tournaments', 'Latest results'] : ['今後の大会', '最新の大会結果']);
+  // Verify home shows only the latest 1 finished tournament while #results lists all of them.
+  await page.evaluate(() => {
+    const base = window.tournaments[0];
+    window.tournaments = [
+      {...base, id: '2026-11', month: '2026-11', start: '2026-11-21T17:00:00+09:00', results: [{rank: 1, name: 'AI-Old', wins: 2, draws: 0, losses: 0}]},
+      {...base, id: '2026-12', month: '2026-12', start: '2026-12-19T17:00:00+09:00', results: [{rank: 1, name: 'AI-Latest', wins: 2, draws: 0, losses: 0}]},
+    ];
+  });
+  await page.goto('https://preview.test/#results');
+  await page.waitForSelector('.listing');
+  assert.deepEqual(await page.locator('.listing tbody th > a:first-child').evaluateAll(els => els.map(a => a.getAttribute('href'))),
+    ['#event/2026-12', '#event/2026-11']);
+  await page.goto('https://preview.test/#home');
+  await page.locator('#ggsb').waitFor();
+  assert.deepEqual(await page.locator('.listing tbody th > a:first-child').evaluateAll(els => els.map(a => a.getAttribute('href'))),
+    ['#event/2026-12']);
   // The US and Europe change clocks on different dates. Check both date boundaries too.
   await page.evaluate(() => {
     const future = {...window.tournaments[0], results: null, youtube: null};

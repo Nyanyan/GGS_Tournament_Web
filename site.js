@@ -177,10 +177,10 @@ function eventList(events, formatStart = startTimes) {
   ]));
 }
 
-function archive(events, formatStart = startTimes) {
-  const previous = `<p><a href="https://hcyrano.github.io/GGS-Tournaments/#/archive/2026">${t(
-    '2026年の大会結果', '2026 results')}</a>${t('（HCyranoさんのサイト）',' on HCyrano’s GGS Tournaments site')}</p>`;
-  if (!events.length) return previous;
+function archive(events, formatStart = startTimes, includePrevious = true) {
+  const previous = includePrevious ? `<p><a href="https://hcyrano.github.io/GGS-Tournaments/#/archive/2026">${t(
+    '2026年の大会結果', '2026 results')}</a>${t('（HCyranoさんのサイト）',' on HCyrano’s GGS Tournaments site')}</p>` : '';
+  if (!events.length) return previous || `<p>${t('大会結果はまだありません。', 'No tournament results yet.')}</p>`;
   const headings = t(['大会名','開催日時','参加数','優勝'], ['Tournament','Date and time','Engines','Winner']);
   return listing(headings, events.map(event => [
     eventLink(event), formatStart(event.start), event.results.length,
@@ -422,8 +422,9 @@ function home(ongoing, next, past) {
     ${ongoing.length ? `<h2>${t('開催中', 'In progress')}</h2>${eventList(ongoing, homeStart)}` : ''}
     <h2>${t('今後の大会', 'Upcoming tournaments')}</h2>
     ${schedule(next, homeStart)}
-    <h2>${labels().results}</h2>
-    ${archive(past, homeStart)}
+    <h2>${t('最新の大会結果', 'Latest results')}</h2>
+    ${archive(past.slice(0, 1), homeStart, false)}
+    <p><a href="#results">${t('大会結果一覧を見る', 'View all results')}</a></p>
     ${ggsb()}`;
 }
 
