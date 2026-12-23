@@ -310,7 +310,7 @@ tbody tr:nth-child(even) { background: var(--table-stripe) }
   .timing strong { font-size: 1.1em }
 }
 
-@media (width < 22.5em) {
+@media (width < 31em) {
   header { flex-wrap: wrap; padding-inline: 0; font-size: 1rem }
   #menu { display: block }
   #menu, #language { min-height: 48px; margin-right: 0; padding: 0 5% }

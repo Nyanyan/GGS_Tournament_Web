@@ -25,7 +25,7 @@ function markExternalLinks(root) {
 
 function renderFrame(active) {
   const names = labels();
-  const links = ['home', 'rules', 'players', 'entry'].map(key =>
+  const links = ['home', 'results', 'rules', 'players', 'entry'].map(key =>
     `<a href="#${key}" ${key === active ? 'aria-current="page"' : ''}>${names[key]}</a>`).join('');
   header.innerHTML = `
     <button id="menu" aria-controls="nav" aria-expanded="false">${t('メニュー', 'Menu')}</button>
