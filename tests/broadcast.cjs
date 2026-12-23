@@ -97,7 +97,7 @@ async function test(browser, locale, width) {
   await page.goto('https://preview.test/#results');
   await page.waitForSelector('.listing');
   await checkStartTimes(page, !ja, winter);
-  await frame.waitFor();
+  assert.equal(await page.locator('#video, iframe').count(), 0);
   assert.match(await page.locator('main').innerText(), /AI-1/);
   await page.goto('https://preview.test/#home');
   await page.locator('#ggsb').waitFor();
@@ -161,7 +161,8 @@ async function testLocalFile(browser) {
   const id = new URL(await page.locator('#video a').getAttribute('href')).searchParams.get('v');
   await page.click('#language');
   await page.goto(url + '#results');
-  await page.locator('#video iframe').waitFor();
+  await page.locator('.listing').waitFor();
+  assert.equal(await page.locator('#video, iframe').count(), 0);
   assert.deepEqual(requests, [['/embed/' + id, origin + '/']]);
   await page.close();
 }

@@ -855,12 +855,12 @@ function render(keepPosition = false) {
     }
     if (event) body = eventPage(event);
     if (route === 'schedule') body = schedule(next);
-    if (route === 'results') body = archive(past) + '<!--broadcast-->';
+    if (route === 'results') body = archive(past);
     if (route === 'entry') body = entryPage();
     if (route === 'rules') body = rulesPage();
     if (route === 'players') body = playersPage(window.playerDirectory);
     if (player) body = playerPage(player, past);
-    const broadcast = route === 'results' ? past.find(e => e.youtube) : event;
+    const broadcast = event;
     showContent(`<h1>${title}</h1>${body}`, broadcast);
   }
   markExternalLinks(main);
