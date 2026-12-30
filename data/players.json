@@ -195,5 +195,44 @@
         "spec": "Apple-M4"
       }
     ]
+  },
+  {
+    "ggs": "morgoth",
+    "name": "Morgoth",
+    "author": "Christophe Lanuit",
+    "nationality": {
+      "ja": "フランス",
+      "en": "France"
+    },
+    "authorWebsite": "https://www.linkedin.com/in/christophelanuit/",
+    "documents": [
+      {
+        "date": "2026-12-30",
+        "url": "profiles/morgoth/2026-12-30.pdf"
+      }
+    ],
+    "machines": [
+      {
+        "date": "2026-12-30",
+        "spec": "AMD Ryzen 9 9950X3D"
+      }
+    ]
+  },
+  {
+    "ggs": "natsu",
+    "name": "Neural Reversi",
+    "author": "natsu",
+    "nationality": {
+      "ja": "日本",
+      "en": "Japan"
+    },
+    "website": "https://github.com/natsutteatsuiyone/neural-reversi",
+    "documents": [],
+    "machines": [
+      {
+        "date": "2026-12-30",
+        "spec": "AMD Ryzen 9 9950X3D"
+      }
+    ]
   }
 ]
