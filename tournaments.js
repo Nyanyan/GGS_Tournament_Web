@@ -958,10 +958,47 @@ window.playerDirectory = [
     ]
   },
   {
-    "ggs": "Kalmia"
+    "ggs": "Kalmia",
+    "name": "Kalmia",
+    "author": "Yoka",
+    "nationality": {
+      "ja": "日本",
+      "en": "Japan"
+    },
+    "authorWebsite": "https://x.com/Kalmia24879903",
+    "documents": [
+      {
+        "date": "2026-12-30",
+        "url": "profiles/Kalmia/2026-12-30.pdf"
+      }
+    ],
+    "machines": [
+      {
+        "date": "2026-12-30",
+        "spec": "AMD EPYC 9J45"
+      }
+    ]
   },
   {
-    "ggs": "kuroobi"
+    "ggs": "kuroobi",
+    "name": "Kuroobi",
+    "author": {
+      "ja": "西脇 正志 (htz)",
+      "en": "Masashi Nishiwaki (htz)"
+    },
+    "nationality": {
+      "ja": "日本",
+      "en": "Japan"
+    },
+    "website": "https://kuroobi.h2z.dev/",
+    "authorWebsite": "https://x.com/h2z",
+    "documents": [],
+    "machines": [
+      {
+        "date": "2026-12-30",
+        "spec": "AMD Ryzen 9 9950X3D2"
+      }
+    ]
   },
   {
     "ggs": "Melody",
