@@ -1125,5 +1125,21 @@ window.playerDirectory = [
         "spec": "AMD Ryzen 9 5950X"
       }
     ]
+  },
+  {
+    "ggs": "zolu",
+    "name": "ZoluEngine",
+    "author": "Matthias Berg",
+    "nationality": {
+      "ja": "ドイツ",
+      "en": "Germany"
+    },
+    "documents": [],
+    "machines": [
+      {
+        "date": "2027-01-01",
+        "spec": "AMD Ryzen 7 6800U"
+      }
+    ]
   }
 ];
